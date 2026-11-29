@@ -9,14 +9,17 @@ has times Numbers = List(Number)
 has nagged = 0
 constant Detached = "/c start \"StrictGen\" /MIN /D \""
 constant Artifacts = "artifacts"
+constant LastLog = "artifacts/StrictGenLastJob.log"
+constant JobDone = "artifacts/StrictGenJob.done"
+constant StepPreview = "artifacts/StrictGenStep.jpg"
 constant PromptLine = "Prompt: "
 constant WarmLog = "artifacts/StrictGenWarm.log"
 constant WarmDone = "artifacts/StrictGenWarm.done"
 Local(at Number) StrictGenJob
-	StrictGenJob.Local(2).log is "artifacts/StrictGenJob-2.log"
+	StrictGenJob.Local(2).log is LastLog
 	StrictGenJob.Local(2).current is 2
-	job = StrictGenJob(value, current = at, log = "artifacts/StrictGenJob-" + at + ".log", done = "artifacts/StrictGenJob-" + at + ".done")
-	StrictGenJob(job, preview = "artifacts/StrictGenStep-" + at + ".jpg", started = Time.Now)
+	job = StrictGenJob(value, current = at, log = LastLog, done = JobDone)
+	StrictGenJob(job, preview = StepPreview, started = Time.Now)
 Remote(at Number, endpoint Text, id Number) StrictGenJob
 	StrictGenJob.Remote(1, "10.0.0.3:59139", 4).remoteId is 4
 	StrictGenJob(value, current = at, remote = endpoint, remoteId = id)
@@ -39,16 +42,10 @@ Stamp(rows Texts) Texts
 	StrictGenJob(StrictGenJob.Local(1), times = (0, 1.5)).Stamp(("a", "b")) is ("0\ta", "1.5\tb")
 	for rows
 		(index < times.Length then times(index) else 0) + "\t" + value
-TimedFile(id Number) Text
-	StrictGenJob.TimedFile(2) is "artifacts/StrictGenJob-2.timed"
-	Artifacts + "/StrictGenJob-" + id + ".timed"
-Keep(rows Texts) None slow
-	Directory.Create(Artifacts) is not Error and StrictGenJob.Local(-9).Keep(List(Text) + "a") is not Error
-	File(TimedFile(current)).Write(Stamp(rows))
 HasStarted(executable Text, mode Text, command Text) Boolean slow
 	words = command.Split("\n")
 	arguments = mode is "h3image" then words else words + "--preview" + preview
-	for (done, preview, log, TimedFile(current))
+	for (done, preview, log)
 		File(value).Delete
 	Directory.Create(Artifacts)
 	script = Artifacts + (Process.OperatingSystem is "Windows" then "/StrictGenJob.cmd" else "/StrictGenJob.sh")
@@ -62,7 +59,8 @@ HasWarmed(executable Text, command Text) Boolean slow
 HasSpawned(script Text) Boolean slow
 	if Process.OperatingSystem is "Windows" is false
 		return Process.Find("sh").Start(script) is 0
-	Process.RunTool("cmd", Detached + Directory.Current + "\" cmd /c \".\\" + script.Replace("/", "\\") + "\"").HasFailed is false
+	run = Detached + Directory.Current + "\" cmd /c \".\\" + script.Replace("/", "\\") + "\""
+	Process.RunTool("cmd", run).HasFailed is false
 Quote(words Texts) Text
 	StrictGenJob.Quote(("--prompt", "a b.txt")) is "--prompt \"a b.txt\""
 	StrictGenJob.Quote(("--width", "32")) is "--width 32"

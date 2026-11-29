@@ -1,14 +1,36 @@
 has models Text
 constant Cached = " into the file cache in the background"
 constant Unparsed = "tinymodels/tinylora.safetensors:0.50"
-Folder Text slow
-	ModelFiles(".").Folder is "."
+constant WindowsModels = ("D:/ComfyUI_windows_portable/ComfyUI/models", "C:/ComfyUI_windows_portable/ComfyUI/models")
+constant WslModels = ("/mnt/d/ComfyUI_windows_portable/ComfyUI/models", "/mnt/c/ComfyUI_windows_portable/ComfyUI/models")
+Found Text slow
+	ModelFiles(".").Found is "."
 	if models is not ""
 		return models
-	for ("D:/ComfyUI_windows_portable/ComfyUI/models", "C:/ComfyUI_windows_portable/ComfyUI/models")
+	home = Process.Variable("HOME")
+	extras = home is "" then List(Text) else (home + "/ComfyUI/models", home + "/comfy/ComfyUI/models")
+	for WindowsModels + WslModels + extras
 		if Directory.Exists(value)
 			return value
-	Error("ModelsFolderNotFound")
+	""
+Folder Text slow
+	ModelFiles(".").Folder is "."
+	Found is "" then Error("ModelsFolderNotFound") else Found
+ModelRoot(path Text) Text slow
+	ModelFiles.ModelRoot("missing/x.safetensors") is ""
+	if path is ""
+		return ""
+	up = Path(Path(path.Replace("\\", "/")).PathOnly.text).PathOnly.text
+	hasMain = Directory.Exists(up + "/diffusion_models") or Directory.Exists(up + "/vae")
+	hasExtra = Directory.Exists(up + "/text_encoders") or Directory.Exists(up + "/loras")
+	hasMain or hasExtra then up else ""
+Infer(paths Texts) Text slow
+	ModelFiles.Infer(List(Text) + "missing/x.safetensors") is ""
+	for paths
+		found = ModelRoot(value)
+		if found is not ""
+			return found
+	""
 Locate(name Text, folder Text) Text slow
 	ModelFiles("").Locate("tinymodels/tinymoss.safetensors", "diffusion_models") is "tinymodels/tinymoss.safetensors"
 	ModelFiles(".").Locate("x.y", "loras") is Error("FileNotFound:x.y")

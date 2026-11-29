@@ -24,19 +24,26 @@ constant Help = ModelHelp + FolderHelp + WorkflowHelp + WarmHelp
 constant Encoding = MossFiles.Parsed(("--model", "tinymodels/tinymoss.safetensors", "--text_encoder", "tinymodels/tinymoss.safetensors", "--models", "."))
 constant Local = MossFiles.Parsed(("--model", "tinymodels/tinymoss.safetensors", "--vae", "tinymodels/tinyvae.safetensors", "--models", "."))
 constant TinyMoss = "tinymodels/tinymoss.safetensors"
+Found Text slow
+	Local.Found is "."
+	if models is not ""
+		return models
+	found = ModelFiles("").Found
+	found is "" then ModelFiles.Infer((model, vae, textEncoder)) else found
 Folder Text slow
 	Local.Folder is "."
-	ModelFiles(models).Folder
+	Found is "" then Error("ModelsFolderNotFound") else Found
 Locate(name Text, folder Text) Text slow
 	Local.Locate("tinymodels/tinymoss.safetensors", "diffusion_models") is "tinymodels/tinymoss.safetensors"
 	Local.Locate("x.y", "loras") is Error("FileNotFound:x.y")
-	ModelFiles(models).Locate(name, folder)
+	File(name).Exists then name else ModelFiles(Folder).Locate(name, folder)
 TurboLora(candidates Texts) Text slow
 	Local.TurboLora(("tinymodels/tinylora.safetensors", "missing.safetensors")) is "tinymodels/tinylora.safetensors"
 	Local.TurboLora(List(Text) + "missing.safetensors") is "missing.safetensors"
-	folder = Folder + "/loras/"
+	found = Found
+	folder = found is "" then "" else found + "/loras/"
 	for candidates
-		if File(value).Exists or File(folder + value).Exists
+		if File(value).Exists or (folder is not "" and File(folder + value).Exists)
 			return value
 	candidates.First
 Checkpoint Text slow
@@ -69,12 +76,12 @@ Tokenizer Text slow
 	next = (beside is "" then "." else beside) + "/qwen35_tokenizer"
 	if Directory.Exists(next)
 		return next
-	installed = ModelFiles(models).ComfyUI + "/comfy/text_encoders/qwen35_tokenizer"
+	installed = ModelFiles(Folder).ComfyUI + "/comfy/text_encoders/qwen35_tokenizer"
 	Directory.Exists(installed) then installed else Error("TokenizerNotFound")
 Workflow Text slow
 	MossFiles.Parsed(("--workflow", "tinymossworkflow.json")).Workflow is "tinymossworkflow.json"
 	MossFiles.Parsed(("--models", ".", "--workflow", "a.json")).Workflow is "./../user/default/workflows/a.json"
-	ModelFiles(models).Workflow(workflow)
+	ModelFiles(Folder).Workflow(workflow)
 Room(needed Number) slow
 	Encoding.Room(0) is not Error
 	if GpuMemory.Available >= needed

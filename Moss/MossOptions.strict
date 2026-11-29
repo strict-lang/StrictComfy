@@ -3,6 +3,7 @@ has prompt = "prompt.txt"
 has quality = MossQuality.Best
 has steps = 0
 has guidance = 0
+has negative = ""
 has spectrum = ""
 has skip = "off"
 has lora Texts = List(Text)
@@ -16,7 +17,8 @@ has preview = ""
 constant SlowPresetsHelp = "presets of steps, guidance and Spectrum (see strict-lang.org for speed): best 8 turbo steps, best25steps and best50steps without the turbo LoRA and cfg 3, "
 constant FastPresetsHelp = "fast and faster with Spectrum, fastest 4 steps, fastest2steps 2 steps"
 constant PromptHelp = ("UTF-8 prompt file, {a|b|c} picks one of them per image, without prompt.txt the closeup street example", SlowPresetsHelp + FastPresetsHelp)
-constant StepsHelp = ("sampling steps, 8 or fewer add a distilled turbo LoRA (4 or fewer use a 4-step LoRA when installed), 0 for the ones of --quality", "classifier-free guidance (cfg), 0 for the one of --quality")
+constant NegativeHelp = "negative prompt to avoid when guidance cfg > 1, empty for default unconditional"
+constant StepsHelp = ("sampling steps, 8 or fewer add a distilled turbo LoRA (4 or fewer use a 4-step LoRA when installed), 0 for the ones of --quality", "classifier-free guidance (cfg), 0 for the one of --quality", NegativeHelp)
 constant SpectrumHelp = ("off or spectrum<steps>_w<warmup>p<period> like spectrum8_w3p3 forecasts steps, empty for the one of --quality", "layers first:last (of 41) every other evaluated step from step 2 on reuses, like 6:36, off for none")
 constant CountHelp = ("LoRA path[:strength] in models/loras or anywhere, repeat for more", "images per run, each with its own random seed and prompt choices unless --seed is given", "seed of every image, -1 for a random one per image")
 constant SizeHelp = ("width in pixels, rounded down to a multiple of 32", "height in pixels, rounded down to a multiple of 32")
@@ -86,7 +88,8 @@ Loras Text slow
 	if Evaluated > 8 or IsBaked or IsDistilled(specs)
 		return Text.Combine(specs, ";")
 	four = MossFiles.FourSteps
-	installed = File(files.Folder + "/loras/" + four).Exists
+	found = files.Found
+	installed = found is not "" and File(found + "/loras/" + four).Exists
 	eight = files.TurboLora((MossFiles.Dmd, MossFiles.DmdFallback, MossFiles.DmdOther, MossFiles.LegacyDmd))
 	Text.Combine(List(Text) + (files.Locate(Turbo(installed, four, eight), "loras") + "=1") + specs, ";")
 IsBaked Boolean

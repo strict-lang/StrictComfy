@@ -14,15 +14,16 @@ Complete(kept MossResident) MossResident slow
 	Prompt(kept, seeds, PromptBatch("Image").Prompts(List(Text) + template, seeds), started)
 Prompt(kept MossResident, seeds Numbers, prompts Texts, started Number) MossResident slow
 	wantsNegative = batch.options.Sampling.guidance is 1 is false
+	negativeText = batch.options.negative
 	unique = prompts.Unique
-	all = wantsNegative then (unique + "").Unique else unique
+	all = wantsNegative then (unique + negativeText).Unique else unique
 	missing = kept.Missing(all)
 	wantsImage = batch.options.output.EndsWith(".safetensors") is false
 	if wantsImage and kept.IsSampling(batch) is false and missing.Length > 0
 		Prefetch(List(Text) + batch.options.files.Checkpoint + LoraPaths, "Moss and its LoRAs")
 	encoded = kept.Encoded(batch, all)
 	c = encoded.Contexts(unique)
-	empty = wantsNegative then encoded.Contexts(List(Text) + "").First else List(Number)
+	empty = wantsNegative then encoded.Contexts(List(Text) + negativeText).First else List(Number)
 	if wantsImage is false
 		Safetensors(batch.options.output).Write("context", c.First)
 		return MossResident(encoded, code = 0)

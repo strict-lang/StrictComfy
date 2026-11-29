@@ -58,11 +58,10 @@ Runs(queue StrictGenQueue) Text slow
 	"[" + outer.Text.Combine(items, ",") + "]"
 Describe(queue StrictGenQueue, id Number) Text
 	Sample.Describe(Queued, 0).StartsWith("{\"id\":1,\"title\":\"fox\"")
-	file = StrictGenJob.TimedFile(id)
 	current = id is queue.job.current
 	waiting = id is in queue.pending
-	kept = waiting is false and File(file).Exists then File(file).ReadLines else List(outer.Text)
-	shown = current then queue.job.Stamp(queue.job.Logged) else kept
+	kept = queue.logs.Length > id and queue.logs(id) is not "" then queue.logs(id).Split("\n") else List(outer.Text)
+	shown = current then queue.job.Stamp(queue.job.Logged) else (waiting then List(outer.Text) else kept)
 	outcome = queue.outcomes.Length > id then queue.outcomes(id) else ""
 	ended = outcome.StartsWith("error") then "error" else "done"
 	state = current then "running" else (waiting then "queued" else ended)

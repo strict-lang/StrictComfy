@@ -7,6 +7,7 @@ has captions Texts = List(Text)
 has bodies Texts = List(Text)
 has pins Texts = List(Text)
 has outcomes Texts = List(Text)
+has logs Texts = List(Text)
 has aim = ""
 has notice = ""
 has job = StrictGenJob
@@ -28,7 +29,7 @@ Added(mode Text, command Texts, line Text, body Text = "", pin Text = "") Strict
 	Empty.Cleared.Added("image", ("--width", "32"), "fox").halted is false
 	queued = StrictGenQueue(value, modes = modes + mode, commands = commands + Text.Combine(command, "\n"))
 	kept = StrictGenQueue(queued, bodies = bodies + body, pins = pins + pin, outcomes = outcomes + "")
-	StrictGenQueue(kept, lines = lines + line, pending = pending + (modes.Length), halted = false)
+	StrictGenQueue(kept, lines = lines + line, pending = pending + (modes.Length), halted = false, logs = logs + "")
 Cleared StrictGenQueue
 	Empty.Added("image", ("--width", "32"), "Image fox").Cleared.pending.Length is 0
 	Empty.Added("image", ("--width", "32"), "Image fox").Cleared.halted
@@ -41,9 +42,11 @@ Posted(route Text, body Text) StrictGenQueue slow
 		json = Json(body)
 		pin = json.get("placed") to Text is "true" then "local" else json.get("remote") to Text
 		if job.current < 0
-			File(StrictGenJob.Artifacts + "/StrictGenJob.log").Delete
+			File(StrictGenJob.LastLog).Delete
 		added = Added(json.get("mode") to Text, StrictGenForm.Arguments(body), StrictGenTitle.Summary(body), body, pin)
 		return StrictGenQueue(added, notice = "Run started", aim = pin is "local" then "local" else added.aim)
+	File(StrictGenJob.StepPreview).Delete
+	File(StrictGenJob.JobDone).Delete
 	route is "/quit" then StrictGenQueue(Cleared, notice = Quitting) else Cleared
 Advanced StrictGenQueue slow
 	Empty.Advanced.job.current is -1
@@ -63,7 +66,7 @@ Launch StrictGenQueue slow
 	StrictGenQueue(value, pending = pending.Slice(1, pending.Length - 1), job = local, aim = "")
 Refused(reason Text) StrictGenQueue
 	left = pending.Slice(1, pending.Length - 1)
-	outcome = Note(pending.First, "error\t" + reason)
+	outcome = Note(outcomes, pending.First, "error\t" + reason)
 	StrictGenQueue(value, pending = left, aim = "", finished = finished + 1, notice = reason, outcomes = outcome)
 Sent(endpoint Text) StrictGenQueue slow
 	index = pending.First
@@ -79,10 +82,11 @@ Polled StrictGenQueue slow
 	if job.done is "" or File(job.done).Exists is false
 		return StrictGenQueue(value, job = job.Timed(rows))
 	paths = job.Existing(job.Find(rows))
-	job.Timed(rows).Keep(rows)
-	File(job.done).Delete
+	timed = Text.Combine(job.Timed(rows).Stamp(rows), "\n")
+	for (job.done, job.preview)
+		File(value).Delete
 	reason = StrictGenConsole.Failure(rows)
-	Finished(paths, paths.Length is 0 then reason else lines(job.current), job.Prompts(rows))
+	Finished(paths, paths.Length is 0 then reason else lines(job.current), job.Prompts(rows), timed)
 Remote StrictGenQueue slow
 	answer = StrictGenRemote.Ask(job.remote, job.remoteId)
 	kind = answer.Split("\t").First
@@ -94,11 +98,12 @@ Remote StrictGenQueue slow
 	if path is ""
 		return Finished(List(Text), "The other StrictGen sent no file", List(Text))
 	Finished(List(Text) + path, lines(job.current), List(Text))
-Finished(paths Texts, caption Text, prompts Texts) StrictGenQueue slow
+Finished(paths Texts, caption Text, prompts Texts, timed = "") StrictGenQueue slow
 	empty = paths.Length is 0
-	recorded = Note(job.current, empty then "error\t" + caption else "file\t" + paths.Last)
+	recorded = Note(outcomes, job.current, empty then "error\t" + caption else "file\t" + paths.Last)
+	keptLogs = Note(logs, job.current, timed)
 	shown = Captions(paths, caption, prompts)
-	made = StrictGenQueue(value, results = results + paths, captions = shown, outcomes = recorded)
+	made = StrictGenQueue(value, results = results + paths, captions = shown, outcomes = recorded, logs = keptLogs)
 	done = StrictGenQueue(made, job = StrictGenJob, finished = finished + 1, notice = empty then caption else notice)
 	halted then done else done.Advanced
 Captions(paths Texts, caption Text, prompts Texts) Texts
@@ -143,8 +148,8 @@ Report(id Number) Text
 	if id is job.current or id is in pending or outcomes.Length <= id
 		return "wait"
 	outcomes(id) is "" then "wait" else outcomes(id)
-Note(at Number, text Text) Texts
-	StrictGenQueue(Two, outcomes = List(Text) + "a").Note(1, "b") is ("a", "b")
-	StrictGenQueue(Two, outcomes = List(Text)).Note(0, "b") is ("b", "")
+Note(entries Texts, at Number, text Text) Texts
+	StrictGenQueue(Two, outcomes = List(Text) + "a").Note(List(Text) + "a", 1, "b") is ("a", "b")
+	StrictGenQueue(Two, outcomes = List(Text)).Note(List(Text), 0, "b") is ("b", "")
 	for Range(0, modes.Length)
-		at is index then text else (outcomes.Length > index then outcomes(index) else "")
+		at is index then text else (entries.Length > index then entries(index) else "")

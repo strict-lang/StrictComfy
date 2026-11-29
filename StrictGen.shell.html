@@ -193,6 +193,7 @@
 					<label>Sampler<select id="sampler"><option value="">default</option><option>euler</option><option>res_multistep</option><option>er_sde</option><option>euler_ancestral</option><option>dpmpp_2m_sde</option><option>gradient_estimation</option><option>lcm</option></select></label>
 					<label>Scheduler<select id="scheduler"><option value="">default</option><option>simple</option><option>sgm_uniform</option><option>normal</option><option>beta</option><option>beta57</option><option>linear_quadratic</option><option>hyperflow</option></select></label>
 				</div>
+				<label title="Negative prompt if guidance cfg > 1 (e.g. blurry, text, watermark); ignored by 8-step or fewer turbo runs">Negative prompt if guidance cfg &gt; 1<input id="negative" type="text" placeholder="optional, used when guidance > 1"></label>
 				<div class="row" style="flex-wrap: wrap">
 					<label title="Shorter side of the input image seen by the Qwen3-VL vision encoder (768px default, or off to use the video size)">Vision image size<select id="vision"><option value="768">768px short side (default)</option><option value="off">off (use video size)</option></select></label>
 					<label class="field" title="Center-crop the first video frame instead of padding"><input id="crop" type="checkbox" checked> crop first frame</label>
@@ -311,7 +312,7 @@
 		quality: element("quality").value, steps: Number(element("steps").value), skip: element("skip").value, model: element("model").value,
 		loras: state.loras, decoder: element("decoder").value, length: Number(element("length").value), context: Number(element("context").value),
 		input: element("input").value, zoom: element("zoom").value, noUpscale: !!state.noUpscale,
-		noTurbo: element("noTurbo").checked, seed: element("seed").value, guidance: element("guidance").value,
+		noTurbo: element("noTurbo").checked, seed: element("seed").value, guidance: element("guidance").value, negative: element("negative").value,
 		spectrum: element("spectrum").value, sampler: element("sampler").value, scheduler: element("scheduler").value,
 		vision: element("vision").value, crop: element("crop").checked, local: element("local").checked, force: element("force").checked,
 		output: element("output").value, models: element("models").value, textEncoder: element("textEncoder").value,
@@ -342,6 +343,7 @@
 		element("noTurbo").checked = !!data.noTurbo;
 		element("seed").value = data.seed === undefined || data.seed === -1 || data.seed === "-1" ? "random" : String(data.seed);
 		choose(element("guidance"), String(data.guidance ?? "0"));
+		element("negative").value = data.negative || "";
 		fillSpectrum(data.spectrum || "");
 		element("sampler").value = data.sampler || "";
 		element("scheduler").value = data.scheduler || "";
@@ -371,6 +373,7 @@
 		element("upscaleLabel").classList.toggle("hidden", !video);
 		element("noTurboLabel").classList.toggle("hidden", !video);
 		element("guidance").parentElement.classList.toggle("hidden", !moss);
+		element("negative").parentElement.classList.toggle("hidden", !moss);
 		element("spectrum").parentElement.classList.toggle("hidden", !moss);
 		element("sampler").parentElement.classList.toggle("hidden", edit);
 		element("scheduler").parentElement.classList.toggle("hidden", edit);
@@ -453,7 +456,7 @@
 		if (!isVideo(state.mode) && state.mode !== "image") { shown.classList.add("hidden"); state.estimated = ""; return; }
 		const [width, height] = sizeOf();
 		const query = new URLSearchParams({ mode: state.mode, width, height, length: element("length").value, context: element("context").value,
-			quality: element("quality").value, steps: element("steps").value, vae: element("vae").value || element("decoder").value, vram: vramFor() }).toString();
+			quality: element("quality").value, steps: element("steps").value, guidance: element("guidance").value, vae: element("vae").value || element("decoder").value, vram: vramFor() }).toString();
 		if (query === state.estimated) return;
 		state.estimated = query;
 		fetch("/estimate?" + query).then(response => response.ok ? response.text() : "").then(text => {
@@ -480,6 +483,7 @@
 		estimate();
 	};
 	element("steps").addEventListener("input", () => { fillSpectrum(element("spectrum").value); estimate(); });
+	element("guidance").onchange = estimate;
 	element("decoder").onchange = estimate;
 	element("vae").onchange = estimate;
 	element("size").onchange = () => { element("custom").classList.toggle("hidden", element("size").value !== "custom"); note(); };
@@ -494,7 +498,7 @@
 			quality: element("quality").value, steps: Number(element("steps").value) || 0, skip: element("skip").value,
 			decoder: element("decoder").value, length: Number(element("length").value) || 24, context: Number(element("context").value) || 22,
 			model: element("model").value, loras: state.loras, seed: seedValue(), count: Number(element("repeat").value) || 1,
-			guidance: Number(element("guidance").value) || 0, spectrum: element("spectrum").value, sampler: element("sampler").value,
+			guidance: Number(element("guidance").value) || 0, negative: element("negative").value, spectrum: element("spectrum").value, sampler: element("sampler").value,
 			scheduler: element("scheduler").value, crop: element("crop").checked ? "true" : "false", vision: element("vision").value,
 			output: element("output").value, models: element("models").value, textEncoder: element("textEncoder").value,
 			vae: element("vae").value, audioVae: element("audioVae").value, local: element("local").checked, force: element("force").checked,

@@ -57,8 +57,10 @@ Remote(json Json) Texts
 	StrictGenImage.Flags(json) + More(json)
 More(json Json) Texts
 	StrictGenForm.More(Json("{\"seed\":7,\"guidance\":2.5}")) is ("--seed", "7", "--guidance", "2.5")
+	StrictGenForm.More(Json("{\"negative\":\"blur\"}")) is ("--negative", "blur")
 	guidance = json.get("guidance") to Text
-	numbers = StrictGenImage.Read(json) + Pair("--guidance", guidance is "" or guidance is "0" then "" else guidance)
+	neg = Pair("--negative", json.get("negative") to Text)
+	numbers = StrictGenImage.Read(json) + neg + Pair("--guidance", guidance is "" or guidance is "0" then "" else guidance)
 	sampling = Pair("--spectrum", json.get("spectrum") to Text) + Pair("--sampler", json.get("sampler") to Text)
 	numbers + sampling + Pair("--scheduler", json.get("scheduler") to Text) + Files(json)
 Files(json Json) Texts

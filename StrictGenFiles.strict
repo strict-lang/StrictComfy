@@ -87,17 +87,23 @@ FindFiles(kind Text) Texts slow
 	if kind is "vae"
 		return (FolderFiles("vae", Extensions) + FolderFiles("vae_approx", Extensions)).Unique.Sorted
 	Models(kind)
+ModelsRoot Text slow
+	Tiny.ModelsRoot is "."
+	found = models is "" then ModelFiles("").Found else models
+	found is "" then "" else ResolvedModels(found)
 FolderFiles(sub Text, extensions Texts) Texts slow
 	Tiny.FolderFiles("missing", Extensions).Length is 0
-	folder = ResolvedModels(ModelFiles(models).Folder) + "/" + sub
-	if Directory.Exists(folder) is false
+	root = ModelsRoot
+	folder = root is "" then "" else root + "/" + sub
+	if folder is "" or Directory.Exists(folder) is false
 		return List(Text)
 	for StrictGenForm.FindFiles(folder, extensions)
 		Path(value).FileName.text
 Models(kind Text) Texts slow
 	Tiny.Models("h3").Length is 0
-	folder = ResolvedModels(ModelFiles(models).Folder) + "/diffusion_models"
-	if Directory.Exists(folder) is false
+	root = ModelsRoot
+	folder = root is "" then "" else root + "/diffusion_models"
+	if folder is "" or Directory.Exists(folder) is false
 		return List(Text)
 	mutable names = List(Mutable(Text))
 	for StrictGenForm.FindFiles(folder, Extensions)
@@ -118,7 +124,9 @@ Kind(path Text) Text slow
 Loras(model Text) Texts slow
 	Tiny.Loras("moss").Length is 0
 	Tiny.Loras("h3").Length is 0
-	root = ResolvedModels(ModelFiles(models).Folder)
+	root = ModelsRoot
+	if root is ""
+		return List(Text)
 	folder = root + "/loras/" + model
 	named = Directory.Exists(folder) then FindNamed(folder, model + "/") else List(Text)
 	model is "h3" then named + FindNamed(root + "/hyperflow", "") else named
