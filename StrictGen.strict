@@ -1,7 +1,7 @@
 constant Forever = 1000000000
 constant BusyWait = 0.02
 constant IdleWait = 0.02
-constant Preview = "StrictGenStep.jpg"
+constant Preview = StrictGenJob.Artifacts + "/StrictGenStep.jpg"
 constant Shell = "StrictGen.shell.html"
 constant Fallback = "<!doctype html><html><head><title>StrictGen</title></head><body><p>StrictGen.shell.html was not found beside the program.</p></body></html>"
 constant DefaultPort = 8001
@@ -39,6 +39,7 @@ Serve(port Number) slow
 	logger.Log("Page " + Located)
 	StrictGenFiles("").Seed(StrictGenHttp.Inputs)
 	Directory.Create(StrictGenHttp.Outputs)
+	Directory.Create(StrictGenJob.Artifacts)
 	peers = StrictGenNet.Opened(Socket.Port(socket)).Measured.Shouted
 	logger.Log("Other StrictGen programs are found on UDP " + StrictGenNet.BeaconPort)
 	Loop(socket, StrictGenQueue, peers)
@@ -99,12 +100,12 @@ Type(route Text) Text
 	StrictGen.Type("/") is "text/html"
 	StrictGen.Type("/inputs") is "text/plain"
 	isJson = route is in ("/run", "/stop", "/import", "/status", "/warm", "/quit")
-	plain = route is in ("/neighbor", "/probe", "/job", "/list", "/outputs", "/inputs", "/estimate", "/delete")
+	plain = route is in ("/neighbor", "/probe", "/job", "/list", "/outputs", "/inputs", "/estimate", "/delete", "/pick")
 	isJson then "application/json" else (plain then "text/plain" else "text/html")
 Answer(route Text, raw Text, queue StrictGenQueue, net StrictGenNet) Text slow
 	if route is "/import"
-		File("StrictGenWorkflow.json").Write(StrictGenHttp.Body(raw).Split("\n"))
-		return StrictGenForm.Import("StrictGenWorkflow.json")
+		File(StrictGenJob.Artifacts + "/StrictGenWorkflow.json").Write(StrictGenHttp.Body(raw).Split("\n"))
+		return StrictGenForm.Import(StrictGenJob.Artifacts + "/StrictGenWorkflow.json")
 	if route is "/warm"
 		return Warm(StrictGenHttp.Body(raw), queue)
 	if route is in ("/status", "/run", "/stop", "/quit")
@@ -122,8 +123,8 @@ Warm(body Text, queue StrictGenQueue) Text slow
 Plain(route Text, raw Text, queue StrictGenQueue) Text slow
 	if route is "/job"
 		return queue.Report(StrictGenHttp.Query(raw, "id") to Number)
-	if route is in ("/outputs", "/inputs", "/delete")
-		return StrictGenFiles("").Answer(route, StrictGenHttp.Query(raw, "path"))
+	if route is in ("/outputs", "/inputs", "/delete", "/pick")
+		return StrictGenFiles(StrictGenHttp.Query(raw, "models")).Answer(route, StrictGenHttp.Query(raw, "path"))
 	if route is "/list"
 		files = StrictGenFiles(StrictGenHttp.Query(raw, "models"))
 		return Text.Combine(files.FindFiles(StrictGenHttp.Query(raw, "kind")), "\n")

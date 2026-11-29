@@ -1,7 +1,7 @@
 constant Edit = "{\"mode\":\"h3image\",\"prompt\":\"night\",\"width\":1024,\"height\":1024,\"quality\":\"fast\",\"steps\":6,\"skip\":\"5:45\",\"image\":\"fox.png\",\"sampler\":\"lcm\",\"seed\":7,\"count\":2,\"vae\":\"v.safetensors\"}"
 constant Full = "{\"output\":\"o.png\",\"models\":\"m\",\"textEncoder\":\"t\",\"model\":\"d\",\"loras\":[{\"path\":\"l\",\"strength\":1}]}"
 constant Filed = ("--lora", "l:1", "--output", "output/o.png", "--models", "m", "--text_encoder", "t", "--model", "d")
-constant Expected = ("--width", "1024", "--height", "1024", "--prompt", "StrictGenPrompt.txt", "--image", "fox.png", "--steps", "6", "--seed", "7", "--count", "2", "--output", "output/H3Image.jpg", "--vae", "v.safetensors")
+constant Expected = ("--width", "1024", "--height", "1024", "--prompt", "artifacts/StrictGenPrompt.txt", "--image", "fox.png", "--steps", "6", "--seed", "7", "--count", "2", "--output", "output/H3Image.jpg", "--vae", "v.safetensors")
 Arguments(json Json) Texts
 	StrictGenImage.Arguments(Json(Edit)) is Expected.Slice(6, 12)
 	StrictGenImage.Arguments(Json("{\"steps\":0,\"local\":\"true\"}")) is ("--output", "output/H3Image.jpg", "--local")

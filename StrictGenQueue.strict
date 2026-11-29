@@ -41,7 +41,7 @@ Posted(route Text, body Text) StrictGenQueue slow
 		json = Json(body)
 		pin = json.get("placed") to Text is "true" then "local" else json.get("remote") to Text
 		if job.current < 0
-			File("StrictGenJob.log").Delete
+			File(StrictGenJob.Artifacts + "/StrictGenJob.log").Delete
 		added = Added(json.get("mode") to Text, StrictGenForm.Arguments(body), StrictGenTitle.Summary(body), body, pin)
 		return StrictGenQueue(added, notice = "Run started", aim = pin is "local" then "local" else added.aim)
 	route is "/quit" then StrictGenQueue(Cleared, notice = Quitting) else Cleared

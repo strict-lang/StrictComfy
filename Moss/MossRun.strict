@@ -5,6 +5,7 @@ has seeds Numbers
 has prompts Texts
 has contexts List(Numbers)
 has outputs Texts
+has empty = List(Number)
 Images Number slow
 	first = Latents(0, 1)
 	if GpuMemory.Available < MossFiles.Spare
@@ -23,4 +24,4 @@ Latents(start Number, count Number) List(Numbers) slow
 	for Range(start, start + count)
 		label = "Image " + (value + 1) + "/" + seeds.Length + " " + Path(outputs(value)).FileName.text
 		shown = MossSampling(sampling, finale = value < seeds.Length - 1)
-		batch.RunSampling(kept.mosses.First, shown, seeds(value), contexts(unique.Index(prompts(value))), label)
+		batch.RunSampling(kept.mosses.First, shown, seeds(value), contexts(unique.Index(prompts(value))), label, empty)

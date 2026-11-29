@@ -8,7 +8,7 @@ has span MossSpan = MossSpan.Off
 has preview = ""
 has previewer = Taef2Decoder.None
 has finale = false
-constant Presets = ((8, 1, 0, 2), (25, 2, 0, 2), (50, 2, 0, 2), (8, 1, 3, 3), (8, 1, 2, 3), (4, 1, 2, 2), (2, 1, 0, 2))
+constant Presets = ((8, 1, 0, 2), (25, 3, 0, 2), (50, 3, 0, 2), (8, 1, 3, 3), (8, 1, 2, 3), (4, 1, 2, 2), (2, 1, 0, 2))
 constant Spanned = MossSpectrum(MossSpectrum.Tiny, span = MossSpan(MossSpan(6, 36), reused = 2))
 constant Forecasting = MossSpectrum(MossSpectrum.Tiny, forecasts = 3)
 constant Shown = 1
@@ -23,19 +23,24 @@ Guid(positive Numbers, negative Numbers) Numbers
 		return positive
 	for positive.Length
 		negative(index) + guidance * (positive(index) - negative(index))
-Sample(moss Moss, noise Numbers, context Numbers, label Text) Numbers slow
-	count = context.Length / moss.textProjection.weights.First.Length
-	text = moss.TextEmbedded(context, count)
-	negative = guidance is 1 then text else moss.TextEmbedded(context * 0, count)
-	Loop(moss, noise, text, negative, moss.Rotation(noise, text, width), Euler(steps, 5).Sigmas, label)
-Loop(moss Moss, noise Numbers, text Numbers, negative Numbers, rotation Numbers, sigmas Numbers, label Text) Numbers slow
+Sample(moss Moss, noise Numbers, context Numbers, label Text, empty = List(Number)) Numbers slow
+	text = EmbedText(moss, context)
+	negative = guidance is 1 then text else EmbedText(moss, empty.Length > 0 then empty else context * 0)
+	rotation = moss.Rotation(noise, text, width)
+	other = guidance is 1 or empty.Length is 0 then rotation else moss.Rotation(noise, negative, width)
+	Loop(moss, noise, (text, negative), (rotation, other), label)
+EmbedText(moss Moss, context Numbers) Numbers native
+	MossSampling.EmbedText(Moss.Tiny, Moss.Context)(0).IsNearlyEqual(0.0557, 0.02)
+	moss.TextEmbedded(context, context.Length / moss.textProjection.weights.First.Length)
+Loop(moss Moss, noise Numbers, texts List(Numbers), rotations List(Numbers), label Text) Numbers slow
 	mutable positive = State
 	mutable unconditional = State
 	mutable latent = noise
 	mutable seen = StepTimes.Timed.Started
+	sigmas = steps > 8 then Euler(steps, 5).Space((steps - 1).Clamp(1, steps)) else Euler(steps, 5).Sigmas
 	for steps
-		positive = positive.Advanced(moss, latent, sigmas(index), text, rotation, index)
-		unconditional = Uncondition(unconditional, moss, latent, sigmas(index), negative, rotation, index)
+		positive = positive.Advanced(moss, latent, sigmas(index), texts(0), rotations(0), index)
+		unconditional = Uncondition(unconditional, moss, latent, sigmas(index), texts(1), rotations(1), index)
 		latent = Euler(steps, 5).Step(latent, Guid(positive.output, unconditional.output), sigmas, index)
 		seen = Note(seen, index, latent, positive.output, sigmas(index + 1))
 	End(label, seen, positive, latent)

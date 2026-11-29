@@ -84,7 +84,7 @@
 	.labelled { font-size: 13px; color: #8b97a5; display: flex; flex-direction: column; gap: 4px; }
 	.titled { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 	.titled select { padding: 1px 4px; font-size: 12px; margin-left: 6px; }
-	#log { min-height: 200px; max-height: 360px; overflow: auto; font: 12px ui-monospace, monospace; color: #d8dee9; background: #0f151c; border-radius: 6px; padding: 8px; margin: 0; }
+	#log { min-height: 160px; max-height: 288px; overflow: auto; font: 12px ui-monospace, monospace; color: #d8dee9; background: #0f151c; border-radius: 6px; padding: 8px; margin: 0; }
 	#log div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 	#log div.run { color: #5fb3f6; margin-top: 8px; }
 	#log div.run:first-child { margin-top: 0; }
@@ -131,7 +131,10 @@
 				<button type="button" data-mode="imagevideo">H3 Image<br>to Video</button>
 				<button type="button" data-mode="h3image">H3<br>Image</button>
 			</div>
-			<label>Prompt<textarea id="prompt">a red fox in a snowy forest at dawn, photo</textarea></label>
+			<div class="labelled">
+				<div class="titled"><span>Prompt</span><button class="small" id="import" type="button" style="font-size: 12px; padding: 2px 8px;">Import ComfyUI workflow</button><input id="workflow" type="file" accept=".json" hidden></div>
+				<textarea id="prompt" aria-label="Prompt">a red fox in a snowy forest at dawn, photo</textarea>
+			</div>
 			<div id="inputs">
 				<div class="labelled" id="inputLabel">
 					<div class="titled"><span id="inputTitle">Image or video</span><label class="field hidden" id="zoomLabel" title="Zooms into the center of the image or last video frame, more detail at low resolutions">zoom in <select id="zoom"><option value="">off</option><option value="10">10%</option><option value="20">20%</option><option value="30">30%</option><option value="40">40%</option><option value="50">50%</option><option value="60">60%</option><option value="70">70%</option><option value="80">80%</option></select></label></div>
@@ -182,31 +185,27 @@
 				<summary>Advanced</summary>
 				<div class="row">
 					<label id="decoderLabel">Decoder<select id="decoder"></select></label>
-					<label>Seed<input id="seed" type="number" value="-1"></label>
-					<label>Guidance<input id="guidance" type="number" min="0" step="0.5" value="0"></label>
+					<label title="Use 'random' (-1) for a new random seed each run, or enter any seed number">Seed<input id="seed" type="text" list="seedPresets" value="random" placeholder="random"><datalist id="seedPresets"><option value="random"></option></datalist></label>
+					<label title="Classifier-free guidance scale (default uses 1 with turbo LoRAs and 3 without turbo LoRA)">Guidance<select id="guidance"><option value="0" selected>default (1 turbo, 3 without)</option><option value="1">1 (turbo / no CFG)</option><option value="1.5">1.5</option><option value="2">2</option><option value="2.5">2.5</option><option value="3">3 (standard CFG)</option><option value="3.5">3.5</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option></select></label>
 				</div>
 				<div class="row">
-					<label>Spectrum<input id="spectrum" type="text" placeholder="quality preset"></label>
+					<label title="Step forecasting preset matching the current step count">Spectrum<select id="spectrum"></select></label>
 					<label>Sampler<select id="sampler"><option value="">default</option><option>euler</option><option>res_multistep</option><option>er_sde</option><option>euler_ancestral</option><option>dpmpp_2m_sde</option><option>gradient_estimation</option><option>lcm</option></select></label>
 					<label>Scheduler<select id="scheduler"><option value="">default</option><option>simple</option><option>sgm_uniform</option><option>normal</option><option>beta</option><option>beta57</option><option>linear_quadratic</option><option>hyperflow</option></select></label>
 				</div>
-				<div class="row">
-					<label>Vision<select id="vision"><option value="768">768</option><option value="off">off</option></select></label>
-					<label class="field"><input id="crop" type="checkbox" checked> crop first frame</label>
-					<label class="field"><input id="local" type="checkbox"> local</label>
-					<label class="field"><input id="force" type="checkbox"> force</label>
+				<div class="row" style="flex-wrap: wrap">
+					<label title="Shorter side of the input image seen by the Qwen3-VL vision encoder (768px default, or off to use the video size)">Vision image size<select id="vision"><option value="768">768px short side (default)</option><option value="off">off (use video size)</option></select></label>
+					<label class="field" title="Center-crop the first video frame instead of padding"><input id="crop" type="checkbox" checked> crop first frame</label>
+					<label class="field" title="Run one-off without keeping models loaded in a background server"><input id="local" type="checkbox"> run locally (no server)</label>
+					<label class="field" title="Ignore low RAM/VRAM warnings and run anyway (can be much slower)"><input id="force" type="checkbox"> ignore memory checks (force)</label>
 					<label class="field" id="noTurboLabel" title="Never add the turbo or TaoMate LoRA, for models with one merged in. Names with turbo, dmd, 8step, 4step, hyperflow, distill or lightx2v are detected anyway"><input id="noTurbo" type="checkbox"> no turbo LoRA</label>
 				</div>
-				<label>Output<input id="output" type="text" placeholder="numbered default"></label>
-				<label>Models folder<input id="models" type="text" placeholder="ComfyUI models"></label>
-				<label>Text encoder file<input id="textEncoder" type="text"></label>
+				<label>Output<select id="output"></select></label>
+				<label>ComfyUI models folder<div class="row"><input id="models" type="text" placeholder="default (ComfyUI/models)" style="flex: 1"><button class="small" id="pickModels" type="button">Browse</button></div></label>
+				<label>Text encoder file<select id="textEncoder"></select></label>
 				<div class="row">
-					<label>VAE<input id="vae" type="text"></label>
-					<label>Audio VAE<input id="audioVae" type="text"></label>
-				</div>
-				<div class="row">
-					<button class="small" id="import" type="button">Import ComfyUI workflow</button>
-					<input id="workflow" type="file" accept=".json" hidden>
+					<label>VAE<select id="vae"></select></label>
+					<label>Audio VAE<select id="audioVae"></select></label>
 				</div>
 			</details>
 		</div>
@@ -254,7 +253,7 @@
 	const stored = () => read(storeKey, {});
 	const seconds = since => ((performance.now() - since) / 1000).toFixed(1) + " s";
 	const stepsFor = (mode, quality) => mode === "h3image" ? 6 : (mode === "image" ? mossSteps : h3Steps)[quality] || 8;
-	const skipFor = (mode, quality) => mode === "h3image" ? "" : quality === "best" ? "off" : mode === "image" ? mossSkip[1] : "5:45";
+	const skipFor = (mode, quality) => mode === "h3image" ? "" : quality.startsWith("best") ? "off" : mode === "image" ? mossSkip[1] : "5:45";
 	const defaultsFor = mode => {
 		if (mode === "h3image") return {
 			prompt: "a red fox in a snowy birch forest at sunrise, soft golden light, detailed fur, photo", size: "2048 2048", width: 2048, height: 2048,
@@ -282,18 +281,47 @@
 		return [snap(width), snap(height)];
 	};
 	const sizeName = () => element("size").value === "custom" ? sizeOf().join("x") : element("size").selectedOptions[0].textContent;
+	const seedValue = () => {
+		const raw = String(element("seed").value || "").trim().toLowerCase();
+		if (!raw || raw === "random") return -1;
+		const parsed = Number(raw);
+		return Number.isFinite(parsed) ? Math.trunc(parsed) : -1;
+	};
+	const fillSpectrum = chosen => {
+		const stepCount = Number(element("steps").value) || stepsFor(state.mode, element("quality").value);
+		const pairs = [["", "quality preset"], ["off", "off"]];
+		if (stepCount >= 3) {
+			for (const [warmup, period] of [[2, 2], [2, 3], [3, 2], [3, 3], [3, 4], [4, 3], [5, 3]]) {
+				const value = "spectrum" + stepCount + "_w" + warmup + "p" + period;
+				pairs.push([value, value]);
+			}
+		}
+		const match = /^spectrum\d+(_w\d+p\d+)$/.exec(chosen || "");
+		const next = match && stepCount >= 3 ? "spectrum" + stepCount + match[1] : chosen || "";
+		fill(element("spectrum"), pairs, next);
+		if (next && ![...element("spectrum").options].some(option => option.value === next)) choose(element("spectrum"), next);
+	};
+	const outputOptions = mode => mode === "image"
+		? [["", "output/MossImage####.jpg (JPG, default)"], ["MossImage.png", "output/MossImage####.png (PNG lossless)"], ["prompt.safetensors", "output/prompt.safetensors (prompt context only)"]]
+		: mode === "h3image"
+			? [["", "output/H3Image####.jpg (JPG, default)"], ["H3Image.png", "output/H3Image####.png (PNG lossless)"]]
+			: [["", "output/H3Video####.mp4 (MP4, default)"]];
 	const snapshot = () => ({
 		prompt: element("prompt").value, size: element("size").value, width: Number(element("width").value), height: Number(element("height").value),
 		quality: element("quality").value, steps: Number(element("steps").value), skip: element("skip").value, model: element("model").value,
 		loras: state.loras, decoder: element("decoder").value, length: Number(element("length").value), context: Number(element("context").value),
 		input: element("input").value, zoom: element("zoom").value, noUpscale: !!state.noUpscale,
-		noTurbo: element("noTurbo").checked
+		noTurbo: element("noTurbo").checked, seed: element("seed").value, guidance: element("guidance").value,
+		spectrum: element("spectrum").value, sampler: element("sampler").value, scheduler: element("scheduler").value,
+		vision: element("vision").value, crop: element("crop").checked, local: element("local").checked, force: element("force").checked,
+		output: element("output").value, models: element("models").value, textEncoder: element("textEncoder").value,
+		vae: element("vae").value, audioVae: element("audioVae").value
 	});
 	const save = () => {
 		const all = stored();
 		all[state.mode] = snapshot();
 		write(storeKey, all);
-		write(viewKey, { mode: state.mode, machine: element("machine").value, repeat: element("repeat").value });
+		write(viewKey, { mode: state.mode, machine: element("machine").value, repeat: element("repeat").value, models: element("models").value });
 	};
 	const applyFields = data => {
 		element("prompt").value = data.prompt;
@@ -312,6 +340,20 @@
 		state.noUpscale = !!data.noUpscale;
 		element("upscale").checked = !element("upscale").disabled && !state.noUpscale;
 		element("noTurbo").checked = !!data.noTurbo;
+		element("seed").value = data.seed === undefined || data.seed === -1 || data.seed === "-1" ? "random" : String(data.seed);
+		choose(element("guidance"), String(data.guidance ?? "0"));
+		fillSpectrum(data.spectrum || "");
+		element("sampler").value = data.sampler || "";
+		element("scheduler").value = data.scheduler || "";
+		element("vision").value = data.vision || "768";
+		if (data.crop !== undefined) element("crop").checked = !!data.crop;
+		element("local").checked = !!data.local;
+		element("force").checked = !!data.force;
+		choose(element("output"), data.output || "");
+		if (data.models !== undefined) element("models").value = data.models;
+		choose(element("textEncoder"), data.textEncoder || "");
+		choose(element("vae"), data.vae || "");
+		choose(element("audioVae"), data.audioVae || "");
 	};
 	const showMode = () => {
 		const mode = state.mode;
@@ -339,6 +381,7 @@
 		fill(element("decoder"), edit ? h3ImageDecoders : video ? h3VideoDecoders : mossDecoders, saved.decoder || "");
 		fill(element("quality"), edit ? [["", "default"]] : video ? h3Quality : mossQuality, saved.quality);
 		fill(element("skip"), edit ? [["", "off"]] : (video ? h3Skip : mossSkip).map(value => [value, value]), saved.skip);
+		fill(element("output"), outputOptions(mode), saved.output || "");
 		element("inputFile").accept = mode === "extend" ? ".mp4" : edit ? ".png,.jpg,.jpeg" : ".png,.jpg,.jpeg,.mp4";
 		fill(element("length"), lengths, "124");
 		applyFields(saved);
@@ -432,12 +475,13 @@
 	element("quality").onchange = () => {
 		element("steps").value = stepsFor(state.mode, element("quality").value);
 		element("skip").value = skipFor(state.mode, element("quality").value);
+		fillSpectrum(element("spectrum").value);
 		save();
 		estimate();
 	};
-	element("steps").addEventListener("input", estimate);
+	element("steps").addEventListener("input", () => { fillSpectrum(element("spectrum").value); estimate(); });
 	element("decoder").onchange = estimate;
-	element("vae").oninput = estimate;
+	element("vae").onchange = estimate;
 	element("size").onchange = () => { element("custom").classList.toggle("hidden", element("size").value !== "custom"); note(); };
 	element("width").oninput = note;
 	element("height").oninput = note;
@@ -449,7 +493,7 @@
 			mode: state.mode, prompt: element("prompt").value, width, height, sizeName: sizeName(),
 			quality: element("quality").value, steps: Number(element("steps").value) || 0, skip: element("skip").value,
 			decoder: element("decoder").value, length: Number(element("length").value) || 24, context: Number(element("context").value) || 22,
-			model: element("model").value, loras: state.loras, seed: Number(element("seed").value), count: Number(element("repeat").value) || 1,
+			model: element("model").value, loras: state.loras, seed: seedValue(), count: Number(element("repeat").value) || 1,
 			guidance: Number(element("guidance").value) || 0, spectrum: element("spectrum").value, sampler: element("sampler").value,
 			scheduler: element("scheduler").value, crop: element("crop").checked ? "true" : "false", vision: element("vision").value,
 			output: element("output").value, models: element("models").value, textEncoder: element("textEncoder").value,
@@ -502,10 +546,14 @@
 	};
 	async function refreshFiles(attempt = 0) {
 		const mode = state.mode, family = mode === "image" ? "moss" : "h3";
-		let models, loras;
+		let models, loras, encoders, vaes;
 		try {
-			models = await listed(mode === "h3image" ? "h3image" : family);
-			loras = await listed("lora-" + family);
+			[models, loras, encoders, vaes] = await Promise.all([
+				listed(mode === "h3image" ? "h3image" : family),
+				listed("lora-" + family),
+				listed("text_encoders"),
+				listed("vae")
+			]);
 		} catch (error) {
 			if (mode === state.mode && attempt < 20) setTimeout(() => { if (mode === state.mode) refreshFiles(attempt + 1); }, 1500);
 			return;
@@ -516,6 +564,15 @@
 		choose(element("model"), current);
 		const none = [["", "no LoRAs in models/loras/" + family]];
 		fill(element("loraChoice"), loras.length ? loras.map(name => [name, name.split("/").pop().replace(/\.safetensors$/, "")]) : none, loras[0] || "");
+		const currentEncoder = element("textEncoder").value;
+		fill(element("textEncoder"), [["", "default"], ...encoders.map(name => [name])], "");
+		choose(element("textEncoder"), currentEncoder);
+		const currentVae = element("vae").value, currentAudio = element("audioVae").value;
+		fill(element("vae"), [["", "default (uses Decoder)"], ...vaes.map(name => [name])], "");
+		choose(element("vae"), currentVae);
+		const audioFirst = [...vaes].sort((a, b) => (/audio/i.test(b) - /audio/i.test(a)) || a.localeCompare(b));
+		fill(element("audioVae"), [["", "default"], ...audioFirst.map(name => [name])], "");
+		choose(element("audioVae"), currentAudio);
 	}
 	const upload = async (file, box) => {
 		element("infoText").textContent = "Uploading " + file.name;
@@ -534,7 +591,16 @@
 		element("inputFile").value = "";
 		if (file) { await upload(file, element("input")); await element("input").onchange(); }
 	};
-	element("models").addEventListener("change", () => refreshFiles());
+	element("models").addEventListener("change", () => { state.lists = {}; refreshFiles(); });
+	element("pickModels").onclick = async () => {
+		const button = element("pickModels");
+		button.disabled = true;
+		try {
+			const folder = (await timed_fetch("/pick?models=" + encodeURIComponent(element("models").value), {}, 120).then(r => r.text())).trim();
+			if (folder) { element("models").value = folder; state.lists = {}; save(); refreshFiles(); }
+		} catch { }
+		button.disabled = false;
+	};
 	element("input").onchange = async () => {
 		showInput();
 		if (state.mode === "imagevideo") loadInputs();
@@ -981,8 +1047,8 @@
 			element("custom").classList.toggle("hidden", element("size").value !== "custom");
 			element("width").value = fields.width; element("height").value = fields.height;
 		}
-		if (fields.quality) element("quality").value = fields.quality;
-		if (fields.seed !== undefined) element("seed").value = fields.seed;
+		if (fields.quality) { element("quality").value = fields.quality; fillSpectrum(element("spectrum").value); }
+		if (fields.seed !== undefined) element("seed").value = fields.seed === -1 || fields.seed === "-1" ? "random" : String(fields.seed);
 		if (fields.image) element("input").value = fields.image;
 		if (fields.model) choose(element("model"), fields.model);
 		note();
@@ -1125,6 +1191,7 @@
 	if (titles[view.mode]) state.mode = view.mode;
 	if (view.repeat) element("repeat").value = view.repeat;
 	if (view.machine) state.wanted = view.machine;
+	if (view.models) element("models").value = view.models;
 	showMode();
 	addEventListener("resize", fit);
 	loadOutputs(true);

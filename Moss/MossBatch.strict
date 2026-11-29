@@ -20,9 +20,11 @@ Contexts(prompts Texts) List(Numbers) slow
 	logger.Log("Text encoder loaded in " + (Process.Elapsed - before).Round(1) + " s")
 	Encode(encoder, ids, prompts)
 Encode(encoder Qwen3, ids List(Numbers), prompts Texts) List(Numbers) slow
-	for (ids.Length is 1 then List(Numbers) + encoder.Prefilled(ids.First, 0).hidden else encoder.PrefilledBatch(ids))
-		logger.Log("Encoded prompt " + (index + 1) + "/" + prompts.Length + ": " + prompts(index))
-		Qwen3Block.Normalize(value, 0, value.Length, encoder.norm)
+	for ids
+		shown = prompts(index) is "" then "(empty negative prompt)" else prompts(index)
+		logger.Log("Encoded prompt " + (index + 1) + "/" + prompts.Length + ": " + shown)
+		raw = encoder.Prefilled(value, 0).hidden
+		Qwen3Block.Normalize(raw, 0, raw.Length, encoder.norm)
 Tokenizer Gpt2Tokens slow
 	Gpt2Tokens.Folder(options.files.Tokenizer)
 Tokenize(tokens Gpt2Tokens, prompts Texts) List(Numbers) slow
@@ -41,9 +43,9 @@ Encoder(picked Numbers) Qwen3 slow
 	path.EndsWith(".gguf") then Qwen3.Loaded(path, 4, false) else loading.Load(10000000, picked)
 Reword(encoder Qwen3, picked Numbers) Qwen3 slow
 	Qwen3(encoder, tokens = Safetensors(options.files.Encoder, 32, "model.language_model.").Host("embed_tokens", picked))
-Images(kept MossResident, seeds Numbers, prompts Texts, contexts List(Numbers)) Number slow
+Images(kept MossResident, seeds Numbers, prompts Texts, contexts List(Numbers), empty = List(Number)) Number slow
 	outputs = PromptBatch("Image").Outputs(options.output, seeds.Length)
-	MossRun(value, kept, Preview(options.Sampling, kept.previewers), seeds, prompts, contexts, outputs).Images
+	MossRun(value, kept, Preview(options.Sampling, kept.previewers), seeds, prompts, contexts, outputs, empty).Images
 Loading(loras Text) Text slow
 	Sample.Loading("") is "Loading Moss from tinymodels/tinymoss.safetensors"
 	Sample.Loading("a=1;b=0.5").EndsWith("tinymoss.safetensors and merging the LoRAs a=1, b=0.5 into it")
@@ -60,9 +62,9 @@ Preview(sampling MossSampling, previewers List(Taef2Decoder)) MossSampling
 	if options.preview is "" or previewers.Length is 0
 		return sampling
 	MossSampling(sampling, preview = options.preview, previewer = previewers.First)
-RunSampling(moss Moss, sampling MossSampling, seed Number, context Numbers, label Text) Numbers slow
+RunSampling(moss Moss, sampling MossSampling, seed Number, context Numbers, label Text, empty = List(Number)) Numbers slow
 	noise = MersenneTwister.Seeded(seed).Normals(128 * options.height / 16 * options.width / 16)
-	sampling.Sample(moss, noise, context, label)
+	sampling.Sample(moss, noise, context, label, empty)
 Save(image Numbers, started Number, seed Number, prompt Text, planned Text, decoding = 0) Text slow
 	path = PromptBatch("Image").Saving(planned, options.output)
 	if path.EndsWith(".png")

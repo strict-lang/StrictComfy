@@ -1,4 +1,4 @@
-constant Measured = "StrictGenCpu.txt"
+constant Measured = "artifacts/StrictGenCpu.txt"
 constant Unread = 0
 Rows Texts slow
 	StrictGenHost.Rows.Length >= 0

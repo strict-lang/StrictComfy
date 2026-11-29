@@ -43,8 +43,8 @@ QUALITIES = {
 TURBO_LORAS = ('dmd_turbo_lora.safetensors', 'moss_image_sft_4step_v2.0.safetensors')
 MOSS_QUALITIES = {
 	'best': (8, 1, '', 'the DMD turbo LoRA, 8 steps'),
-	'best25steps': (25, 2, '', 'without the turbo LoRA, 25 steps with cfg 2'),
-	'best50steps': (50, 2, '', 'without the turbo LoRA, 50 steps with cfg 2'),
+	'best25steps': (25, 3, '', 'without the turbo LoRA, 25 steps with cfg 3'),
+	'best50steps': (50, 3, '', 'without the turbo LoRA, 50 steps with cfg 3'),
 	'fast': (8, 1, 'w3p3', 'best with Spectrum (5 of 8 steps evaluated)'),
 	'faster': (8, 1, 'w2p3', 'best with Spectrum (4 of 8 steps evaluated)'),
 	'fastest': (4, 1, 'w2p2', '4 turbo steps with Spectrum (3 evaluated)'),

@@ -1,22 +1,24 @@
 constant Picture = "{\"mode\":\"image\",\"prompt\":\"a fox\",\"width\":480,\"height\":848,\"quality\":\"fastest\",\"steps\":0,\"skip\":\"off\",\"count\":1,\"seed\":-1,\"decoder\":\"taef2\"}"
 constant Clip = "{\"mode\":\"extend\",\"prompt\":\"go on\",\"width\":640,\"height\":1152,\"quality\":\"fast\",\"steps\":0,\"skip\":\"5:45\",\"length\":24,\"context\":39,\"video\":\"in.mp4\",\"count\":1,\"seed\":7}"
-constant ExpectedPicture = ("--width", "480", "--height", "848", "--quality", "fastest", "--prompt", "StrictGenPrompt.txt", "--vae", "taef2.safetensors", "--skip", "off") + PictureOutput
-constant ExpectedClip = ("--width", "640", "--height", "1152", "--quality", "fast", "--prompt", "StrictGenPrompt.txt", "--length", "24", "--context", "39", "--video", "in.mp4", "--skip", "5:45", "--seed", "7") + ClipOutput
+constant PromptFile = "artifacts/StrictGenPrompt.txt"
+constant ExpectedPicture = ("--width", "480", "--height", "848", "--quality", "fastest", "--prompt", PromptFile, "--vae", "taef2.safetensors", "--skip", "off") + PictureOutput
+constant ExpectedClip = ("--width", "640", "--height", "1152", "--quality", "fast", "--prompt", PromptFile, "--length", "24", "--context", "39", "--video", "in.mp4", "--skip", "5:45", "--seed", "7") + ClipOutput
 constant PictureOutput = ("--output", "output/MossImage.jpg")
 constant ClipOutput = ("--output", "output/H3Video.mp4")
 constant Forced = "{\"force\":\"true\",\"local\":\"true\",\"seed\":7}"
 Arguments(body Text) Texts slow
-	StrictGenForm.Arguments(Picture) is ExpectedPicture
+	Directory.Create(StrictGenJob.Artifacts) is not Error and StrictGenForm.Arguments(Picture) is ExpectedPicture
 	StrictGenForm.Arguments(Clip) is ExpectedClip
 	StrictGenForm.Arguments(StrictGenImage.Edit) is StrictGenImage.Expected
 	json = Json(body)
 	mode = json.get("mode") to Text
 	prompt = json.get("prompt") to Text
-	File("StrictGenPrompt.txt").Write(prompt.Split("\n"))
+	Directory.Create(StrictGenJob.Artifacts)
+	File(PromptFile).Write(prompt.Split("\n"))
 	sized = ("--width", json.get("width") to Text, "--height", json.get("height") to Text)
 	if mode is "h3image"
-		return sized + "--prompt" + "StrictGenPrompt.txt" + StrictGenImage.Arguments(json)
-	base = sized + Pair("--quality", json.get("quality") to Text) + "--prompt" + "StrictGenPrompt.txt"
+		return sized + "--prompt" + PromptFile + StrictGenImage.Arguments(json)
+	base = sized + Pair("--quality", json.get("quality") to Text) + "--prompt" + PromptFile
 	base + Optional(json, mode) + Loras(json) + Remote(json) + StrictGenImage.Output(json, StrictGenImage.Default(mode))
 Optional(json Json, mode Text) Texts slow
 	StrictGenForm.Optional(Json(Picture), "image") is ("--vae", "taef2.safetensors", "--skip", "off")
