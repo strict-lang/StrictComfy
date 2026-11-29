@@ -469,7 +469,7 @@
 		began.isPreviewed = false;
 		const job = jobs[jobAt] || {};
 		const more = jobAt + 1 < jobs.length;
-		const model = "moss_image_sft_4step_int4_convrot";
+		const model = "moss_photographic_realism_4step_int4_convrot";
 		counts.generated++;
 		counts.seconds += Number(began.sampled) || 0;
 		showCounts();
@@ -518,23 +518,23 @@
 	};
 	const baseTokens = 1590;
 	const factors = { best: 8, fast: 5, faster: 4, fastest: 3, fastest2steps: 2 };
-	const decodes = { taef2: 0.1, "flux2-small-vae": 0.8, "flux2-vae": 2.0 };
+	const decodes = isMobile ? { taef2: 0.2, "flux2-small-vae": 1.2, "flux2-vae": 3.0 } : { taef2: 0.05, "flux2-small-vae": 0.2, "flux2-vae": 0.45 };
 	// S25 Ultra, fastest, taef2, before a saved run: 240p about 16 s, 368p about 1 min, 480p about 2 min.
 	// Desktop steps are a warm RTX 3080 in Chrome: 480p fastest 2.6 s; 720p fastest 7.5 s, fast 12.5 s, best 20 s; 1088p fast 45 s.
 	let baseStep = roomy === 2 ? 0.62 : roomy === 1 ? 0.83 : isMobile ? 41 : 1.7;
 	const budget = isMobile ? 4000 : roomy === 2 ? 9000 : roomy === 1 ? 8200 : 3600;
 	let measured = null;
 	try { measured = JSON.parse(localStorage.getItem("mossweb-pace")); } catch { measured = null; }
-	if (!measured || measured.v !== 2 || !(measured.seconds > 0) || !(measured.tokens > 0) || !(measured.factor > 0)) measured = null;
+	if (!measured || measured.v !== 3 || !(measured.seconds > 0) || !(measured.tokens > 0) || !(measured.factor > 0)) measured = null;
 	const growth = tokens => Math.pow(tokens / baseTokens, isMobile ? 1.5 : 1.3);
 	const crowdedBy = tokens => { const knee = budget * 0.75; return tokens > knee ? Math.min(1.35, Math.pow(tokens / knee, 0.85)) : 1; };
-	const decodeSeconds = (vae, tokens) => (decodes[vae] || 0.1) * Math.pow(tokens / baseTokens, vae === "flux2-vae" ? 1.3 : 1) * (vae === "flux2-vae" && tokens > 2500 ? 1.5 : 1);
+	const decodeSeconds = (vae, tokens) => (decodes[vae] || 0.05) * Math.pow(tokens / baseTokens, vae === "flux2-vae" ? 1.3 : 1) * (vae === "flux2-vae" && tokens > 2500 ? 1.5 : 1);
 	const lasting = seconds => seconds < 10 ? seconds.toFixed(1).replace(/\.0$/, "") + " s" : seconds < 90 ? Math.round(seconds) + " s" : (seconds / 60).toFixed(1) + " min";
 	const round = value => value < 1 ? value.toFixed(2).replace(/0$/, "") : value.toFixed(1).replace(/\.0$/, "");
 	const paced = seconds => {
 		const [width, height] = began.size.split(" ").map(Number), tokens = width / 16 * (height / 16), factor = factors[began.quality] || 3;
 		if (!(seconds > 0) || !(tokens > 0)) return;
-		measured = { v: 2, seconds, tokens, factor, decoder: began.decoder };
+		measured = { v: 3, seconds, tokens, factor, decoder: began.decoder };
 		try { localStorage.setItem("mossweb-pace", JSON.stringify(measured)); } catch { }
 		estimate();
 	};
@@ -543,10 +543,8 @@
 		const tokens = width / 16 * (height / 16), crowded = crowdedBy(tokens);
 		const factor = factors[quality.value] || 3;
 		let unit = baseStep;
-		if (measured) {
-			const sample = Math.max(0.05, measured.seconds - decodeSeconds(measured.decoder, measured.tokens));
-			unit = sample / (measured.factor * growth(measured.tokens) * crowdedBy(measured.tokens));
-		}
+		if (measured)
+			unit = measured.seconds / (measured.factor * growth(measured.tokens) * crowdedBy(measured.tokens));
 		const step = unit * growth(tokens) * crowded, vae = decoder.value, decode = decodeSeconds(vae, tokens);
 		const mobileNote = isMobile && tokens > 1800 ? ", above 480p a phone gets much slower and can run out of memory, mostly in the last step: a smaller size stays quick, and reloading the page or closing other apps helps" : "";
 		const vaeNote = vae === "flux2-vae" && tokens > 2500 ? ", flux2-vae has finer details but needs a lot of browser memory at this size (taef2 is much faster)" : "";
@@ -583,7 +581,7 @@
 		noInitialRun: true,
 		strictFiles: {
 			"qwen3.5_9b_int4_convrot.safetensors": "https://huggingface.co/DeltaEngine/MossInt4/resolve/4515528bcdce145155b91f06f906852893cd8017/qwen3.5_9b_int4_convrot.safetensors",
-			"moss_image_sft_4step_int4_convrot.safetensors": "https://huggingface.co/DeltaEngine/MossInt4/resolve/4515528bcdce145155b91f06f906852893cd8017/moss_image_sft_4step_int4_convrot.safetensors",
+			"moss_photographic_realism_4step_int4_convrot.safetensors": "https://huggingface.co/DeltaEngine/MossInt4/resolve/51e6bc0a0f274c382e7c58c5ef85c1af99d99d96/moss_photographic_realism_4step_int4_convrot.safetensors",
 			"qwen35_tokenizer/vocab.json": "https://huggingface.co/Qwen/Qwen3.5-9B/resolve/c202236235762e1c871ad0ccb60c8ee5ba337b9a/vocab.json",
 			"qwen35_tokenizer/merges.txt": "https://huggingface.co/Qwen/Qwen3.5-9B/resolve/c202236235762e1c871ad0ccb60c8ee5ba337b9a/merges.txt",
 			"qwen35_tokenizer/tokenizer_config.json": "https://huggingface.co/Qwen/Qwen3.5-9B/resolve/c202236235762e1c871ad0ccb60c8ee5ba337b9a/tokenizer_config.json",

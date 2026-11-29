@@ -1,6 +1,7 @@
 has stamps Numbers
 has times Numbers
 has logged = 0
+has paused = 0
 constant Timed = StepTimes((-1, -1, -1), (1, 1.5, 2.25))
 constant Pause = 0.002
 constant LongestInSeconds = 90

@@ -40,14 +40,15 @@ Loop(moss Moss, noise Numbers, text Numbers, negative Numbers, rotation Numbers,
 		seen = Note(seen, index, latent, positive.output, sigmas(index + 1))
 	End(label, seen, positive, latent)
 End(label Text, seen StepTimes, positive MossSpectrum, latent Numbers) Numbers slow
-	logger.Log(Summary(label, (preview is "" then Process.Elapsed else seen.times.Last) - seen.times.First, positive))
+	elapsed = (preview is "" then Process.Elapsed else seen.times.Last) - seen.times.First - seen.paused
+	logger.Log(Summary(label, elapsed, positive))
 	latent
 Note(seen StepTimes, step Number, latent Numbers, output Numbers, sigma Number) StepTimes slow
 	MossSampling.Note(StepTimes.Timed, 0, (1, 2), (1, 2), 0).logged >= 2
 	if preview is ""
 		next = seen.Stepped
 		return StepTimes(next, logged = LogStep(next, step + 1 >= steps))
-	StepTimes(seen, times = seen.times + ReportProgress(step, seen.times.First, seen.times.Last, latent, output, sigma))
+	ReportProgress(seen, step, latent, output, sigma)
 LogStep(seen StepTimes, waiting Boolean) Number slow
 	MossSampling.LogStep(StepTimes.Timed, true) is 2
 	mutable count = seen.logged
@@ -58,19 +59,20 @@ LogStep(seen StepTimes, waiting Boolean) Number slow
 		else
 			Process.Wait(StepTimes.Pause)
 	count
-ReportProgress(step Number, started Number, previous Number, latent Numbers, output Numbers, sigma Number) Number slow
+ReportProgress(seen StepTimes, step Number, latent Numbers, output Numbers, sigma Number) StepTimes slow
 	GpuMemory.Finish
 	now = Process.Elapsed
-	logger.Log(Progress(step, now - previous, (now - started) / (step + 1)))
-	if preview is "" or IsPreviewing(step, now - previous) is false
-		return now
+	logger.Log(Progress(step, now - seen.times.Last, (now - seen.times.First - seen.paused) / (step + 1)))
+	if preview is "" or IsPreviewing(step, now - seen.times.Last) is false
+		return StepTimes(seen, times = seen.times + now)
 	pixels = previewer.Preview(Denoise(latent, output, sigma), width)
 	part = preview + ".part"
 	ImageCodec.SaveJpeg(part, pixels, previewer.Shrunk(2 * width) * 8, MossBatch.JpegQuality)
 	if File(preview).Exists
 		File(preview).Delete
 	File(part).Rename(preview)
-	Process.Elapsed
+	done = Process.Elapsed
+	StepTimes(seen, times = seen.times + done, paused = seen.paused + done - now)
 IsPreviewing(step Number, took = Shown) Boolean
 	MossSampling.IsPreviewing(0, 0.1) and MossSampling.IsPreviewing(4, 0.1)
 	MossSampling.IsPreviewing(1, 0.1) is false and MossSampling.IsPreviewing(5, 0.1) is false

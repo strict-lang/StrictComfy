@@ -23,9 +23,44 @@ Loaded(path Text, lora Text) Moss native
 	if path.EndsWith(".gguf")
 		return MossGguf(path).Loaded
 	model = ModelFiles.Weights(path, BFloat16.SafetensorsBits)
+	issue = FormatIssue(model)
+	if issue is not ""
+		return Error(issue)
 	dense = Dense(model)
 	normed = model.Values("final_norm_video.weight")
 	Moss(dense(0), dense(1), Texts(model), dense(2), dense(3), dense(4), Layers(model, lora), normed, dense(5), dense(6))
+FormatIssue(model Safetensors) Text slow
+	Tiny.FormatIssue(Model) is ""
+	Tiny.FormatIssue(Safetensors("tinymodels/tinyvae.safetensors")) is "NoMossLayersFound:tinyvae.safetensors"
+	header = TensorFile.Header(model.path)
+	name = Path(model.path).FileName.text
+	if header.Split(".proj.o.weight\"").Length - 1 is 0
+		return "NoMossLayersFound:" + name
+	problem = ValidQuant(header, name, false)
+	if problem is not ""
+		return problem
+	if model.Entry("layers.0.proj.o.comfy_quant") is ""
+		return model.Entry("layers.0.proj.o.weight_scale") is "" then "UnsupportedModelFormat:" + name else ""
+	mutable quant = ""
+	for model.Values("layers.0.proj.o.comfy_quant")
+		quant = quant + Character(value) to Text
+	ValidQuant(quant, name, true)
+ValidQuant(quant Text, name Text, strict Boolean) Text
+	Tiny.ValidQuant("{\"a\":{\"convrot_groupsize\\\": 256}}", "m", false) is ""
+	Tiny.ValidQuant("{\"a\":{\"convrot_groupsize\\\": 64}}", "m", false).StartsWith("UnsupportedModelFormat:")
+	Tiny.ValidQuant("{\"convrot\": false}", "m", false).StartsWith("UnsupportedModelFormat:")
+	Tiny.ValidQuant("{\"format\":\"int8_tensorwise\",\"convrot\":true,\"convrot_groupsize\":256}", "m", true) is ""
+	Tiny.ValidQuant("{\"format\":\"float8\",\"convrot\":true,\"convrot_groupsize\":256}", "m", true) is not ""
+	c = quant.Replace("\\", "").Replace(" ", "")
+	groups = c.Split("\"convrot_groupsize\":")
+	if groups.Length > 1 and c.Split("\"convrot_groupsize\":256").Length is not groups.Length
+		return "UnsupportedModelFormat:" + name + " uses unsupported convrot_groupsize (only 256 is supported)"
+	if c.IndexOf("\"convrot\":false") >= 0
+		return "UnsupportedModelFormat:" + name + " uses unrotated weights"
+	valid = c.IndexOf("\"convrot\":true") >= 0 and c.IndexOf("\"convrot_groupsize\":256") >= 0
+	if strict and (valid is false or c.IndexOf("\"format\":\"int8_tensorwise\"") < 0)
+		return "UnsupportedModelFormat:" + name + " expects int8_tensorwise convrot_groupsize 256"
+	""
 Layers(model Safetensors, lora Text) List(MossBlock) slow
 	Tiny.Layers(Model, "").Length is 2
 	Tiny.Layers(Safetensors("tinymodels/tinyvae.safetensors"), "") is Error("NoMossLayersFound:tinyvae.safetensors")

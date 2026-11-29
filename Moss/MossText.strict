@@ -25,6 +25,11 @@ Loaded(model Safetensors, prefix Text) MossText slow
 Dense(block Safetensors, name Text) Batch slow
 	Tiny.Dense(Safetensors(Model.path, 32, "text_embedder."), "proj").weights.First.Length is 64
 	Tiny.Dense(Model, "final_linear_video").biases is (0)
+	Tiny.Dense(Model, "layers.0.proj.ffn_down") is Error("UnsupportedQuantizedLayer:layers.0.proj.ffn_down")
+	entry = block.Entry(name + ".weight")
+	kind = entry.IndexOf("\"dtype\":\"BF16\"") >= 0 or entry.IndexOf("\"dtype\":\"F32\"") >= 0
+	if entry is not "" and kind is false and entry.IndexOf("\"dtype\":\"F16\"") < 0
+		return Error("UnsupportedQuantizedLayer:" + block.prefix + name)
 	biased = block.Entry(name + ".bias") is not ""
 	Batch(block.Rows(name + ".weight"), biased then block.Values(name + ".bias") else List(Number) + 0)
 Output(input Numbers, rotation Numbers) Numbers native

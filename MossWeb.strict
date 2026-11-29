@@ -1,4 +1,4 @@
-constant FourSteps = "moss_image_sft_4step_int4_convrot.safetensors"
+constant FourSteps = "moss_photographic_realism_4step_int4_convrot.safetensors"
 constant Encoder = ("--models", ".", "--text_encoder", "qwen3.5_9b_int4_convrot.safetensors")
 constant Sample = "7 480 848 fastest taef2 7\ta {red|red} fox"
 constant Qualities = ("best", "best", "best", "fast", "faster", "fastest", "fastest2steps")

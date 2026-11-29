@@ -4,9 +4,12 @@ has textEncoder = ""
 has models = ""
 has workflow = ""
 has Warm = false
-constant FourSteps = "moss/moss_image_sft_4step_v2.0.safetensors"
+constant FourSteps = "moss/moss_sft_4step_rank_64_lora_comfyui.safetensors"
 constant Spare = 4294967296
-constant Dmd = "moss/dmd_turbo_lora.safetensors"
+constant Dmd = "moss/8-steps-dmd2-lora.safetensors"
+constant DmdFallback = "moss/MOSS_Image_SFT_8_steps_dmd_Latest.safetensors"
+constant DmdOther = "moss/MOSS_Image_SFT_8_steps_dmd_v0.1.safetensors"
+constant LegacyDmd = "moss/dmd_turbo_lora.safetensors"
 constant ModelKindsHelp = "Moss int8 Convrot model file or a 4 bit .gguf (LoRAs merged, like moss_image_sft_turbo-Q4_K_M.gguf for 8 steps), "
 constant ModelNamesHelp = "a name in models/diffusion_models or a path, empty for moss-image-sft-dit-int8-convrot.safetensors"
 constant DecoderKindsHelp = "image decoder: the Flux 2 VAE flux2-vae.safetensors, taef2.safetensors (tiny, faster) or the FLUX.2 small decoder (its full_encoder_small_decoder.safetensors), "
@@ -28,6 +31,14 @@ Locate(name Text, folder Text) Text slow
 	Local.Locate("tinymodels/tinymoss.safetensors", "diffusion_models") is "tinymodels/tinymoss.safetensors"
 	Local.Locate("x.y", "loras") is Error("FileNotFound:x.y")
 	ModelFiles(models).Locate(name, folder)
+TurboLora(candidates Texts) Text slow
+	Local.TurboLora(("tinymodels/tinylora.safetensors", "missing.safetensors")) is "tinymodels/tinylora.safetensors"
+	Local.TurboLora(List(Text) + "missing.safetensors") is "missing.safetensors"
+	folder = Folder + "/loras/"
+	for candidates
+		if File(value).Exists or File(folder + value).Exists
+			return value
+	candidates.First
 Checkpoint Text slow
 	Local.Checkpoint is "tinymodels/tinymoss.safetensors"
 	MossFiles.Parsed(("--models", ".")).Checkpoint is Error("FileNotFound:moss-image-sft-dit-int8-convrot.safetensors")
