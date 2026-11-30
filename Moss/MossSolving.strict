@@ -1,0 +1,33 @@
+has steps = 0
+has guidance = 0
+has negative = ""
+has sampler = "euler"
+has scheduler = ""
+constant NegativeHelp = "negative prompt to avoid when guidance cfg > 1, empty for default unconditional"
+constant StepsHelp = ("sampling steps, 8 or fewer add a distilled turbo LoRA (4 or fewer use a 4-step LoRA when installed), 0 for the ones of --quality", "classifier-free guidance (cfg), 0 for the one of --quality", NegativeHelp)
+constant SamplerHelp = (Solver.SamplerHelp, "simple, sgm_uniform, normal, beta, beta57, linear_quadratic or hyperflow, empty for normal above 8 steps else simple")
+constant Help = StepsHelp + SamplerHelp
+constant Chosen = MossSolving(sampler = "res_multistep", scheduler = "beta57")
+CountSteps(preset Number) Number
+	MossSolving.CountSteps(8) is 8
+	MossSolving(steps = 12).CountSteps(8) is 12
+	steps > 0 then steps else preset
+PickGuidance(preset Number) Number
+	MossSolving.PickGuidance(3) is 3
+	MossSolving(guidance = 1.5).PickGuidance(3) is 1.5
+	guidance > 0 then guidance else preset
+Kinds(evaluated Number) Numbers
+	MossSolving.Kinds(8) is (0, 0)
+	MossSolving.Kinds(9) is (0, 2)
+	Chosen.Kinds(25) is (1, 4) and Chosen.Kinds(4) is (1, 4)
+	named = scheduler is "" then (evaluated > 8 then "normal" else "simple") else scheduler
+	(Solver.Samplers.Index(sampler), Euler.Schedulers.Index(named))
+Problem Text
+	MossSolving.Problem is "" and Chosen.Problem is ""
+	MossSolving(sampler = "heun").Problem.StartsWith("--sampler must be one of euler, res_multistep, er_sde, ")
+	MossSolving(scheduler = "karras").Problem.StartsWith("--scheduler must be one of simple, sgm_uniform, ")
+	MossSolving(sampler = "heun", scheduler = "karras").Problem.StartsWith("--sampler ")
+	if sampler is not in Solver.Samplers
+		return "--sampler must be one of " + Text.Combine(Solver.Samplers, ", ")
+	isKnown = scheduler is "" or scheduler is in Euler.Schedulers
+	isKnown then "" else "--scheduler must be one of " + Text.Combine(Euler.Schedulers, ", ")

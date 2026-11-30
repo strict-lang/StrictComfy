@@ -18,9 +18,9 @@ The programs stay in the main folder: `strict build` puts `Release/` beside the 
 ## Files
 
 - `Shared` (25): Backend, BetaDistribution, CommandWords, ComfyGraph, ComfyInputs, ComfySize, ErSde, Euler, FluxAttention, FluxDecoder, FluxImage, FluxResnet, GenerationCommand, Lanczos, MathExpression, ModelFiles, PromptBatch, Solver, StepTimes, StrictGenHttp, StrictGenRemote, Taef2Block, Taef2Decoder, Taeh3Decoder, Tensors (new)
-- `Moss` (23): LoraFiles (was H3Lora), Moss, MossAhead (new), MossBatch, MossBlock, MossDecoding, MossEstimate, MossFiles, MossGguf, MossLora, MossOptions, MossQuality, MossResident, MossRun, MossSampling, MossServed, MossServer, MossSpan, MossSpectrum, MossText, MossTiming, MossTuning, MossWorkflow
+- `Moss` (24): LoraFiles (was H3Lora), Moss, MossAhead (new), MossBatch, MossBlock, MossDecoding, MossEstimate, MossFiles, MossGguf, MossLora, MossOptions, MossQuality, MossResident, MossRun, MossSampling, MossServed, MossServer, MossSolving (new), MossSpan, MossSpectrum, MossText, MossTiming, MossTuning, MossWorkflow
 - `H3` (28): H3, H3Ahead, H3Audio, H3AudioBlock, H3AudioEncoder, H3Block, H3Clip, H3ClipEncoder, H3Conv, H3Decoder, H3DecoderBlock, H3Final, H3Format, H3Frames, H3Job, H3Layout, H3Picture, H3Previewer, H3Snake, H3Span, H3Spectrum, H3Tiles, H3Vae, H3VaeEncoder, Rope, StrictGenClip, StrictGenExtend, StrictGenJoin
-- `Video` (22): H3Artifacts, H3Batch, H3Client, H3Commands, H3Decoding, H3Encoder, H3Encoding, H3Estimate, H3Files, H3Inputs, H3Options, H3Plan, H3Quality, H3Qwen, H3Refiner, H3Resident, H3Sampling (new), H3Served, H3Server, H3StepLog, H3Workflow, RtxVideo
+- `Video` (23): H3Artifacts, H3Batch, H3Client, H3Commands, H3Decoding, H3Encoder, H3Encoding, H3Estimate, H3Files, H3Inputs, H3Options, H3Plan, H3Quality, H3Qwen, H3Refiner, H3Resident, H3Sampling (new), H3Served, H3Server, H3StepLog, H3Turbo (new), H3Workflow, RtxVideo
 - `Image` (8): H3ImageJob (new), H3ImageLayout, H3ImageModel, H3ImageOptions, H3ImageResident, H3ImageServed, H3ImageServer, H3ImageVae
 - main folder (16): H3Image, H3Video, MossImage, MossSpectrumImage, MossWeb, StrictGen, StrictGenConsole, StrictGenFiles, StrictGenForm, StrictGenHost, StrictGenImage, StrictGenJob, StrictGenNet, StrictGenQueue, StrictGenStats, StrictGenTitle
 
@@ -38,3 +38,5 @@ The programs stay in the main folder: `strict build` puts `Release/` beside the 
 - `H3ImageJob` (Image) takes everything but Run, Help and Unknown out of the H3Image program.
 - `GenerationCommand` and `ComfyGraph.Tiny` tests read their fixtures without MossImage and H3Workflow.
 - The sampler and scheduler names go to `Solver.Samplers`, `Solver.SamplerHelp` and `Euler.Schedulers`, used by `H3Options` and `MossOptions` (Moss may not use Video's `H3Options`).
+- `MossSolving` (Moss) holds `steps`, `guidance`, `negative`, `sampler` and `scheduler` as the nested `MossOptions.solving` (same `--` flags, their help in `MossSolving.Help`), with the step and guidance fallbacks, the sampler and scheduler indices and their checks.
+- `H3Turbo` (Video) takes `HasTurbo`, `Loras` and `Few` out of `H3Options`: `H3Turbo(options).Loras` adds the turbo or TaoMate LoRA a run needs.

@@ -63,8 +63,8 @@ Videos(plan H3Plan, conditions List(Safetensors)) None slow
 	batch = Armed
 	if batch.motion.problem is not ""
 		return Error(batch.motion.problem)
-	h3 = H3Sampling.Load(options.Checkpoint, options.Loras)
-	refiner = H3Refiner.Loaded(options.Checkpoint, options.Loras)
+	h3 = H3Sampling.Load(options.Checkpoint, H3Turbo(options).Loras)
+	refiner = H3Refiner.Loaded(options.Checkpoint, H3Turbo(options).Loras)
 	latents = H3Artifacts(options).Latents(plan.seeds.Length, "")
 	batch.Prefetch((options.files.Decoder, options.files.Sound), "the VAEs")
 	batch.RunSampling(h3, refiner, plan, conditions, latents, true)
@@ -74,7 +74,7 @@ Videos(plan H3Plan, conditions List(Safetensors)) None slow
 LoraPaths Texts slow
 	Loraed.LoraPaths is ("tinymodels/tinylora.safetensors", "tinymodels/tinyqkvlora.safetensors")
 	Turbo.LoraPaths.Length is 0
-	loras = options.Loras
+	loras = H3Turbo(options).Loras
 	if loras is ""
 		return List(Text)
 	for loras.Split(";")

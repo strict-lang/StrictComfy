@@ -1,13 +1,9 @@
 has files MossFiles
 has prompt = "prompt.txt"
 has quality = MossQuality.Best
-has steps = 0
-has guidance = 0
-has negative = ""
+has solving MossSolving
 has spectrum = ""
 has skip = "off"
-has sampler = "euler"
-has scheduler = ""
 has lora Texts = List(Text)
 has count = 1
 has seed = -1
@@ -19,17 +15,14 @@ has preview = ""
 constant SlowPresetsHelp = "presets of steps, guidance and Spectrum (see strict-lang.org for speed): best 8 turbo steps, best25steps and best50steps without the turbo LoRA and cfg 3, "
 constant FastPresetsHelp = "fast and faster with Spectrum, fastest 4 steps, fastest2steps 2 steps"
 constant PromptHelp = ("UTF-8 prompt file, {a|b|c} picks one of them per image, without prompt.txt the closeup street example", SlowPresetsHelp + FastPresetsHelp)
-constant NegativeHelp = "negative prompt to avoid when guidance cfg > 1, empty for default unconditional"
-constant StepsHelp = ("sampling steps, 8 or fewer add a distilled turbo LoRA (4 or fewer use a 4-step LoRA when installed), 0 for the ones of --quality", "classifier-free guidance (cfg), 0 for the one of --quality", NegativeHelp)
 constant SpectrumHelp = ("off or spectrum<steps>_w<warmup>p<period> like spectrum8_w3p3 forecasts steps, empty for the one of --quality", "layers first:last (of 41) every other evaluated step from step 2 on reuses, like 6:36, off for none")
-constant SamplerHelp = (Solver.SamplerHelp, "simple, sgm_uniform, normal, beta, beta57, linear_quadratic or hyperflow, empty for normal above 8 steps else simple")
 constant CountHelp = ("LoRA path[:strength] in models/loras or anywhere, repeat for more", "images per run, each with its own random seed and prompt choices unless --seed is given", "seed of every image, -1 for a random one per image")
 constant SizeHelp = ("width in pixels, rounded down to a multiple of 32", "height in pixels, rounded down to a multiple of 32")
 constant OutputHelp = ("numbered output base (.jpg or .png), never overwritten, or a .safetensors that gets the encoded prompt (context) for the browser page instead of an image", "write the settings of every image next to it as .json")
 constant PreviewHelp = List(Text) + "JPEG written during the sampling steps, empty for none"
 constant TinyModels = ("--models", ".", "--model", "tinymodels/tinymoss.safetensors", "--vae", "tinymodels/tinyvae.safetensors", "--text_encoder", "tinymodels/tinymoss.safetensors")
 constant MissingModel = "Error: FileNotFound:a.safetensors\nnext"
-constant Help = PromptHelp + StepsHelp + SpectrumHelp + SamplerHelp + CountHelp + SizeHelp + OutputHelp + PreviewHelp
+constant Help = PromptHelp + SpectrumHelp + CountHelp + SizeHelp + OutputHelp + PreviewHelp
 constant TinyLora = "tinymodels/tinylora.safetensors"
 constant Qualities = (MossQuality.Best, MossQuality.Fast, MossQuality.Faster, MossQuality.Fastest, MossQuality.Fastest2Steps, MossQuality.Best25Steps, MossQuality.Best50Steps)
 Sampling MossSampling
@@ -40,20 +33,21 @@ Sampling MossSampling
 	MossOptions.Parsed(("--quality", "fastest", "--width", "480")).Sampling.width is 30
 	MossOptions.Parsed(("--quality", "fast")).Sampling is MossSampling(44, 8, 1, "on", 3, 3)
 	MossOptions.Parsed(("--steps", "6", "--guidance", "3")).Sampling.guidance is 3
+	MossOptions.Parsed(("--negative", "a", "--sampler", "lcm")).solving is MossSolving(negative = "a", sampler = "lcm")
 	MossOptions.Parsed(("--spectrum", "spectrum8_w3p4")).Sampling.period is 4
 	MossOptions.Parsed(("--quality", "fastest2steps")).Sampling.period is 2
 	preset = MossSampling.Presets(QualityIndex)
 	spectral = Spectral(preset)
 	mode = spectral(0) > 0 then "on" else "off"
-	used = guidance > 0 then guidance else preset(1)
-	sched = scheduler is "" then (Evaluated > 8 then "normal" else "simple") else scheduler
-	base = MossSampling(width / 16, Evaluated, used, mode, spectral(0) > 0 then spectral(0) else 5, spectral(1), Span)
-	MossSampling(base, sampler = Solver.Samplers.Index(sampler), scheduler = Euler.Schedulers.Index(sched))
+	kinds = solving.Kinds(Evaluated)
+	guided = solving.PickGuidance(preset(1))
+	base = MossSampling(width / 16, Evaluated, guided, mode, spectral(0) > 0 then spectral(0) else 5, spectral(1), Span)
+	MossSampling(base, sampler = kinds(0), scheduler = kinds(1))
 Evaluated Number
 	MossOptions.Parsed(("--quality", "best25steps")).Evaluated is 25
 	MossOptions.Parsed(("--steps", "12")).Evaluated is 12
 	MossOptions.Parsed(("--quality", "fastest2steps")).Evaluated is 2
-	steps > 0 then steps else MossSampling.Presets(QualityIndex).First
+	solving.CountSteps(MossSampling.Presets(QualityIndex).First)
 QualityIndex Number
 	MossOptions.Parsed(("--quality", "fast")).QualityIndex is 1
 	Qualities.Index(quality)
@@ -165,10 +159,11 @@ Problem Text
 	MossOptions.Parsed(("--output", "a.gif")).Problem is "--output must end with .jpg, .png or .safetensors"
 	MossOptions.Parsed(("--output", "prompt.safetensors")).Problem is ""
 	MossOptions.Parsed(("--output", "a.png")).Problem is ""
-	if sampler is not in Solver.Samplers
-		return "--sampler must be one of " + Text.Combine(Solver.Samplers, ", ")
-	if scheduler is not "" and scheduler is not in Euler.Schedulers
-		return "--scheduler must be one of " + Text.Combine(Euler.Schedulers, ", ")
+	MossOptions.Usage.IndexOf("--negative   negative prompt") > 0
+	MossOptions.Usage.IndexOf("--scheduler   simple, ") > 0
+	solved = solving.Problem
+	if solved is not ""
+		return solved
 	if count < 1
 		return "--count must be at least 1"
 	valid = output.EndsWith(".jpg") or output.EndsWith(".png") or output.EndsWith(".safetensors")

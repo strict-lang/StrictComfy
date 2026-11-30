@@ -82,7 +82,7 @@ MissingFiles(options H3Options) Text slow
 	ckpt = options.files.Checkpoint
 	decoder = options.files.Decoder
 	encoder = options.files.Encoder
-	loras = options.Loras
+	loras = H3Turbo(options).Loras
 	early = ckpt is Error then ckpt to Text else (decoder is Error then decoder to Text else "")
 	problem = early + (encoder is Error then encoder to Text else (loras is Error then loras to Text else ""))
 	if problem is ""

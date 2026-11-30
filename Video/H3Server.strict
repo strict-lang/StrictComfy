@@ -37,7 +37,7 @@ Fail(problem Text, kept H3Resident) H3Resident
 Prepare(arguments Texts, kept H3Resident) H3Resident slow
 	batch = H3Batch(H3Options.Parsed(arguments)).Expanded(arguments)
 	full = backend.IsCrowded(0, GpuMemory.HostAvailable, GpuMemory.HostTotal)
-	kept.Trimmed(batch.options.Checkpoint, batch.options.Loras, full).Crowded(batch)
+	kept.Trimmed(batch.options.Checkpoint, H3Turbo(batch.options).Loras, full).Crowded(batch)
 Reply(socket Number, request Text, kept H3Resident) H3Resident slow
 	resident = backend.resident
 	isStopping = resident.Arguments(request) is (Resident.Stopping)

@@ -1,0 +1,42 @@
+has options H3Options
+constant Strength = "=1"
+constant Named = H3Turbo(H3Options.Parsed(("--lora", "h3/a_Turbo_v4.safetensors:1", "--lora", "8step.safetensors", "--lora", "b_8step.safetensors")))
+constant FewSteps = H3Turbo(H3Options.Parsed(H3Options.FourStepArguments))
+constant FewTurbo = H3Turbo(H3Options.Parsed(H3Options.FourStepArguments + H3Options.TurboArguments))
+constant GivenTurbo = "a_turbo.safetensors=1"
+constant GivenTaoMate = "x_taomate.safetensors=1"
+constant TinyLora = "tinymodels/tinylora.safetensors"
+constant TinyHyperflow = "tinymodels/tinyhyperflow.safetensors"
+HasTurbo Boolean
+	Named.HasTurbo and H3Turbo(H3Options.Parsed(("--lora", "turbo.safetensors"))).HasTurbo
+	H3Turbo(H3Options.Parsed(("--lora", "h3/minimax_h3_taomate_3step.safetensors"))).HasTurbo is false
+	H3Turbo(H3Options.Parsed(("--model", "PRISM_DMAD_PDMD_int8.safetensors"))).HasTurbo
+	H3Turbo(H3Options.Parsed(List(Text) + "--no_turbo")).HasTurbo
+	H3Turbo(H3Options.Parsed(List(Text))).HasTurbo is false
+	files = options.files
+	if files.NoTurbo or files.IsDistilled(files.model)
+		return true
+	for options.lora
+		if files.IsDistilled(value)
+			return true
+	false
+Loras Text slow
+	H3Turbo(H3Options.Parsed(("--lora", TinyLora + ":0.5", "--steps", "20"))).Loras is TinyLora + "=0.5"
+	H3Turbo(H3Options.Parsed(("--models", ".", "--quality", "fastest2steps"))).Loras is Error
+	H3Turbo(H3Options.Parsed(("--models", "."))).Loras is Error("FileNotFound:" + H3Files.TurboLora)
+	H3Turbo(H3Options.Parsed(("--models", ".", "--model", "a_Turbo_8step.safetensors"))).Loras is ""
+	local = ModelFiles(options.files.models)
+	given = local.Specs(options.lora)
+	if options.IsFew
+		return Few(local, given)
+	named = options.files.Turbo
+	turbo = options.Evaluated > 8 or HasTurbo then List(Text) else List(Text) + (local.Locate(named, "loras") + Strength)
+	Text.Combine(turbo + given, ";")
+Few(local ModelFiles, given Texts) Text slow
+	H3Turbo(H3Options.Parsed(("--models", ".", "--lora", TinyHyperflow))).Loras is TinyHyperflow + "=1"
+	FewSteps.Few(ModelFiles("."), List(Text) + GivenTaoMate) is GivenTaoMate
+	FewSteps.Few(ModelFiles("."), List(Text) + "a.safetensors=1") is Error
+	FewTurbo.Few(ModelFiles("."), List(Text) + GivenTurbo) is GivenTurbo
+	if HasTurbo or Text.Combine(given, ";").Lower.IndexOf("taomate") >= 0
+		return Text.Combine(given, ";")
+	Text.Combine(List(Text) + (local.Locate(H3Files.TaoMateLora, "loras") + "=1") + given, ";")

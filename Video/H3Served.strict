@@ -11,7 +11,7 @@ RunPlanned(kept H3Resident, started Number) H3Resident slow
 	if early is not ""
 		logger.Log(early)
 		return H3Resident(kept, code = 2)
-	made = Videos(Context(kept, plan).Sampling(batch.options.Checkpoint, batch.options.Loras), plan)
+	made = Videos(Context(kept, plan).Sampling(batch.options.Checkpoint, H3Turbo(batch.options).Loras), plan)
 	logger.Log("Total " + (Process.Elapsed - started).Round(2) + " s for " + plan.seeds.Length + " videos")
 	H3Resident(made, plans = List(H3Plan))
 Videos(sampling H3Resident, plan H3Plan) H3Resident slow
@@ -43,7 +43,7 @@ Context(kept H3Resident, plan H3Plan) H3Resident slow
 	GpuMemory.Trim
 	tight then H3Resident(encoding, encoders = List(Qwen3), encoderFile = "") else encoding
 Reading(kept H3Resident) slow
-	if kept.IsSampling(batch.options.Checkpoint, batch.options.Loras) is false
+	if kept.IsSampling(batch.options.Checkpoint, H3Turbo(batch.options).Loras) is false
 		batch.Prefetch(List(Text) + batch.options.Checkpoint + batch.LoraPaths, "H3 and its LoRAs")
 Encode(encoding H3Resident, plan H3Plan, missing Numbers) Number slow
 	options = batch.options

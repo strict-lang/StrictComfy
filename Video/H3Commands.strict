@@ -91,7 +91,7 @@ First(plans List(H3Plan), key Text, isEncoding Boolean) H3Plan slow
 			return value
 	Error("NoPlanFor:" + key)
 Model(plan H3Plan) Text slow
-	plan.batch.options.Checkpoint + ";" + plan.batch.options.Loras
+	plan.batch.options.Checkpoint + ";" + H3Turbo(plan.batch.options).Loras
 RunSampling(plans List(H3Plan)) Number slow
 	mutable models = List(Text)
 	mutable videos = 0
@@ -103,8 +103,8 @@ RunSampling(plans List(H3Plan)) Number slow
 	videos
 SampledWith(plans List(H3Plan), model Text) Number slow
 	options = First(plans, model, false).batch.options
-	h3 = H3Sampling.Load(options.Checkpoint, options.Loras)
-	refiner = H3Refiner.Loaded(options.Checkpoint, options.Loras)
+	h3 = H3Sampling.Load(options.Checkpoint, H3Turbo(options).Loras)
+	refiner = H3Refiner.Loaded(options.Checkpoint, H3Turbo(options).Loras)
 	mutable videos = 0
 	for plans
 		if Model(value) is model
