@@ -10,7 +10,7 @@ has previewer = Taef2Decoder.None
 has finale = false
 has sampler = 0
 has scheduler = 0
-constant Presets = ((8, 1, 0, 2), (25, 3, 0, 2), (50, 3, 0, 2), (8, 1, 3, 3), (8, 1, 2, 3), (4, 1, 2, 2), (2, 1, 0, 2))
+constant Presets = ((8, 1, 0, 2), (8, 1, 3, 3), (8, 1, 2, 3), (4, 1, 2, 2), (2, 1, 0, 2), (25, 3, 0, 2), (50, 3, 0, 2))
 constant Spanned = MossSpectrum(MossSpectrum.Tiny, span = MossSpan(MossSpan(6, 36), reused = 2))
 constant Forecasting = MossSpectrum(MossSpectrum.Tiny, forecasts = 3)
 constant Shown = 1

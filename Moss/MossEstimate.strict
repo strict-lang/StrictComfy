@@ -2,7 +2,7 @@ has options MossOptions
 constant TokensPerGibibyte = 1500
 constant Unknown = 36000
 constant Unsized = 0
-constant Factors = (8, 25, 50, 5, 4, 3, 2)
+constant Factors = (8, 5, 4, 3, 2, 25, 50)
 constant Decoders = ("taef2", "flux2-small-vae", "flux2-vae")
 constant Decodes = (0.02, 0.08, 0.22)
 constant BaseSeconds = 0.15

@@ -45,7 +45,8 @@ Generations(moss Moss, data Safetensors, mode Text, dumps Text) Texts slow
 		GpuMemory.Trim
 		path
 Denoise(moss Moss, sampling MossSampling, job Safetensors, label Text) Numbers slow
-	sampling.Sample(moss, job.Values("noise"), job.Values("context"), label, List(Number), Noises(job, sampling.steps))
+	empty = job.Entry("negative") is "" then List(Number) else job.Values("negative")
+	sampling.Sample(moss, job.Values("noise"), job.Values("context"), label, empty, Noises(job, sampling.steps))
 Noises(job Safetensors, steps Number) Numbers
 	MossImage.Noises(Reference, 2).Length is 0
 	if job.Entry("noise.0") is "" or steps <= 1

@@ -2,12 +2,12 @@ const { app } = window.comfyAPI.app
 
 const PRESETS = {
 	best: { steps: 8, cfg: 1.0, spectrum: 'off', skip: 'off', scheduler: 'simple' },
-	best25steps: { steps: 25, cfg: 3.0, spectrum: 'off', skip: 'off', scheduler: 'normal' },
-	best50steps: { steps: 50, cfg: 3.0, spectrum: 'off', skip: 'off', scheduler: 'normal' },
 	fast: { steps: 8, cfg: 1.0, spectrum: 'spectrum8_w3p3', skip: '6:36', scheduler: 'simple' },
 	faster: { steps: 8, cfg: 1.0, spectrum: 'spectrum8_w2p3', skip: '6:36', scheduler: 'simple' },
 	fastest: { steps: 4, cfg: 1.0, spectrum: 'spectrum4_w2p2', skip: '6:36', scheduler: 'simple' },
-	fastest2steps: { steps: 2, cfg: 1.0, spectrum: 'off', skip: '6:36', scheduler: 'simple' }
+	fastest2steps: { steps: 2, cfg: 1.0, spectrum: 'off', skip: '6:36', scheduler: 'simple' },
+	best25steps: { steps: 25, cfg: 3.0, spectrum: 'off', skip: 'off', scheduler: 'normal' },
+	best50steps: { steps: 50, cfg: 3.0, spectrum: 'off', skip: 'off', scheduler: 'normal' }
 }
 
 const SPECTRUM_PAIRS = [[3, 3], [2, 3], [2, 2], [3, 2], [3, 4], [4, 3], [5, 3]]

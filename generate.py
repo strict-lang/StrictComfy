@@ -50,12 +50,12 @@ MOSS_FOUR_STEP_LORAS = ('moss_sft_4step_rank_64_lora_comfyui.safetensors', 'moss
 TURBO_LORAS = MOSS_DMD_LORAS + MOSS_FOUR_STEP_LORAS
 MOSS_QUALITIES = {
 	'best': (8, 1, '', 'the DMD turbo LoRA, 8 steps'),
-	'best25steps': (25, 3, '', 'without the turbo LoRA, 25 steps with cfg 3'),
-	'best50steps': (50, 3, '', 'without the turbo LoRA, 50 steps with cfg 3'),
 	'fast': (8, 1, 'w3p3', 'best with Spectrum (5 of 8 steps evaluated)'),
 	'faster': (8, 1, 'w2p3', 'best with Spectrum (4 of 8 steps evaluated)'),
 	'fastest': (4, 1, 'w2p2', '4 turbo steps with Spectrum (3 evaluated)'),
-	'fastest2steps': (2, 1, '', '2 turbo steps, softer and about half the images usable')}
+	'fastest2steps': (2, 1, '', '2 turbo steps, softer and about half the images usable'),
+	'best25steps': (25, 3, '', 'without the turbo LoRA, 25 steps with cfg 3'),
+	'best50steps': (50, 3, '', 'without the turbo LoRA, 50 steps with cfg 3')}
 
 
 def lora_spec(text):

@@ -94,6 +94,7 @@ class StrictMossSampler:
 				'(at 4 or fewer moss_sft_4step_rank_64_lora_comfyui.safetensors next to it when installed) unless a LoraLoader or '
 				'the checkpoint already has it, off for checkpoints with another turbo LoRA baked in'}),
 			'seed': ('INT', {'default': 42, 'min': 0, 'max': 2 ** 63 - 1, 'control_after_generate': True})},
+			'optional': {'negative': ('CONDITIONING', {'tooltip': 'negative conditioning for >8 steps when cfg > 1, empty uses zero conditioning'})},
 			'hidden': {'unique_id': 'UNIQUE_ID', 'prompt': 'PROMPT'}}
 	RETURN_TYPES = ('IMAGE',)
 	FUNCTION = 'sample'
@@ -102,11 +103,14 @@ class StrictMossSampler:
 		'for the next run with the same model, LoRAs and Spectrum')
 
 	def sample(self, model, positive, latent_image, vae, quality='best', steps=8, cfg=1.0, spectrum='off', skip='off',
-			sampler_name='euler', scheduler='simple', lora_mode='merged', turbo='auto', seed=42, unique_id=None, prompt=None):
+			sampler_name='euler', scheduler='simple', lora_mode='merged', turbo='auto', seed=42, negative=None,
+			unique_id=None, prompt=None):
 		checkpointed = checkpoint(model)
 		metadata = generate.validate_model(checkpointed)
 		if len(positive) != 1:
 			raise ValueError('positive must be a single conditioning')
+		if negative is not None and len(negative) != 1:
+			raise ValueError('negative must be a single conditioning')
 		batch, channels, height, width = latent_image['samples'].shape
 		if channels != 128:
 			raise ValueError('latent_image must be a Flux 2 latent with 128 channels (Empty Flux 2 Latent)')
@@ -130,7 +134,10 @@ class StrictMossSampler:
 		latents = []
 		with tempfile.TemporaryDirectory(dir=args.cache) as temporary:
 			folder = Path(temporary)
-			save_file({'context': positive[0][0].float().cpu().contiguous()}, str(folder / 'context.safetensors'))
+			tensors = {'context': positive[0][0].float().cpu().contiguous()}
+			if negative is not None:
+				tensors['negative'] = negative[0][0].float().cpu().contiguous()
+			save_file(tensors, str(folder / 'context.safetensors'))
 			plan = [{'seed': (seed + index) % 2 ** 63} for index in range(batch)]
 			with closing(RESIDENT.generated(args, loaded, [folder / 'context.safetensors'] * batch, plan, folder, adapter)) as outputs:
 				for index, path, milliseconds in outputs:

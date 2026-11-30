@@ -699,12 +699,28 @@ class GenerationCommandTests(unittest.TestCase):
 
 	def test_moss_sampler_and_scheduler_arguments(self):
 		module = self.module()
+		self.assertEqual(list(module.MOSS_QUALITIES), ['best', 'fast', 'faster', 'fastest', 'fastest2steps',
+			'best25steps', 'best50steps'])
 		default_fast = module.arguments(['--quality', 'fast'], 'moss')
 		self.assertEqual((default_fast.sampler, default_fast.scheduler), ('euler', 'simple'))
 		default_long = module.arguments(['--quality', 'best25steps'], 'moss')
 		self.assertEqual((default_long.sampler, default_long.scheduler), ('euler', 'normal'))
 		explicit = module.arguments(['--sampler', 'res_multistep', '--scheduler', 'beta57'], 'moss')
 		self.assertEqual((explicit.sampler, explicit.scheduler), ('res_multistep', 'beta57'))
+
+	def test_moss_prepared_preserves_negative_conditioning(self):
+		import torch
+		from safetensors.torch import save_file
+		module = self.module()
+		with tempfile.TemporaryDirectory() as temporary:
+			folder = Path(temporary)
+			context = folder / 'context.safetensors'
+			negative = torch.full((1, 2, 3), 0.25)
+			save_file({'context': torch.ones((1, 2, 3)), 'negative': negative}, str(context))
+			args = module.arguments(['--width', '16', '--height', '16', '--quality', 'best25steps', '--cache', str(folder)])
+			module.prepared(args, [context], [{'seed': 42}], folder)
+			job = self.tensors(folder / 'generation-0.safetensors')
+			torch.testing.assert_close(job['negative'], negative)
 
 if __name__ == '__main__':
 	unittest.main()
