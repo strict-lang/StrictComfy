@@ -4,10 +4,12 @@ Complete(kept H3Resident) H3Resident slow
 	if problem is not ""
 		logger.Log(problem)
 		return H3Resident(kept, code = 2)
-	started = Process.Elapsed
+	RunPlanned(kept, Process.Elapsed)
+RunPlanned(kept H3Resident, started Number) H3Resident slow
 	plan = Arm(kept.plans.Length is 1 then kept.plans.First else batch.Planned)
-	if plan.batch.motion.problem is not ""
-		logger.Log(plan.batch.motion.problem)
+	early = plan is Error then (plan to Text).Lines.First.Replace("Error: ", "") else plan.batch.motion.problem
+	if early is not ""
+		logger.Log(early)
 		return H3Resident(kept, code = 2)
 	made = Videos(Context(kept, plan).Sampling(batch.options.Checkpoint, batch.options.Loras), plan)
 	logger.Log("Total " + (Process.Elapsed - started).Round(2) + " s for " + plan.seeds.Length + " videos")

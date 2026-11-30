@@ -8,6 +8,7 @@ import math
 import os
 from pathlib import Path
 import re
+import struct
 import subprocess
 import sys
 import tempfile
@@ -192,34 +193,52 @@ def identity(path):
 	return [str(path.resolve()), stat.st_size, stat.st_mtime_ns]
 
 
+def safetensors_header(path, key=None):
+	"""Reads only the JSON header (and one small raw tensor slice when key is given) without mmapping the checkpoint."""
+	with open(path, 'rb') as file:
+		raw = file.read(8)
+		if len(raw) != 8:
+			raise ValueError('Invalid safetensors header: ' + str(path))
+		length = struct.unpack('<Q', raw)[0]
+		if length == 0 or length > 100_000_000:
+			raise ValueError('Invalid safetensors header length: ' + str(path))
+		header = json.loads(file.read(length).decode('utf-8'))
+		if key is None:
+			return header, None
+		info = header[key]
+		start, end = info['data_offsets']
+		file.seek(8 + length + start)
+		data = file.read(end - start)
+		if len(data) != end - start:
+			raise ValueError('Truncated tensor in safetensors: ' + key)
+		return header, data
+
+
 def native(path, family='moss'):
 	"""True when Strict loads the checkpoint as it is, False for a Moss checkpoint merge.py converts first
 	(bf16, fp16 or fp8 linears, fused qkv, ComfyUI's model prefix)."""
-	from safetensors import safe_open
-	with safe_open(path, framework='pt') as checkpoint:
-		return layout(checkpoint, family)
+	return layout(path, family)[0]
 
 
-def layout(checkpoint, family):
+def layout(path, family):
+	header, _ = safetensors_header(path)
 	names = [prefix + FAMILIES[family]['linear'] + '.comfy_quant' for prefix in ('', 'model.diffusion_model.')]
-	key = next((name for name in names if name in checkpoint.keys()), None)
+	key = next((name for name in names if name in header), None)
 	if key is None:
 		layouts = [prefix + 'layers.0.proj.' + name + '.weight' for prefix in ('', 'model.diffusion_model.') for name in ('q', 'qkv')]
-		if family == 'moss' and any(name in checkpoint.keys() for name in layouts):
-			return False
+		if family == 'moss' and any(name in header for name in layouts):
+			return False, header.get('__metadata__', {})
 		raise ValueError('The model must be an int8 Convrot checkpoint for ' + FAMILIES[family]['backend'] +
 			(', or a bf16, fp16 or fp8 Moss checkpoint' if family == 'moss' else ''))
-	quant = json.loads(bytes(checkpoint.get_tensor(key).tolist()))
+	_, raw = safetensors_header(path, key)
+	quant = json.loads(raw.decode('utf-8'))
 	if not quant.get('convrot') or quant.get('convrot_groupsize') != 256 or quant.get('format') != 'int8_tensorwise':
 		raise ValueError('The model must use int8 Convrot with group size 256')
-	return not key.startswith('model.') or family != 'moss'
+	return (not key.startswith('model.') or family != 'moss'), header.get('__metadata__', {})
 
 
 def validate_model(path, family='moss'):
-	from safetensors import safe_open
-	with safe_open(path, framework='pt') as checkpoint:
-		layout(checkpoint, family)
-		return checkpoint.metadata() or {}
+	return layout(path, family)[1]
 
 
 def cache_key(data):
@@ -227,7 +246,6 @@ def cache_key(data):
 
 
 def cached_merge(args, model, loras):
-	from safetensors import safe_open
 	active = [(path, strength) for path, strength in loras if strength != 0]
 	if not active and native(model, args.family):
 		return model
@@ -237,9 +255,8 @@ def cached_merge(args, model, loras):
 		[(identity(path), strength) for path, strength in active]])
 	path = args.cache / ('merged-stochastic-v1-' + key + '.safetensors')
 	if path.exists():
-		with safe_open(path, framework='pt') as file:
-			if 'strict_lora_merge' not in (file.metadata() or {}):
-				raise ValueError('Invalid cached merge: ' + str(path))
+		if 'strict_lora_merge' not in (safetensors_header(path)[0].get('__metadata__') or {}):
+			raise ValueError('Invalid cached merge: ' + str(path))
 		print('Using cached int8 Convrot model: ' + str(path), flush=True)
 		os.utime(path)
 		return path

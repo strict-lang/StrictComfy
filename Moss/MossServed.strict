@@ -5,11 +5,14 @@ Complete(kept MossResident) MossResident slow
 	if problem is not ""
 		logger.Log(problem)
 		return MossResident(kept, code = 2)
-	if options.files.Warm
-		return Warm(kept)
-	started = Process.Elapsed
+	options.files.Warm then Warm(kept) else RunPrompt(kept, Process.Elapsed)
+RunPrompt(kept MossResident, started Number) MossResident slow
+	options = batch.options
 	seeds = PromptBatch("Image").Seeds(options.seed, options.count)
 	template = batch.prompted is "" then batch.Templated else batch.prompted
+	if template is Error
+		logger.Log((template to Text).Lines.First.Replace("Error: ", ""))
+		return MossResident(kept, code = 2)
 	logger.Log(MossEstimate(options).Estimate(MossEstimate.Local))
 	Prompt(kept, seeds, PromptBatch("Image").Prompts(List(Text) + template, seeds), started)
 Prompt(kept MossResident, seeds Numbers, prompts Texts, started Number) MossResident slow

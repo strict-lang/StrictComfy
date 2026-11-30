@@ -25,14 +25,15 @@ Trim(socket Number, request Text, kept H3Resident) H3Resident slow
 	home = Directory.Current
 	Directory.Change(resident.Folder(request))
 	Socket.Output(socket)
-	prepared = Prepare(arguments, kept)
-	trimmed = prepared is Error then Fail(prepared to Text, kept) else prepared
+	clean = H3Resident(kept, code = 0)
+	prepared = Prepare(arguments, clean)
+	trimmed = prepared is Error then Fail((prepared to Text).Lines.First.Replace("Error: ", ""), clean) else prepared
 	backend.Restore(resident.Folder(request) is not home, home)
 	trimmed
 Fail(problem Text, kept H3Resident) H3Resident
-	H3Server(Backend.Sample).Fail("broken", H3Resident).code is 0
+	H3Server(Backend.Sample).Fail("broken", H3Resident).code is 2
 	logger.Log(problem)
-	kept
+	H3Resident(kept, code = 2)
 Prepare(arguments Texts, kept H3Resident) H3Resident slow
 	batch = H3Batch(H3Options.Parsed(arguments)).Expanded(arguments)
 	full = backend.IsCrowded(0, GpuMemory.HostAvailable, GpuMemory.HostTotal)
@@ -40,8 +41,9 @@ Prepare(arguments Texts, kept H3Resident) H3Resident slow
 Reply(socket Number, request Text, kept H3Resident) H3Resident slow
 	resident = backend.resident
 	isStopping = resident.Arguments(request) is (Resident.Stopping)
-	isRunning = resident.IsCurrent(request) and isStopping is false
-	skipped = H3Resident(kept, code = isStopping then Backend.Stopped else -1)
+	isRunning = resident.IsCurrent(request) and isStopping is false and kept.code is 0
+	fallback = kept.code > 0 then kept.code else -1
+	skipped = H3Resident(kept, code = isStopping then Backend.Stopped else fallback)
 	served = isRunning then Run(socket, request, kept) else skipped
 	isFailed = served is Error
 	closed = HasEnded(socket, isFailed then 1 else (served.code is Backend.Stopped then 0 else served.code), request)

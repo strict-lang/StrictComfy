@@ -35,20 +35,57 @@ def released(model, prompt, node):
 		model.model.to('meta')
 
 
+class TinyTaeh3(torch.nn.Module):
+	"""Single-frame preview decoder for MiniMax H3 (models/vae_approx/taeh3.safetensors): 16x spatial + 4x temporal stride."""
+	def __init__(self, weights):
+		super().__init__()
+		for key, tensor in weights.items():
+			if key.startswith('decoder.'):
+				self.register_buffer(key.replace('.', '_'), tensor)
+
+	def weight(self, name):
+		return getattr(self, ('decoder.' + name).replace('.', '_'))
+
+	def block(self, x, index):
+		past = torch.cat([torch.zeros_like(x[:1]), x[:-1]])
+		h = torch.nn.functional.conv2d(torch.cat([x, past], dim=1), self.weight(f'{index}.conv.0.weight'), self.weight(f'{index}.conv.0.bias'), padding=1)
+		h = torch.nn.functional.conv2d(torch.relu(h), self.weight(f'{index}.conv.2.weight'), self.weight(f'{index}.conv.2.bias'), padding=1)
+		return torch.relu(torch.nn.functional.conv2d(torch.relu(h), self.weight(f'{index}.conv.4.weight'), self.weight(f'{index}.conv.4.bias'), padding=1) + x)
+
+	def up(self, x, grow, narrow, stride):
+		grown = torch.nn.functional.conv2d(x, self.weight(f'{grow}.conv.weight')).reshape(x.shape[0], stride, x.shape[1], x.shape[2], x.shape[3]).flatten(0, 1)
+		return torch.nn.functional.conv2d(torch.nn.functional.interpolate(grown, scale_factor=2), self.weight(f'{narrow}.weight'), padding=1)
+
+	def forward(self, x):
+		x = torch.relu(torch.nn.functional.conv2d(torch.tanh(x / 3) * 3, self.weight('1.weight'), self.weight('1.bias'), padding=1))
+		for index in (3, 4, 5):
+			x = self.block(x, index)
+		x = self.up(x, 7, 8, 1)
+		for index in (9, 10, 11):
+			x = self.block(x, index)
+		x = self.up(x, 13, 14, 2)
+		for index in (15, 16, 17):
+			x = self.block(x, index)
+		x = self.up(x, 19, 20, 2)[3::4]
+		return torch.nn.functional.pixel_shuffle(torch.nn.functional.conv2d(torch.relu(x), self.weight('22.weight'), self.weight('22.bias'), padding=1), 2)
+
+
 def tiny_decoder():
-	"""models/vae_approx/taeh3.safetensors on the GPU, a TAESD decoder of single frames: its keys are positional modules,
-	the gaps are the input Clamp, the ReLU after the first conv and upsamples. None without the file."""
+	"""models/vae_approx/taeh3.safetensors on the GPU for H3 live preview; None without the file."""
 	path = folder_paths.get_full_path('vae_approx', 'taeh3.safetensors')
 	if path and path not in TINY:
 		weights = comfy.utils.load_torch_file(path, safe_load=True)
-		layers = []
-		for index in range(1 + max(int(key.split('.')[0]) for key in weights)):
-			block, plain = weights.get(f'{index}.conv.0.weight'), weights.get(f'{index}.weight')
-			layers.append(Block(block.shape[1], block.shape[0]) if block is not None else
-				conv(plain.shape[1], plain.shape[0], bias=f'{index}.bias' in weights) if plain is not None else
-				Clamp() if index == 0 else torch.nn.ReLU() if index == 2 else torch.nn.Upsample(scale_factor=2))
-		decoder = torch.nn.Sequential(*layers)
-		decoder.load_state_dict(weights)
+		if any(key.startswith('decoder.') for key in weights):
+			decoder = TinyTaeh3(weights)
+		else:
+			layers = []
+			for index in range(1 + max(int(key.split('.')[0]) for key in weights)):
+				block, plain = weights.get(f'{index}.conv.0.weight'), weights.get(f'{index}.weight')
+				layers.append(Block(block.shape[1], block.shape[0]) if block is not None else
+					conv(plain.shape[1], plain.shape[0], bias=f'{index}.bias' in weights) if plain is not None else
+					Clamp() if index == 0 else torch.nn.ReLU() if index == 2 else torch.nn.Upsample(scale_factor=2))
+			decoder = torch.nn.Sequential(*layers)
+			decoder.load_state_dict(weights)
 		TINY[path] = decoder.eval().to(comfy.model_management.get_torch_device(), torch.float16).to(memory_format=torch.channels_last)
 	return TINY.get(path)
 
@@ -57,7 +94,9 @@ def decoded(decoder, latents):
 	"""taeh3 of latent frames at their own size (generate.preview_batch of them, 0.6 GB of GPU memory at 480x832 that
 	stays cached for the next batch: Windows pages instead of failing an allocation past H3Video's budget)."""
 	with torch.inference_mode():
-		return decoder(latents.to(decoder[1].weight.device).half().contiguous(memory_format=torch.channels_last))
+		device = next(decoder.parameters(), None)
+		target = (device if device is not None else next(decoder.buffers())).device
+		return decoder(latents.to(target).half().contiguous(memory_format=torch.channels_last))
 
 
 def previewed(decoder, numbers, video, node):
@@ -127,6 +166,7 @@ class StrictMossSampler:
 			generate.turbo_patched(model.patches, candidate) for candidate in generate.same_turbos(path)))]
 		loras += [(patches, 1.0)] if patches else []
 		comfy.model_management.unload_all_models()
+		RESIDENT_H3.close()
 		released(model, prompt, unique_id)
 		loaded, adapter = generate.lora_model(args, checkpointed, loras)
 		comfy.model_management.soft_empty_cache()
@@ -192,6 +232,7 @@ class StrictH3Sampler:
 		presets = generate.selected_loras(args, models, generate.validate_model(chosen, 'h3'))
 		loras = generate.unapplied(presets, chosen, model and model.patches) + ([(patches, 1.0)] if patches else [])
 		comfy.model_management.unload_all_models()
+		RESIDENT.close()
 		released(model, prompt, unique_id)
 		loaded, adapter = generate.lora_model(args, chosen, loras)
 		comfy.model_management.soft_empty_cache()

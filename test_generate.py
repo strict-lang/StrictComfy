@@ -369,7 +369,7 @@ class GenerationCommandTests(unittest.TestCase):
 		result = subprocess.run([self.module().executable('moss'), '--model', name],
 			cwd=tempfile.gettempdir(), capture_output=True, text=True)
 		self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-		self.assertIn('FileNotFound:' + name.replace(' ', '_'), result.stdout)
+		self.assertIn('Model file not found: ' + name.replace(' ', '_'), result.stdout)
 
 	def test_linux_backend_is_the_release_build_and_names_its_build_when_missing(self):
 		from unittest.mock import patch
@@ -721,6 +721,21 @@ class GenerationCommandTests(unittest.TestCase):
 			module.prepared(args, [context], [{'seed': 42}], folder)
 			job = self.tensors(folder / 'generation-0.safetensors')
 			torch.testing.assert_close(job['negative'], negative)
+
+	def test_validate_model_reads_header_without_safetensors_mmap(self):
+		from unittest.mock import patch
+		import safetensors
+		import torch
+		from safetensors.torch import save_file
+		module = self.module()
+		with tempfile.TemporaryDirectory() as temporary:
+			path = Path(temporary) / 'h3.safetensors'
+			quant = json.dumps({'format': 'int8_tensorwise', 'convrot': True, 'convrot_groupsize': 256})
+			save_file({'blocks.0.attn.qkv_proj.comfy_quant': torch.tensor(list(quant.encode()), dtype=torch.uint8)}, str(path),
+				metadata={'marker': 'ok'})
+			with patch.object(safetensors, 'safe_open', side_effect=AssertionError('should not mmap checkpoint')):
+				self.assertTrue(module.native(path, 'h3'))
+				self.assertEqual(module.validate_model(path, 'h3'), {'marker': 'ok'})
 
 if __name__ == '__main__':
 	unittest.main()

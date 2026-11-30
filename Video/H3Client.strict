@@ -1,7 +1,7 @@
 has root Text
 has coordinator = ""
-constant MinimumRam = 68719476736
-constant MinimumVram = 10737418240
+constant ActivationRoom = 65536
+constant PromptTip = " (--prompt expects a .txt file or folder)"
 constant QualityChoices = "--quality must be best, fast, faster, fastest4steps or fastest2steps"
 constant Sample = H3Client("artifacts/h3test", Backend.Nowhere)
 Run(given Texts) Number slow
@@ -11,6 +11,8 @@ Run(given Texts) Number slow
 	plain = Remote.Without(arguments)
 	rest = plain - Backend.Local
 	if IsRefused(Unparse(rest))
+		return 1
+	if rest is not (Resident.Stopping) and IsRefused(Validate(rest, arguments.Length is plain.Length))
 		return 1
 	if MachineUse.IsChecked(arguments, root)
 		if IsGranted(arguments, MachineUse.IsForced(given)) is false
@@ -22,9 +24,7 @@ Backended Backend
 	Backend(Resident(root), "H3Video", coordinator)
 Ask(arguments Texts, forced Boolean) Text slow
 	Sample.Ask(List(Text), false).StartsWith("need\tH3Video\t")
-	use = Use(arguments, forced)
-	mode = forced then "force" else "wait"
-	"need\tH3Video\tH3Video\t" + MinimumRam + "\t" + use.ram + "\t" + MinimumVram + "\t" + use.vram + "\t0\t" + mode
+	Use(arguments, forced).Needed
 IsGranted(arguments Texts, forced Boolean) Boolean slow
 	Sample.IsGranted(List(Text), false) is not Error
 	named = Remote.RunRemote(arguments)
@@ -32,16 +32,20 @@ IsGranted(arguments Texts, forced Boolean) Boolean slow
 IsContinued(arguments Texts, forced Boolean) Boolean slow
 	Sample.IsContinued(List(Text), false) is not Error
 	line = Ask(arguments, forced)
-	if line is ""
-		return true
 	reply = Coordinator(coordinator).Send(line)
 	sent = Remote.Send(arguments, "", reply, line)
 	if sent is Error or sent >= 0
 		return sent is 0
-	settled = reply.StartsWith("wait") then Coordinator(coordinator).Resolve(line) else reply
+	IsAdmitted(reply.StartsWith("wait") then Coordinator(coordinator).Resolve(line) else reply, Use(arguments, forced))
+IsAdmitted(settled Text, use MachineUse) Boolean slow
+	Sample.IsAdmitted("go\tH3Video", MachineUse.Sample)
 	if settled.StartsWith("refused")
-		Use(arguments, forced).Explain(settled)
-	settled.StartsWith("refused") is false and (settled is not "" or Use(arguments, forced).HasRoom)
+		use.Explain(settled)
+		return false
+	if settled is not ""
+		use.Note(use.Device(0))
+		return true
+	use.HasRoom
 IsRefused(reply Text) Boolean
 	Sample.IsRefused("refused\tH3Video")
 	Sample.IsRefused("") is false
@@ -50,9 +54,47 @@ IsRefused(reply Text) Boolean
 	reply is not ""
 Use(arguments Texts, forced Boolean) MachineUse slow
 	Sample.Use(List(Text), true).isForced
-	files = Options(arguments).files
+	options = Options(arguments)
+	files = options.files
 	bytes = (File(files.Checkpoint).Length, File(files.Encoder).Length)
-	MachineUse.Models("H3Video", bytes(0), bytes(1), Backend.EncoderGrowth, forced)
+	MachineUse.Models("H3Video", bytes(0), bytes(1), Backend.EncoderGrowth, forced, MinimumVram(options))
+MinimumVram(options H3Options) Number slow
+	Sample.MinimumVram(H3Resident.Sized).Clamp(0, ActivationRoom) > 0
+	block = (File(options.files.Checkpoint).Length / H3Format.Blocks).Ceiling
+	vae = File(options.files.Decoder).Length + File(options.files.Sound).Length + H3Files.DecodeRoom
+	block + H3Inputs(options).Tokens * ActivationRoom + vae
+Validate(arguments Texts, isLocal Boolean) Text slow
+	Sample.Validate(("--prompt", "a red fox"), true).StartsWith("Prompt file not found: a red fox")
+	if isLocal is false
+		return ""
+	options = Options(arguments)
+	if options.files.workflow is not ""
+		wf = options.files.Workflow
+		if wf is Error
+			return (wf to Text).Lines.First.Replace("Error: ", "")
+		return "--prompt" is in arguments then MissingPrompt(H3Inputs(options)) else ""
+	inputs = H3Inputs(options)
+	problem = inputs.Problem is "" then MissingPrompt(inputs) else inputs.Problem
+	problem is "" then MissingFiles(options) else problem
+MissingFiles(options H3Options) Text slow
+	Sample.MissingFiles(H3Options.Parsed(("--models", "."))).StartsWith("Model file not found: ")
+	Sample.MissingFiles(H3Resident.Sized) is ""
+	ckpt = options.files.Checkpoint
+	decoder = options.files.Decoder
+	encoder = options.files.Encoder
+	loras = options.Loras
+	early = ckpt is Error then ckpt to Text else (decoder is Error then decoder to Text else "")
+	problem = early + (encoder is Error then encoder to Text else (loras is Error then loras to Text else ""))
+	if problem is ""
+		return ""
+	problem.Lines.First.Replace("Error: ", "").Replace("FileNotFound:", "Model file not found: ")
+MissingPrompt(inputs H3Inputs) Text slow
+	Sample.MissingPrompt(H3Inputs(H3Options.Parsed(("--prompt", "Video/H3Client.strict")))) is ""
+	Sample.MissingPrompt(H3Inputs(H3Options.Parsed(("--prompt", "a red fox")))).EndsWith(PromptTip)
+	for inputs.Prompts
+		if File(value).Exists is false
+			return "Prompt file not found: " + value + PromptTip
+	""
 Unparse(arguments Texts) Text
 	Sample.Unparse(List(Text)) is ""
 	Sample.Unparse(List(Text) + "stop") is ""
