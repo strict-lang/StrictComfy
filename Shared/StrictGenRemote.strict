@@ -82,6 +82,10 @@ IsFinished(bytes Numbers) Boolean
 HeaderEnd(bytes Numbers) Number
 	StrictGenRemote.HeaderEnd((13, 10, 13, 10, 65)) is 4
 	StrictGenRemote.HeaderEnd((13, 10)) is -1
+	StrictGenRemote.HeaderEnd((10, 10, 13, 10, 13, 10)) is 6
+	StrictGenRemote.HeaderEnd((13, 13, 13, 10, 13, 10)) is 6
+	StrictGenRemote.HeaderEnd((13, 10, 10, 10, 13, 10, 13, 10)) is 8
+	StrictGenRemote.HeaderEnd((13, 10, 13, 13, 13, 10, 13, 10)) is 8
 	for bytes
 		if index + 3 < bytes.Length and bytes(index) is CarriageReturn and bytes(index + 1) is LineFeed
 			if bytes(index + 2) is CarriageReturn and bytes(index + 3) is LineFeed
@@ -99,4 +103,5 @@ Rewritten(body Text, path Text, saved Text) Text
 	StrictGenRemote.Rewritten("{\"p\":\"a\"}", "a", "b") is "{\"p\":\"b\"}"
 	saved is "" then body else body.Replace(Escape(path), Escape(saved))
 Escape(path Text) Text
+	StrictGenRemote.Escape("C:\\a\"b") is "C:\\\\a\\\"b"
 	path.Replace("\\", "\\\\").Replace("\"", "\\\"")

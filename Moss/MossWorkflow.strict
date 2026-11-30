@@ -21,8 +21,12 @@ constant StackedNamed = "\"widgets_values_named\": {\"lora_01\": \"moss\\\\b.saf
 constant StackedStrengths = "\"strength_02\": 1, \"lora_03\": \"moss\\\\c.safetensors\", \"strength_03\": 0.5, \"lora_04\": \"None\", \"strength_04\": 1}}"
 constant Stacked = Json(StackedWidgets + StackedNamed + StackedStrengths)
 constant CustomWidgets = "{\"type\": \"StrictMossSampler\", \"widgets_values\": [\"fast\", 20, 4, \"spectrum8_w3p3\", \"6:36\", \"euler\", \"simple\", \"merged\", \"auto\", 7, \"fixed\"], "
-constant CustomNamed = "\"widgets_values_named\": {\"quality\": \"custom\", \"steps\": 8, \"cfg\": 2.5, \"spectrum\": \"off\", \"skip\": \"off\", \"sampler_name\": \"res_multistep\", \"scheduler\": \"beta57\", \"seed\": 3, \"control_after_generate\": \"fixed\"}}"
-constant Custom = Json(CustomWidgets + CustomNamed)
+constant CustomNamed = "\"widgets_values_named\": {\"quality\": \"custom\", \"steps\": 8, \"cfg\": 2.5, \"spectrum\": \"off\", \"skip\": \"off\", "
+constant CustomSolver = "\"sampler_name\": \"res_multistep\", \"scheduler\": \"beta57\", \"seed\": 3, \"control_after_generate\": \"fixed\"}}"
+constant Custom = Json(CustomWidgets + CustomNamed + CustomSolver)
+constant StrictArguments = ("--seed", "7", "--quality", "fast", "--skip", "6:36", "--sampler", "euler", "--scheduler", "simple")
+constant CustomSteps = ("--seed", "3", "--steps", "8", "--guidance", "2.5", "--spectrum", "off")
+constant CustomArguments = CustomSteps + ("--skip", "off", "--sampler", "res_multistep", "--scheduler", "beta57")
 constant Latent = Json("{\"type\": \"EmptyLatentImage\", \"widgets_values\": [1024, 1024, 1], \"widgets_values_named\": {\"width\": 512, \"height\": 768, \"batch_size\": 3}}")
 Arguments Texts
 	Tiny.Arguments.Length is 24
@@ -70,15 +74,17 @@ Stack(node Json) Texts
 	loras
 Sampling(sampler Json) Texts
 	Tiny.Sampling(Tiny.Sampler) is ("--seed", "42", "--steps", "6", "--guidance", "1.5")
-	Tiny.Sampling(Strict) is ("--seed", "7", "--quality", "fast", "--skip", "6:36", "--sampler", "euler", "--scheduler", "simple")
-	Tiny.Sampling(Custom) is ("--seed", "3", "--steps", "8", "--guidance", "2.5", "--spectrum", "off", "--skip", "off", "--sampler", "res_multistep", "--scheduler", "beta57")
+	Tiny.Sampling(Strict) is StrictArguments
+	Tiny.Sampling(Custom) is CustomArguments
 	if graph.Type(sampler) is "KSampler"
-		return ComfyInputs(graph).Seed(sampler, "seed", 0) + "--steps" + graph.Text(sampler, "steps", 2) + "--guidance" + graph.Text(sampler, "cfg", 3)
+		given = ("--steps", graph.Text(sampler, "steps", 2), "--guidance", graph.Text(sampler, "cfg", 3))
+		return ComfyInputs(graph).Seed(sampler, "seed", 0) + given
 	seed = ComfyInputs(graph).Seed(sampler, "seed", 9)
 	quality = graph.Text(sampler, "quality", 0)
 	steps = ("--steps", graph.Text(sampler, "steps", 1), "--guidance", graph.Text(sampler, "cfg", 2))
 	custom = steps + "--spectrum" + graph.Text(sampler, "spectrum", 3)
-	tail = ("--skip", graph.Text(sampler, "skip", 4), "--sampler", graph.Text(sampler, "sampler_name", 5), "--scheduler", graph.Text(sampler, "scheduler", 6))
+	solver = ("--sampler", graph.Text(sampler, "sampler_name", 5), "--scheduler", graph.Text(sampler, "scheduler", 6))
+	tail = ("--skip", graph.Text(sampler, "skip", 4)) + solver
 	seed + (quality is "custom" then custom else ("--quality", quality)) + tail
 Size(latent Json) Texts
 	Tiny.Size(Tiny.graph.Node(9)) is ("--width", "480", "--height", "1280", "--count", "2")

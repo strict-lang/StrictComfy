@@ -13,6 +13,7 @@ constant ShortInSeconds = 10
 constant Default = MossEstimate(MossOptions.Parsed(List(Text)))
 constant Fast = MossEstimate(MossOptions.Parsed(("--quality", "fast")))
 constant Fastest = MossEstimate(MossOptions.Parsed(("--quality", "fastest")))
+constant Best25Steps = MossEstimate(MossOptions.Parsed(("--quality", "best25steps")))
 constant SmallVae = MossEstimate(MossOptions.Parsed(("--vae", "full_encoder_small_decoder.safetensors")))
 constant Large = MossEstimate(MossOptions.Parsed(("--width", "2048", "--height", "2048", "--quality", "fast")))
 constant ImageRequest = "GET /estimate?mode=image&width=720&height=1280&quality=fast&vram=10240 HTTP/1.1"
@@ -55,7 +56,7 @@ Lasting(seconds Number) Text
 	seconds < ShortInSeconds then seconds.Round(1) + " s" else StepTimes.Lasting(seconds)
 Estimate(budget Number) Text
 	Fast.Estimate(Unknown) is "Sampling roughly 5 x 0.15 s + 0.22 s flux2-vae = 1 s, 3.5k of 36k image tokens"
-	MossEstimate(MossOptions.Parsed(("--quality", "best25steps"))).Estimate(Unknown).StartsWith("Sampling roughly 25 x 0.3 s")
+	Best25Steps.Estimate(Unknown).StartsWith("Sampling roughly 25 x 0.3 s")
 	Large.Estimate(18000).EndsWith("16.4k of 18k image tokens, might run much slower")
 	tokens = Tokens
 	factor = Factors(options.QualityIndex) * options.Evaluated / MossSampling.Presets(options.QualityIndex).First

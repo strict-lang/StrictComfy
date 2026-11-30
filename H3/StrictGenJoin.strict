@@ -8,6 +8,11 @@ constant AudioStreams = "-v error -select_streams a -show_entries stream=index -
 constant VideoSeconds = "-v error -select_streams v:0 -show_entries stream=duration -of csv=p=0 \""
 constant Stamped = ",settb=AVTB,setpts=PTS-STARTPTS"
 constant Overlap = 8
+constant JoinedVideo = "[0:v]fps=24,scale=480:832:force_original_aspect_ratio=increase,crop=480:832,setsar=1,settb=AVTB,setpts=PTS-STARTPTS[v0];"
+constant JoinedTail = "[1:v]setsar=1,settb=AVTB,setpts=PTS-STARTPTS[v1];[v0][v1]xfade=transition=fade:duration=0.333:offset=2.667[v];"
+constant JoinedAudio = "atrim=duration=3,apad=whole_dur=3,aresample=32000,aformat=sample_fmts=fltp:channel_layouts=stereo,asetpts=PTS-STARTPTS[a0];"
+constant JoinedSound = "[1:a]aresample=32000,aformat=sample_fmts=fltp:channel_layouts=stereo,asetpts=PTS-STARTPTS[a1];[a0][a1]acrossfade=d=0.333[a]"
+constant ExtractedAudio = "-y -loglevel error -sseof -2 -i \"a.mp4\" -t 2 -ac 2 -ar 32000 -f s16le \"a.pcm\""
 constant Faded = "[v1];[v0][v1]xfade=transition=fade:duration="
 Fit(size Numbers) Text
 	Sample.Fit(Size) is "fps=24,scale=480:832:force_original_aspect_ratio=increase,crop=480:832,setsar=1"
@@ -21,6 +26,7 @@ Extract(path Text, output Text, size Numbers, seconds Number) Text
 ExtractAudio(path Text, output Text, seconds Number) Text
 	Sample.ExtractAudio("a.mp4", "a.pcm", 2).IndexOf("-ar 32000") > 0
 	Sample.ExtractAudio("a.mp4", "a.pcm", 2).EndsWith("\"a.pcm\"")
+	Sample.ExtractAudio("a.mp4", "a.pcm", 2) is ExtractedAudio
 	format = " -t " + seconds + " -ac 2 -ar " + H3Frames.SampleRate + " -f s16le \"" + output + "\""
 	"-y -loglevel error -sseof -" + seconds + " -i \"" + path + "\"" + format
 Concat(source Text, tail Text, output Text, size Numbers, heard Boolean) Text slow
@@ -34,6 +40,8 @@ Filter(size Numbers, seconds Number, heard Boolean) Text
 	Sample.Filter(Size, 3, true).IndexOf("xfade=transition=fade:duration=0.333:offset=2.667[v]") > 0
 	Sample.Filter(Size, 3, false).IndexOf("[2:a]atrim=duration=3,") > 0
 	Sample.Filter(Size, 3, true).EndsWith("acrossfade=d=0.333[a]")
+	Sample.Filter(Size, 3, true) is JoinedVideo + JoinedTail + "[0:a]" + JoinedAudio + JoinedSound
+	Sample.Filter(Size, 3, false) is JoinedVideo + JoinedTail + "[2:a]" + JoinedAudio + JoinedSound
 	fade = (Overlap / H3Format.FramesPerSecond).Round(3)
 	video = "[0:v]" + Fit(size) + Stamped + "[v0];[1:v]setsar=1" + Stamped + Faded
 	first = (heard then "[0:a]" else "[2:a]") + "atrim=duration=" + seconds + ",apad=whole_dur=" + seconds + ","

@@ -3,6 +3,7 @@ has prompted = ""
 constant JpegQuality = 85
 constant Sample = MossBatch(MossOptions.Parsed(("--models", ".", "--steps", "20", "--model", "tinymodels/tinymoss.safetensors")))
 constant Workflowed = MossBatch(MossOptions.Parsed(("--models", ".", "--workflow", "tinymossworkflow.json")))
+constant Previewing = MossBatch(MossOptions.Parsed(("--preview", "p.jpg")))
 constant Prompted = ("--models", ".", "--prompt", "a cat")
 constant ExamplePerson = "closeup of a {young|24 year old|35 year old|middle-aged|elderly} {asian|european|african|american|} {woman|man} "
 constant ExampleStreet = "walking with friends on a busy street in {New York|Hollywood|Miami|Tokyo|Paris|London|Seoul} at {noon|dusk|night}, candid street photo"
@@ -59,12 +60,16 @@ Decode(kept MossResident, latents List(Numbers), seeds Numbers, prompts Texts, o
 	MossDecoding(batch, kept.fluxes.First).Save(latents, seeds, prompts, outputs)
 Preview(sampling MossSampling, previewers List(Taef2Decoder)) MossSampling
 	Sample.Preview(Sample.options.Sampling, List(Taef2Decoder)).preview is ""
+	Sample.Preview(Sample.options.Sampling, List(Taef2Decoder) + Taef2Decoder.None).preview is ""
+	Previewing.Preview(Sample.options.Sampling, List(Taef2Decoder)).preview is ""
+	Previewing.Preview(Sample.options.Sampling, List(Taef2Decoder) + Taef2Decoder.None).preview is "p.jpg"
 	if options.preview is "" or previewers.Length is 0
 		return sampling
 	MossSampling(sampling, preview = options.preview, previewer = previewers.First)
 RunSampling(moss Moss, sampling MossSampling, seed Number, context Numbers, label Text, empty = List(Number)) Numbers slow
 	noise = MersenneTwister.Seeded(seed).Normals(128 * options.height / 16 * options.width / 16)
-	stepNoises = sampling.sampler is in (2, 3, 4, 6) and sampling.steps > 1 then MersenneTwister.Seeded(seed + 1).Normals((sampling.steps - 1) * noise.Length) else List(Number)
+	noisySteps = sampling.sampler is in (2, 3, 4, 6) then sampling.steps - 1 else 0
+	stepNoises = noisySteps > 0 then MersenneTwister.Seeded(seed + 1).Normals(noisySteps * noise.Length) else List(Number)
 	sampling.Sample(moss, noise, context, label, empty, stepNoises)
 Save(image Numbers, started Number, seed Number, prompt Text, planned Text, decoding = 0) Text slow
 	path = PromptBatch("Image").Saving(planned, options.output)
@@ -79,6 +84,7 @@ Save(image Numbers, started Number, seed Number, prompt Text, planned Text, deco
 	path
 Rgba(rgb Numbers) Numbers
 	Sample.Rgba((0.2, 0.4, 0.6)) is (0.2, 0.4, 0.6, 1)
+	Sample.Rgba((0.1, 0.2, 0.3, 0.4, 0.5, 0.6)) is (0.1, 0.2, 0.3, 1, 0.4, 0.5, 0.6, 1)
 	for rgb.Length / 3 * 4
 		channel = index % 4
 		channel is 3 then 1 else rgb((index / 4).Floor * 3 + channel)
@@ -102,7 +108,13 @@ Expanded(arguments Texts) MossBatch slow
 	prompt = "--prompt" is in arguments then "" else workflow.Prompt
 	MossBatch(MossBatch(MossOptions.Parsed(settings + arguments)).Noted, prompt)
 Noted MossOptions
+	logger.Capture(true) is ""
+	Sample.Noted.width is 704
+	logger.Capture(false).IndexOf("Moss size") is -1 and logger.Capture(true) is ""
 	MossBatch(MossOptions.Parsed(("--width", "720"))).Noted.width is 704
+	logger.Capture(false).IndexOf("Moss size 720x1280 changed to 704x1280") >= 0 and logger.Capture(true) is ""
+	MossBatch(MossOptions.Parsed(("--height", "500"))).Noted.height is 480
+	logger.Capture(false).IndexOf("Moss size 704x500 changed to 704x480") >= 0
 	fitted = options.Fitted
 	if fitted.width is options.width and fitted.height is options.height
 		return fitted

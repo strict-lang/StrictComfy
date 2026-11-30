@@ -2,6 +2,10 @@ constant Quiet = 100
 constant Sample = StrictGenConsole
 constant Backends = ("MossImage", "moss", "H3Video", "h3", "H3Image", "h3image")
 constant Added = StrictGenQueue.Empty.Added("image", ("--width", "32"), "Moss Image fox")
+constant Running = StrictGenQueue(Added, job = StrictGenJob.Remote(0, "", -1))
+constant Away = StrictGenQueue(Added, job = StrictGenJob.Remote(1, "pc", 4))
+constant Filed = StrictGenQueue(Added, logs = List(Text) + "0\ta\n1.5\tb", outcomes = List(Text) + "file\tout.jpg")
+constant Failed = StrictGenQueue(Added, outcomes = List(Text) + "error\tbad")
 Told(before StrictGenQueue, after StrictGenQueue) StrictGenQueue slow
 	Sample.Told(StrictGenQueue.Empty, Added).modes.Length is 1
 	Sample.Told(Added, Added).job.current is -1
@@ -16,11 +20,23 @@ Told(before StrictGenQueue, after StrictGenQueue) StrictGenQueue slow
 	MakeQuiet(after)
 Start(before StrictGenQueue, after StrictGenQueue)
 	Sample.Start(StrictGenQueue.Empty, Added) is not Error
+	logger.Capture(true) is ""
+	Sample.Start(Running, Running) is not Error and Sample.Start(Running, Added) is not Error
+	logger.Capture(false).IndexOf("started") is -1 and logger.Capture(true) is ""
+	Sample.Start(Added, Running) is not Error
+	logger.Capture(false).IndexOf("Run 1 started here") >= 0 and logger.Capture(true) is ""
+	Sample.Start(Added, Away) is not Error
+	logger.Capture(false).IndexOf("Run 2 started on pc") >= 0
 	job = after.job
 	if job.current >= 0 and job.current is not before.job.current
 		logger.Log("Run " + (job.current + 1) + " started" + (job.remote is "" then " here" else " on " + job.remote))
 Show(id Number, rows Texts, first Number, until Number)
 	Sample.Show(0, ("0\ta", "1.5\tb"), 1, 2) is not Error
+	logger.Capture(true) is ""
+	Sample.Show(0, ("0\ta", "1.5\t "), 0, 2) is not Error
+	logger.Capture(false).IndexOf("01.5s") is -1 and logger.Capture(true) is ""
+	Sample.Show(0, ("0\ta", "1.5\t "), 0, 2) is not Error
+	logger.Capture(false).IndexOf("Run 1 00.0s: a") >= 0
 	for Range(first, until.Clamp(first, rows.Length))
 		parts = rows(value).Split("\t")
 		if parts.Last.Trim is not ""
@@ -35,6 +51,13 @@ Seconds(seconds Number) Text
 	(whole < 10 then "0" else "") + whole + "." + tenths % 10
 End(queue StrictGenQueue, id Number, first Number)
 	Sample.End(Added, 0, 0) is not Error
+	logger.Capture(true) is ""
+	Sample.End(Filed, 0, 0) is not Error
+	logger.Capture(false).IndexOf("Run 1 done: out.jpg") >= 0 and logger.Capture(true) is ""
+	Sample.End(Filed, 0, 1) is not Error
+	logger.Capture(false).IndexOf("Run 1 01.5s: b") >= 0 and logger.Capture(true) is ""
+	Sample.End(Failed, 0, 0) is not Error and Sample.End(Added, 3, 0) is not Error
+	logger.Capture(false).IndexOf("Run 1 ended: bad") >= 0
 	rows = queue.logs.Length > id and queue.logs(id) is not "" then queue.logs(id).Split("\n") else List(Text)
 	Show(id, rows, first, rows.Length)
 	outcome = queue.outcomes.Length > id then queue.outcomes(id).Split("\t") else List(Text) + "done"

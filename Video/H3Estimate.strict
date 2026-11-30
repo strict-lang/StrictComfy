@@ -9,6 +9,8 @@ constant Growth = 1.36
 constant Twelve = H3Estimate(H3Options.Parsed(("--length", "288", "--width", "704", "--height", "1280")))
 constant SmallRequest = "GET /estimate?mode=video&width=848&height=480&length=124&quality=fast&vram=24564 HTTP/1.1"
 constant ExtendRequest = "GET /estimate?mode=extend&width=640&height=352&length=124&context=22&vram=10240 HTTP/1.1"
+constant FasterRequest = "GET /estimate?mode=video&width=848&height=480&length=48&quality=faster&steps=4 HTTP/1.1"
+constant LongerRequest = ExtendRequest.Replace("context=22", "context=39")
 constant Small = H3Estimate(H3Options.Parsed(("--length", "124", "--width", "848", "--height", "480")))
 Local Number slow
 	H3Estimate.Local > 0
@@ -40,8 +42,10 @@ Caution(tokens Number, budget Number) Text
 		return ", might run much slower"
 	tokens >= budget / 2 then ", slight slowdown expected" else ""
 Told(raw Text) Text
-	H3Estimate.Told(SmallRequest).StartsWith("Sampling roughly 6 x 2.1 s")
-	H3Estimate.Told(ExtendRequest).EndsWith("k of 38k video tokens")
+	H3Estimate.Told(SmallRequest) is "Sampling roughly 6 x 2.1 s = 13 s, 14k of 90k video tokens"
+	H3Estimate.Told(ExtendRequest) is "Sampling roughly 6 x 1.4 s = 8 s, 11k of 38k video tokens"
+	H3Estimate.Told(LongerRequest) is "Sampling roughly 6 x 1.8 s = 11 s, 13k of 38k video tokens"
+	H3Estimate.Told(FasterRequest) is "Sampling roughly 2.5 x 0.5 s = 1 s, 5k of 90k video tokens"
 	H3Estimate.Told(MossEstimate.ImageRequest).StartsWith("Sampling roughly 5 x 0.15 s")
 	if StrictGenHttp.Query(raw, "mode") is "image"
 		return MossEstimate.Told(raw)

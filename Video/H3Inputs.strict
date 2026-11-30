@@ -25,11 +25,12 @@ Limits Text slow
 Tokens Number
 	Long.Tokens is 102960
 	Twelve.Tokens is 72160
+	H3Inputs(H3Options.Parsed(("--video", "a.mp4", "--length", "24"))).Tokens is 13680
 	shapes = options.Shapes
 	guides = options.files.video is "" then 0 else StrictGenExtend.None.LatentCount(options.files.context)
 	(shapes(0) + guides) * shapes(1) * shapes(2) / 4
 Oversize(budget Number) Text
-	Long.Oversize(90000).StartsWith("704x1280 with 396 frames is 102960 video tokens, more than the 90000")
+	Long.Oversize(90000) is "704x1280 with 396 frames is 102960 video tokens, more than the 90000" + TooMany + Slowdown
 	Twelve.Oversize(90000) is ""
 	Twelve.Oversize(45000).EndsWith("much slower")
 	tokens = Tokens

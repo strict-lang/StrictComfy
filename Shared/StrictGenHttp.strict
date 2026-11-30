@@ -18,6 +18,7 @@ Route(raw Text) Text
 Query(raw Text, name Text) Text
 	StrictGenHttp.Query("GET /file?path=a.jpg HTTP/1.1\r\n\r\n", "path") is "a.jpg"
 	StrictGenHttp.Query("GET /file?path=a+b.jpg HTTP/1.1\r\n\r\n", "path") is "a b.jpg"
+	StrictGenHttp.Query("GET", "path") is ""
 	target = raw.Split("\r\n").First.Split(" ")
 	full = target.Length > 1 then target(1) else ""
 	question = full.IndexOf("?")
@@ -66,6 +67,7 @@ IsComplete(bytes Numbers) Boolean
 	StrictGenHttp.IsComplete(StrictGenHttp.Encode("GET / HTTP/1.1\r\n\r\n"))
 	StrictGenHttp.IsComplete(StrictGenHttp.Encode("POST / HTTP/1.1\r\nContent-Length: 2\r\n\r\nab"))
 	StrictGenHttp.IsComplete(StrictGenHttp.Encode("POST / HTTP/1.1\r\nContent-Length: 5\r\n\r\nab")) is false
+	StrictGenHttp.IsComplete(StrictGenHttp.Encode("POST / HTTP/1.1\r\nContent-Length: 2\r\n\r\nabc"))
 	head = Head(bytes)
 	if head is ""
 		return false

@@ -94,10 +94,11 @@ Trimmed(options H3ImageOptions) H3ImageResident native
 Fit(options H3ImageOptions) native
 	Encoded.Fit(Tiny) is not Error
 	checkpoint = File(options.Checkpoint).Length
+	encoder = File(encoderFile).Length
 	if GpuMemory.Held + GpuMemory.Available < checkpoint
 		GpuMemory.Evict
-	else if options.image is "" and GpuMemory.Held + GpuMemory.Available < checkpoint + File(encoderFile).Length
-		GpuMemory.Freed(File(encoderFile).Length)
+	else if options.image is "" and GpuMemory.Held + GpuMemory.Available < checkpoint + encoder
+		GpuMemory.Freed(encoder)
 	else if GpuMemory.Available < checkpoint
 		GpuMemory.Trim
 Staying Text

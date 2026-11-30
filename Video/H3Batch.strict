@@ -23,7 +23,13 @@ IsCompleted Boolean slow
 	logger.Log("Total " + (Process.Elapsed - started).Round(2) + " s for " + plan.seeds.Length + " videos")
 	true
 Noted H3Options
+	logger.Capture(true) is ""
+	H3Batch(H3Options.Parsed(List(Text))).Noted.width is 640
+	logger.Capture(false).IndexOf("H3 size") is -1 and logger.Capture(true) is ""
 	H3Batch(H3Options.Parsed(("--width", "720"))).Noted.width is 704
+	logger.Capture(false).IndexOf("H3 size 720x1152 changed to 704x1152") >= 0 and logger.Capture(true) is ""
+	H3Batch(H3Options.Parsed(("--height", "500"))).Noted.height is 480
+	logger.Capture(false).IndexOf("H3 size 640x500 changed to 640x480") >= 0
 	fitted = options.Fitted
 	if fitted.width is options.width and fitted.height is options.height
 		return fitted

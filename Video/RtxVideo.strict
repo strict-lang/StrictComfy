@@ -91,6 +91,7 @@ Absolute(path Text) Text
 	path.StartsWith("/") or path.IndexOf(":") is 1 then path else Directory.Current.Replace("\\", "/") + "/" + path
 Fail(error Text) Text
 	Tiny.Fail("FutureWarning: pynvml\nneeds an RTX card\n").EndsWith(" keeps its size: needs an RTX card")
+	Tiny.Fail(" \n").EndsWith(" keeps its size: the helper did not answer")
 	reason = error.Trim is "" then "the helper did not answer" else error.Trim.Lines.Last
 	"RTX Video Super Resolution failed, the video keeps its size: " + reason
 FormatSize(probed Text) Text
@@ -98,6 +99,10 @@ FormatSize(probed Text) Text
 	Tiny.FormatSize("960,1664\n480x832" + Tag) is "480 832"
 	Tiny.FormatSize("960,1664\n200x832" + Tag) is "960 1664"
 	Tiny.FormatSize("") is ""
+	Tiny.FormatSize("960,1664\n480x832") is "960 1664"
+	Tiny.FormatSize("960,1664\n480x832x1" + Tag) is "960 1664"
+	Tiny.FormatSize("960,1664,3\n480x832" + Tag) is Tiny.Snap(("960", "1664", "3"))
+	Tiny.FormatSize("960\n480x832" + Tag) is Tiny.Snap(List(Text) + "960")
 	if probed is ""
 		return ""
 	lines = probed.Lines

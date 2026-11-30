@@ -12,6 +12,10 @@ constant Seeing = H3Encoder(H3Files.Parsed(("--text_encoder", "../Strict/NeuralN
 constant Framed = H3Encoder(H3Files.Parsed(("--last_image", "tinyframe.png", "--vision", "off")), (3, 3))
 constant Video = H3Encoder(H3Files.Parsed(("--vision", "768")), (832, 480))
 constant Plain = H3Encoder(H3Files.Parsed(("--vision", "off")), (832, 480))
+constant Example = "Content/MossWebExample1.jpg"
+constant Small = H3Encoder(H3Files.Parsed(List(Text)), (416, 240))
+constant LastExample = H3Encoder(H3Files.Parsed(("--last_image", Example)), (416, 240))
+constant LastTiny = H3Encoder(H3Files.Parsed(("--last_image", "tinyframe.png")), (416, 240))
 constant Spelled = Gpt2Tokens.Parsed("{\"<\": 0, \"P\": 1, \"i\": 2, \"c\": 3, \"t\": 4, \"u\": 5, \"r\": 6, \"e\": 7, \"\\u0120\": 8, \"1\": 9, \"2\": 10, \">\": 11, \":\": 12}", List(Text))
 Encode(prompts Texts, images Texts, paths Texts) Number slow
 	before = Process.Elapsed
@@ -107,6 +111,7 @@ View(original Numbers) Numbers
 	Video.View((1792, 1024)) is (1344, 768)
 	Video.View((1000, 600))(1) <= 600 and Video.View((1000, 600))(0) <= 1000
 	Plain.View((1792, 1024)) is (832, 480)
+	H3Encoder(Video, frame = (240, 416)).View((480, 848)) is (480, 832)
 	if files.vision is "off"
 		return frame
 	box = H3Picture.Crop(original, frame)
@@ -118,10 +123,13 @@ View(original Numbers) Numbers
 	(Multiple(high, box(1), frame(0)), Multiple(wide, box(3), frame(1)))
 Multiple(amount Number, cap Number, least Number) Number
 	Video.Multiple(1331.2, 1775, 832) is 1344
+	Video.Multiple(1331.2, 1300, 832) is 1312 and Video.Multiple(100, 1000, 832) is 832
 	nearest = (amount / 32).Round * 32
 	(nearest > cap then nearest - 32 else nearest).Maximum(least)
 Seen(image Text) Numbers
 	Plain.Seen("tinyframe.png") is Plain.frame
+	Small.Seen("") is (416, 240) and Small.Seen(Example) is (832, 480) and LastExample.Seen("") is (832, 480)
+	LastTiny.Seen(Example) is (416, 240) and LastExample.Seen("tinyframe.png") is (416, 240)
 	path = image is "" then files.lastImage else image
 	if files.vision is "off" or path is ""
 		return frame

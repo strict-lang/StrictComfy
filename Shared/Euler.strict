@@ -6,6 +6,7 @@ constant BetaShape = 0.6
 constant Beta57Tail = 0.7
 constant HighestTime = 0.9999
 constant Moss = Euler(8, 5)
+constant Schedulers = ("simple", "sgm_uniform", "normal", "beta", "beta57", "linear_quadratic", "hyperflow")
 constant Flow = (1, 0.931506, 0.839236, 0.703462, 0.5, 0.296538, 0.160764, 0.068494, 0)
 Sigmas Numbers
 	Moss.Sigmas.Length is 9
@@ -80,6 +81,7 @@ Offset(sigmas Numbers) Numbers
 	Euler(4, 5).Offset(Euler(4, 5).Sigmas)(0).IsNearlyEqual(0.999979998)
 	Euler(4, 5).Offset(Euler(4, 5).Sigmas)(1) is 0.9375
 	Euler(1, 1).Offset((1, 1)) is (0.9999, 1) and Euler(1, 1).Offset((0.5, 1)) is (0.5, 1)
+	Euler(1, 1).Offset((1.5, 2)) is (0.9999, 2)
 	for sigmas
 		index is 0 and value >= 1 then Shift(HighestTime) else value
 Step(latent Numbers, output Numbers, sigmas Numbers, step Number, start = 0) Numbers

@@ -27,6 +27,7 @@ Added(mode Text, command Texts, line Text, body Text = "", pin Text = "") Strict
 	Two.modes is ("image", "video") and Two.commands is ("--width\n32", "--length\n24") and Two.pending is (0, 1)
 	Two.lines is ("fox", "owl") and Two.bodies is ("body", "") and Two.pins is ("local", "") and Two.outcomes is ("", "")
 	Empty.Cleared.Added("image", ("--width", "32"), "fox").halted is false
+	Two.logs is ("", "")
 	queued = StrictGenQueue(value, modes = modes + mode, commands = commands + Text.Combine(command, "\n"))
 	kept = StrictGenQueue(queued, bodies = bodies + body, pins = pins + pin, outcomes = outcomes + "")
 	StrictGenQueue(kept, lines = lines + line, pending = pending + (modes.Length), halted = false, logs = logs + "")

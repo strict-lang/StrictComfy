@@ -91,12 +91,14 @@ Probe(path Text) Text slow
 Pcm(bytes Numbers) Numbers
 	Sample.Pcm((0, 0, 0, 128)) is (0, -1)
 	Sample.Pcm((0, 128, 0, 0)).First is -1
+	Sample.Pcm((0, 64, 0, 128, 0, 32, 0, 192)) is (0.5, 0.25, -1, -0.5)
 	frames = bytes.Length / 4
 	for frames * 2
 		ReadSample(bytes, index < frames then index * 4 else (index - frames) * 4 + 2)
 ReadSample(bytes Numbers, at Number) Number
 	Sample.ReadSample((0, 128), 0) is -1
 	Sample.ReadSample((255, 127), 0).IsNearlyEqual(1, 0.0001)
+	Sample.ReadSample((1, 128), 0).IsNearlyEqual(-0.9999695, 0.000001)
 	unsigned = bytes(at) + bytes(at + 1) * 256
 	(unsigned >= SignedShortLimit then unsigned - UnsignedShortRange else unsigned) / SignedShortLimit
 Scale(bytes Numbers) Numbers

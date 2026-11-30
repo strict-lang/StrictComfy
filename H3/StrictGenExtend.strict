@@ -8,6 +8,10 @@ has wide = 0
 constant Contexts = (22, 39, 90)
 constant None = StrictGenExtend
 constant Sample = StrictGenExtend
+constant Wide = StrictGenExtend(Sample, video = Ramp(H3Format.Channels * 4, 0), frames = 2, tall = 1, wide = 2)
+constant Kept = StrictGenExtend(Sample, video = Ramp(48, 0), audio = (5, 6), frames = 2, tall = 1, wide = 1)
+constant KeptFile = "artifacts/kept.latent.safetensors"
+constant Mixed = (10, 20, 30, 40, 5, 6, 50, 60, 70, 80, 11, 12)
 constant SampleAudio = 40
 constant SampleAudioStart = 11
 constant SamplePixels = 44
@@ -101,11 +105,15 @@ Latents List(Numbers)
 		Latent(index)
 Latent(at Number) Numbers
 	StrictGenExtend(Sample, video = Ramp(48, 0), frames = 2, tall = 1, wide = 1).Latent(0)(2) is 4
+	Wide.Latent(1).Slice(0, 3) is (2, 3, 6)
 	plane = tall * wide
 	for H3Format.Channels * plane
 		video(((index / plane).Floor * frames + at) * plane + index % plane)
 Written(path Text, context Number) StrictGenExtend slow
 	StrictGenExtend(Sample, problem = "Missing").Written("unwritten.latent.safetensors", 22).problem is "Missing"
+	Directory.Create("artifacts") is not Error and Kept.Written(KeptFile, 22).problem is ""
+	Safetensors(KeptFile).Values("latent") is Ramp(48, 0) + (5, 6)
+	Safetensors(KeptFile).Values("shape") is (24, 2, 1, 1, 0, 22)
 	if problem is not ""
 		return value
 	shape = (H3Format.Channels, frames, tall, wide, sound, context)
@@ -115,6 +123,7 @@ Written(path Text, context Number) StrictGenExtend slow
 Mix(latent Numbers, clean Numbers, noise Numbers, temporal Number, keep Number, plane Number, sigma Number) Numbers
 	Sample.Mix((1, 2, 3, 4), (30, 40), (1, 2, 3, 4), 4, 2, 1, 0) is (30, 40, 3, 4)
 	Sample.Mix((1, 2, 3, 4), (30, 40), (10, 20, 3, 4), 4, 2, 1, 0.5) is (20, 30, 3, 4)
+	Sample.Mix(Ramp(12, 1), Ramp(8, 1) * 10, Layer.Zeros(12), 3, 2, 2, 0) is Mixed
 	volume = temporal * plane
 	for latent.Length
 		time = (index / plane).Floor % temporal

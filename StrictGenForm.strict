@@ -6,6 +6,11 @@ constant ExpectedClip = ("--width", "640", "--height", "1152", "--quality", "fas
 constant PictureOutput = ("--output", "output/MossImage.jpg")
 constant ClipOutput = ("--output", "output/H3Video.mp4")
 constant Forced = "{\"force\":\"true\",\"local\":\"true\",\"seed\":7}"
+constant Sampled = "{\"spectrum\":\"s\",\"sampler\":\"lcm\",\"scheduler\":\"beta57\"}"
+constant Modeled = "{\"models\":\"m\",\"textEncoder\":\"t\",\"model\":\"x\",\"vision\":\"off\"}"
+constant Listed = ("--width", "480", "--height", "848", "--seed", "7", "--quality", "fast", "--prompt", "p", "--image", "a", "--model", "m")
+constant ListedJson = "{\"mode\":\"image\",\"width\":480,\"height\":848,\"seed\":7,\"quality\":\"fast\",\"prompt\":\"p\",\"image\":\"a\",\"model\":\"m\"}"
+constant Unlisted = "{\"mode\":\"video\",\"width\":0,\"height\":0,\"seed\":-1,\"quality\":\"\",\"prompt\":\"\",\"image\":\"\",\"model\":\"\"}"
 Arguments(body Text) Texts slow
 	Directory.Create(StrictGenJob.Artifacts) is not Error and StrictGenForm.Arguments(Picture) is ExpectedPicture
 	StrictGenForm.Arguments(Clip) is ExpectedClip
@@ -40,8 +45,9 @@ Switches(json Json) Texts
 	upscale = json.get("upscale") to Text is "true" then List(Text) + "--upscale" else List(Text)
 	upscale + (json.get("noTurbo") to Text is "true" then List(Text) + "--no_turbo" else List(Text))
 Loras(json Json) Texts
-	StrictGenForm.Loras(Json("{\"loras\":[{\"path\":\"a.safetensors\",\"strength\":0.5}]}")).Last is "a.safetensors:0.5"
+	StrictGenForm.Loras(Json("{\"loras\":[{\"path\":\"a\",\"strength\":0.5}]}")) is ("--lora", "a:0.5")
 	StrictGenForm.Loras(Json("{}")).Length is 0
+	StrictGenForm.Loras(Json("{\"loras\":[{\"path\":\"\",\"strength\":0.5}]}")).Length is 0
 	mutable words = List(Text)
 	for json.get("loras").Elements
 		path = value.get("path") to Text
@@ -58,13 +64,18 @@ Remote(json Json) Texts
 More(json Json) Texts
 	StrictGenForm.More(Json("{\"seed\":7,\"guidance\":2.5}")) is ("--seed", "7", "--guidance", "2.5")
 	StrictGenForm.More(Json("{\"negative\":\"blur\"}")) is ("--negative", "blur")
+	StrictGenForm.More(Json("{\"guidance\":0}")).Length is 0 and StrictGenForm.More(Json("{}")).Length is 0
+	StrictGenForm.More(Json(Sampled)) is ("--spectrum", "s", "--sampler", "lcm", "--scheduler", "beta57")
+	StrictGenForm.More(Json("{\"seed\":7,\"model\":\"x\"}")) is ("--seed", "7", "--model", "x")
 	guidance = json.get("guidance") to Text
 	neg = Pair("--negative", json.get("negative") to Text)
-	numbers = StrictGenImage.Read(json) + neg + Pair("--guidance", guidance is "" or guidance is "0" then "" else guidance)
+	numbers = StrictGenImage.Read(json) + neg + Pair("--guidance", guidance is "0" then "" else guidance)
 	sampling = Pair("--spectrum", json.get("spectrum") to Text) + Pair("--sampler", json.get("sampler") to Text)
 	numbers + sampling + Pair("--scheduler", json.get("scheduler") to Text) + Files(json)
 Files(json Json) Texts
 	StrictGenForm.Files(Json("{\"output\":\"a.mp4\",\"crop\":\"false\"}")) is ("--crop=false")
+	StrictGenForm.Files(Json(Modeled)) is ("--models", "m", "--text_encoder", "t", "--model", "x", "--vision", "off")
+	StrictGenForm.Files(Json("{\"vision\":\"768\",\"crop\":\"true\"}")).Length is 0
 	output = Pair("--models", json.get("models") to Text)
 	models = Pair("--text_encoder", json.get("textEncoder") to Text) + Pair("--model", json.get("model") to Text)
 	output + models + Crop(json) + Pair("--vision", Vision(json.get("vision") to Text))
@@ -76,7 +87,7 @@ Vision(text Text) Text
 	StrictGenForm.Vision("768") is ""
 	StrictGenForm.Vision("off") is "off"
 	StrictGenForm.Vision("") is ""
-	text is "" or text is "768" then "" else text
+	text is "768" then "" else text
 Vae(json Json) Texts
 	StrictGenForm.Vae(Json("{\"decoder\":\"taef2\"}")) is ("--vae", "taef2.safetensors")
 	StrictGenForm.Vae(Json("{\"decoder\":\"flux2-small-vae\"}")) is ("--vae", "full_encoder_small_decoder.safetensors")
@@ -109,6 +120,8 @@ Import(path Text) Text slow
 	Describe(Select(h3 then "h3" else "moss", arguments), arguments)
 Describe(mode Text, arguments Texts) Text
 	StrictGenForm.Describe("image", ("--width", "480", "--height", "848", "--seed", "7")).IndexOf("\"width\":480") >= 0
+	StrictGenForm.Describe("image", Listed) is ListedJson
+	StrictGenForm.Describe("video", List(Text)) is Unlisted
 	width = Take(arguments, "--width")
 	height = Take(arguments, "--height")
 	seed = Take(arguments, "--seed")
@@ -119,13 +132,17 @@ Describe(mode Text, arguments Texts) Text
 Take(arguments Texts, name Text) Text
 	StrictGenForm.Take(("--width", "480", "--height", "848"), "--width") is "480"
 	StrictGenForm.Take(("--width", "480"), "--height") is ""
+	StrictGenForm.Take(List(Text) + "--width", "--width") is "" and StrictGenForm.Take(("a", "--w", "5"), "--w") is "5"
 	at = arguments.Index(name)
-	at < 0 or at + 1 >= arguments.Length then "" else arguments(at + 1)
+	at < 0 or at + 1 is arguments.Length then "" else arguments(at + 1)
 Neighbor(paths Texts, current Text, step Number) Text
 	StrictGenForm.Neighbor(("a.png", "b.png", "c.png"), "b.png", 1) is "c.png"
 	StrictGenForm.Neighbor(("a.png", "b.png", "c.png"), "b.png", -1) is "a.png"
 	StrictGenForm.Neighbor(("a.png", "b.png"), "a.png", -1) is "a.png"
 	StrictGenForm.Neighbor(List(Text), "a.png", 1) is ""
+	StrictGenForm.Neighbor(("b.png", "a.png"), "x.png", -1) is "b.png"
+	StrictGenForm.Neighbor(("a.png", "b.png"), "x.png", 1) is "a.png"
+	StrictGenForm.Neighbor(("a.png", "b.png"), "b.png", 1) is "b.png"
 	files = paths.Sorted
 	if files.Length is 0
 		return ""

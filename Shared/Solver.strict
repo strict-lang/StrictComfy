@@ -13,6 +13,8 @@ constant Third = Solver.Staged.Stepped((0.5 * 0.06405185 / 0.833333313 - 0.25, -
 constant Ancestor = Solver(Solver.Toy, kind = 3).Stepped((0.25, -1.25), 0, 0, (0.5, -1))
 constant Midway = Solver(4, Euler(4, 5).ScheduleSampler(0, 4), (1, -2)).Stepped((0.250010001, -1.250020002), 0, 0, (0.5, -1))
 constant IntegralSteps = 200
+constant Samplers = ("euler", "res_multistep", "er_sde", "euler_ancestral", "dpmpp_2m_sde", "gradient_estimation", "lcm")
+constant SamplerHelp = "euler, res_multistep, er_sde, euler_ancestral, dpmpp_2m_sde, gradient_estimation or lcm (the last four but gradient_estimation add noise every step)"
 Stepped(output Numbers, step Number, start = 0, noise = List(Number)) Solver
 	First.latent is (0.984375, -1.921875)
 	Second.latent(0).IsNearlyEqual(0.953306216) and Second.latent(1).IsNearlyEqual(-1.78663953)

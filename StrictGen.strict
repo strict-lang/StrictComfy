@@ -7,6 +7,7 @@ constant Fallback = "<!doctype html><html><head><title>StrictGen</title></head><
 constant DefaultPort = 8001
 constant Highest = 65535
 constant Usage = "StrictGen.exe [--port " + DefaultPort + "] serves a page for images and video on that port\nStrictGen.exe stop [--port n] ends it and the MossImage, H3Video and H3Image backends"
+constant BrokenGc = "A backend ended with GarbageCollectionExceedsLimit, StrictGen stops its backends and ends here"
 constant FixedFirst = "\nso this gets fixed first, release builds only warn and go on"
 Run(arguments Texts) Number slow
 	if "--help" is in arguments
@@ -28,6 +29,8 @@ IsStopped(port Number) Boolean slow
 Port(arguments Texts) Number
 	StrictGen.Port(List(Text)) is DefaultPort
 	StrictGen.Port(("--port", "8765")) is 8765
+	StrictGen.Port(("a", "b", "--port", "9", "c")) is 9
+	StrictGen.Port(("8765", "x")) is DefaultPort and StrictGen.Port(("9", "--port")) is DefaultPort
 	at = arguments.Index("--port")
 	at < 0 or at + 1 >= arguments.Length then DefaultPort else arguments(at + 1) to Number
 Serve(port Number) slow
@@ -65,7 +68,7 @@ End(reason Text) Number slow
 	logger.Log(Broken(reason))
 	Error("GarbageCollectionExceedsLimit")
 Broken(reason Text) Text
-	StrictGen.Broken("GarbageCollectionExceedsLimit: test").EndsWith(FixedFirst)
+	StrictGen.Broken("GarbageCollectionExceedsLimit: test") is BrokenGc + FixedFirst
 	"A backend ended with " + reason.Split(":").First + ", StrictGen stops its backends and ends here" + FixedFirst
 Steer(queue StrictGenQueue, net StrictGenNet) StrictGenQueue slow
 	StrictGen.Steer(StrictGenQueue.Empty, StrictGenNet.Idle).IsBusy is false

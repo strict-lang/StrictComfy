@@ -33,6 +33,15 @@ constant Line3080 = "10.0.0.4\tstrictgen\t8002\t10240\t8000\t30000\t0\tRTX 3080\
 constant Seen = StrictGenNet(Idle, seenGpu = true)
 constant Roomy = StrictGenNet(Seen, total = 10240, free = 8000)
 constant Mixed = StrictGenNet(Roomy, peers = (Big, Small))
+constant Card4096 = "10.0.0.9\t1\t4096\t1\t1\t0\tGPU\t1"
+constant Card6500 = "10.0.0.9\t1\t6500\t1\t1\t0\tGPU\t1"
+constant Seen4096 = StrictGenNet(Seen, peers = List(Text) + Card4096)
+constant Seen6500 = StrictGenNet(Seen, peers = List(Text) + Card6500)
+constant Heard5090 = ("10.0.0.3", "strictgen", "8001", "24576", "20000", "60000", "0", "RTX 5090", "7")
+constant Remembered4090 = Idle.Remembered(Heard4090, 1)
+constant Named3080 = "10.0.0.4\t59140\t10240\t8000\t30000\t0\tRTX 3080\tBen\t100"
+constant LabelBig = "10.0.0.3:59139\tNVIDIA GeForce RTX 4090 24 GB\t\tNVIDIA GeForce RTX 4090\t24576"
+constant Label3080 = "10.0.0.4:59140\tRTX 3080 10 GB\tBen\tRTX 3080\t10240"
 Opened(port Number) StrictGenNet slow
 	socket = Socket.Beacon(StrictGenNet.BeaconPort)
 	if socket is Error
@@ -87,6 +96,12 @@ Noted(line Text, now Number) StrictGenNet
 	port is 0 or parts(0) is own then value else Remembered(parts, now)
 Remembered(parts Texts, now Number) StrictGenNet
 	Idle.Remembered(Heard4090, 1).peers.Length is 1
+	Idle.Remembered(Heard4090 + "Ben", 1).peers is List(Text) + "10.0.0.3\t8001\t24576\t20000\t60000\t0\tRTX 4090\tBen\t1"
+	logger.Capture(true) is ""
+	Idle.Remembered(Heard4090, 1).peers.Length is 1
+	logger.Capture(false).IndexOf("peer 10.0.0.3:8001 RTX 4090 24 GB") >= 0 and logger.Capture(true) is ""
+	Remembered4090.Remembered(Heard5090, 2).peers.Length is 1
+	logger.Capture(false).IndexOf("8001 RTX 5090") is -1
 	named = parts.Length > 9 then parts(9) else ""
 	peer = Text.Combine(parts.Slice(0, 1) + parts.Slice(2, 6) + named, "\t") + "\t" + now
 	known = Address(peer)
@@ -97,6 +112,7 @@ Remembered(parts Texts, now Number) StrictGenNet
 Fresh(now Number) Texts
 	StrictGenNet(Idle, peers = List(Text) + Big).Fresh(200).Length is 0
 	StrictGenNet(Idle, peers = List(Text) + Big).Fresh(110).Length is 1
+	StrictGenNet(Idle, peers = List(Text) + "a\tb").Fresh(200).Length is 1
 	for peers
 		seen = value.Split("\t").Last to Number
 		if seen is Error or now - seen < FreshSeconds
@@ -110,6 +126,7 @@ Keep(peer Text, address Text) Texts
 	kept + peer
 Address(peer Text) Text
 	Idle.Address(Big) is "10.0.0.3:59139"
+	Idle.Address("x") is ""
 	parts = peer.Split("\t")
 	parts.Length < 2 then "" else parts(0) + ":" + parts(1)
 Chosen(mode Text, pin Text) Text
@@ -120,6 +137,8 @@ Chosen(mode Text, pin Text) Text
 	Mixed.Chosen("extend", "local") is "local"
 	Roomy.Chosen("image", "") is "local"
 	StrictGenNet(Mixed, seenGpu = false).Chosen("video", "10.0.0.4:59140") is "10.0.0.4:59140"
+	Seen.Chosen("video", "local") is "none" and Roomy.Chosen("image", "any") is "local"
+	Mixed.Chosen("image", "10.9.9.9:1") is "none"
 	if pin is "local"
 		return Fits(mode, total) then "local" else "none"
 	if pin is not "" and pin is not "any"
@@ -132,6 +151,8 @@ Automatic(mode Text) Text
 	StrictGenNet(Roomy, peers = (BusyCard, Small)).Automatic("video") is "local"
 	StrictGenNet(Seen, peers = List(Text) + Big).Automatic("image") is "10.0.0.3:59139"
 	StrictGenNet(Seen, peers = List(Text) + BusyCard).Automatic("video") is "none"
+	Seen4096.Automatic("video") is "none" and Seen4096.Automatic("image") is "none"
+	Seen6500.Automatic("video") is "none" and Seen6500.Automatic("image") is "10.0.0.9:1"
 	video = IsLarge(mode)
 	better = video then Best(total, H3Mb) else ""
 	if better is not ""
@@ -156,10 +177,13 @@ Fits(mode Text, whole Number) Boolean
 	Idle.Fits("image", 2048) is false
 	Idle.Fits("video", 4096) is false
 	Idle.Fits("h3image", 4096) is false
+	Idle.Fits("image", 6144) and Idle.Fits("video", 8192) and Idle.Fits("image", 7000)
+	Idle.Fits("video", 7000) is false
 	whole >= (IsLarge(mode) then H3Mb else MossMb)
 IsLarge(mode Text) Boolean
 	Idle.IsLarge("extend") and Idle.IsLarge("h3image")
 	Idle.IsLarge("image") is false
+	Idle.IsLarge("imagevideo") and Idle.IsLarge("video") and Idle.IsLarge("") is false
 	mode is "video" or mode is "extend" or mode is "imagevideo" or mode is "h3image"
 IsPinned(mode Text, address Text) Boolean
 	Mixed.IsPinned("image", "10.0.0.3:59139") and Mixed.IsPinned("image", "none") is false
@@ -171,6 +195,7 @@ IsPinned(mode Text, address Text) Boolean
 Labels Texts
 	Idle.Labels.Length is 0
 	StrictGenNet(Idle, peers = List(Text) + Big).Labels.First.StartsWith("10.0.0.3:59139")
+	StrictGenNet(Idle, peers = (Big, Named3080)).Labels is (LabelBig, Label3080)
 	for peers
 		parts = value.Split("\t")
 		whole = parts.Length > 2 then parts(2) to Number / Gigabyte else 0

@@ -1,6 +1,6 @@
-has options H3ImageOptions = Defaults
+has options H3ImageOptions = Standard
 has measured Numbers = List(Number)
-constant Defaults = H3ImageOptions.Parsed(List(Text))
+constant Standard = H3ImageOptions.Parsed(List(Text))
 constant Folder = "/artifacts/h3image"
 constant Label = "Picture #: "
 constant Reference = 42

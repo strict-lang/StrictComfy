@@ -21,7 +21,9 @@ Run(given Texts) Number slow
 		return 1
 	Check(given, plain, parsed)
 IsRefused(problem Text) Boolean
+	logger.Capture(true) is ""
 	Sample.IsRefused("") is false
+	("\n" + logger.Capture(false)).IndexOf("\n\n") is -1
 	Sample.IsRefused("--steps must be at least 1")
 	if problem is not ""
 		logger.Log(problem)

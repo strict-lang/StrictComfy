@@ -63,7 +63,8 @@ Run(socket Number, request Text, kept MossResident) MossResident slow
 	Socket.Output(socket)
 	arguments = backend.resident.Arguments(request)
 	expanded = MossBatch(MossOptions.Parsed(arguments)).Expanded(arguments)
-	served = expanded is Error then Fail((expanded to Text).Lines.First.Replace("Error: ", ""), kept) else MossServed(expanded).Complete(kept)
+	problem = expanded is Error then (expanded to Text).Lines.First.Replace("Error: ", "") else ""
+	served = problem is not "" then Fail(problem, kept) else MossServed(expanded).Complete(kept)
 	if served is Error
 		logger.Log(served to Text + "\nThe run failed, the next one loads the models again")
 	unpressed = backend.IsUnpressed(true)
@@ -87,7 +88,8 @@ IsContinued(arguments Texts, forced Boolean) Boolean slow
 	sent = Remote.Send(arguments, "", reply, line)
 	if sent is Error or sent >= 0
 		return sent is 0
-	IsAdmitted(reply.StartsWith("wait") then Coordinator(backend.coordinator).Resolve(line) else reply, Use(arguments, forced))
+	settled = reply.StartsWith("wait") then Coordinator(backend.coordinator).Resolve(line) else reply
+	IsAdmitted(settled, Use(arguments, forced))
 IsAdmitted(settled Text, use MachineUse) Boolean slow
 	Sample.IsAdmitted("go\tMossImage", MachineUse.Sample)
 	if settled.StartsWith("refused")
@@ -124,8 +126,7 @@ Use(arguments Texts, forced Boolean) MachineUse slow
 	MachineUse.Models("MossImage", bytes(0), bytes(1), Backend.EncoderGrowth, forced, MinimumVram(options))
 MinimumVram(options MossOptions) Number slow
 	Sample.MinimumVram(MossOptions(MossFiles.Local)).Clamp(0, ActivationRoom) > 0
-	checkpoint = options.files.Checkpoint
-	block = (File(checkpoint).Length / MossBlock.Layers).Ceiling
+	block = (File(options.files.Checkpoint).Length / MossBlock.Layers).Ceiling
 	decoder = options.Decoder
 	activations = options.Fitted.width * options.Fitted.height * 256
 	block + File(decoder).Length + activations + ActivationRoom

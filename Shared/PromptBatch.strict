@@ -30,6 +30,7 @@ Expand(template Text, seed Number) Text
 	Sample.Expand("{x|x}{y|y|y} {z}", 5) is "xy z"
 	Sample.Expand("a {big|small} {red|{dark|light} blue} cat", 3).EndsWith(" cat")
 	Sample.Expand("a {b", 1) is Error("UnclosedBrace")
+	Sample.Expand("{b", 1) is Error("UnclosedBrace")
 	draws = MersenneTwister.Seeded(seed).Uints(template.Count("}") + 1)
 	mutable expanded = template
 	for draws.Length - 1
@@ -46,6 +47,7 @@ Simplify(template Text) Text
 Show(template Text) Text
 	Sample.Show("a {red|grey} fox") is "a red fox (randomized)"
 	Sample.Show("a fox") is "a fox"
+	Sample.Show("{red|grey} fox") is "red fox (randomized)"
 	Simplify(template) + (template.IndexOf("{") >= 0 then " (randomized)" else "")
 Chosen(text Text, draw Number) Text
 	Sample.Chosen("a {b|c} d", 1) is "a c d"

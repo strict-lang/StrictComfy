@@ -58,6 +58,7 @@ Position(token Number, axis Number) Number
 	row >= Conditions then Grid(Size).Seen(row - Conditions, axis, Words + Pictures) else Reference(row, axis)
 Reference(row Number, axis Number) Number
 	Two.Reference(2, 2).IsNearlyEqual(-11.712813) and Two.Reference(4, 2).IsNearlyEqual(25.237604)
+	Tiny.Reference(1, 1).IsNearlyEqual(4.6862915)
 	picture = Picture(row)
 	Grid(Size(references(2 * picture + 1), references(2 * picture))).Seen(row - Start(picture), axis, Words + picture)
 Grid(size Size) H3Layout

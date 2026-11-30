@@ -15,6 +15,7 @@ constant Patchified = Keyframe.Values("rows")
 constant Twice = (Latent, Latent)
 constant Patches = Noisy.Patch(Latent, Keyframe.Shape("keyframe"), MersenneTwister.Seeded(0).Normals(384))
 constant Dumped = H3Job(Safetensors("tinymodels/h3job.safetensors"))
+constant Moving = H3Job(Noisy, motion = StrictGenExtend(StrictGenExtend.None, video = (5, 6), audio = (7, 8), frames = 1, sound = 1))
 constant JobFile = "tinymodels/h3job.safetensors"
 Video Numbers
 	Reference.Video.Length is 768
@@ -90,6 +91,7 @@ Keyframes(given Numbers) Numbers
 	keyframes.Length > 0 then keyframes else given
 HeldVideo(solver Solver, step Number) Solver
 	Noisy.HeldVideo(Solver.Toy, 0).latent is (1, -2)
+	Moving.HeldVideo(Solver.Toy, 0).latent is (0, 0)
 	if motion.frames is 0
 		return solver
 	plane = shape(2) * shape(3)
@@ -97,6 +99,7 @@ HeldVideo(solver Solver, step Number) Solver
 	Solver(solver, latent = mixed)
 HeldAudio(solver Solver, step Number) Solver
 	Noisy.HeldAudio(Solver.Toy, 0).latent is (1, -2)
+	Moving.HeldAudio(Solver.Toy, 0).latent is (0, 0)
 	if motion.sound is 0
 		return solver
 	mixed = motion.Mix(solver.latent, motion.audio, audio, audio.Length / 64, motion.sound, 1, solver.sigmas(step))

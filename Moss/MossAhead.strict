@@ -1,10 +1,11 @@
 has loras Text
 constant Rows = Safetensors("tinymodels/tinymoss.safetensors", 32, "layers.0.proj.")
+constant Tuned = MossAhead(MossTuning.Lora)
 Start(rows Safetensors, name Text) List(Numbers) slow
 	MossAhead("").Start(Rows, "o").Length is 0
-	MossAhead(MossTuning.Lora).Start(Rows, "missing").Length is 0
-	MossAhead(MossTuning.Lora).Start(MossTuning.Fours.rows, "o").Length is 0
-	MossAhead(MossTuning.Lora).Prepare(Rows, "o", "layers.0.proj.", MossAhead(MossTuning.Lora).Start(Rows, "o")).Length is 256
+	Tuned.Start(Rows, "missing").Length is 0
+	Tuned.Start(MossTuning.Fours.rows, "o").Length is 0
+	Tuned.Prepare(Rows, "o", "layers.0.proj.", Tuned.Start(Rows, "o")).Length is 256
 	if loras is "" or rows.Entry(name + ".weight_scale") is ""
 		return List(Numbers)
 	rows.Entry(name + ".weight").IndexOf("\"dtype\":\"I4\"") < 0 then RowsAhead(rows).Start(name) else List(Numbers)

@@ -16,5 +16,7 @@ Help
 	logger.Log("H3Image.exe [options] makes images with H3 Image, --image edits one\n" + H3ImageOptions.Usage)
 	logger.Log("A backend keeps the models loaded for the next runs, --local runs without it, 'H3Image stop' ends it")
 Unknown Number
+	logger.Capture(true) is ""
 	H3Image.Unknown is 1
+	logger.Capture(false).IndexOf("--options only") >= 0
 	H3ImageServer.Sample.IsRefused(OptionsOnly) then 1 else 0

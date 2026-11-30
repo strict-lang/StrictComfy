@@ -18,6 +18,7 @@ constant Forecaster = MossSampling(mode = "on")
 constant Guided = MossSampling(guidance = 3)
 constant Latent = MossSpectrum.Latent
 constant Words = MossSpectrum.Words
+constant Unstepped = Solver(1, (0.75, 0), Latent)
 Guid(positive Numbers, negative Numbers) Numbers
 	MossSampling(guidance = 3).Guid((2, 4), (1, 2)) is (4, 8)
 	MossSampling.Guid((2, 4), List(Number)) is (2, 4)
@@ -40,15 +41,22 @@ Loop(moss Moss, noise Numbers, texts List(Numbers), rotations List(Numbers), lab
 	mutable unconditional = State
 	mutable seen = StepTimes.Timed.Started
 	for steps
-		sigma = state.sigmas(index)
-		positive = positive.Advanced(moss, state.latent, sigma, texts(0), rotations(0), index)
-		unconditional = Uncondition(unconditional, moss, state.latent, sigma, texts(1), rotations(1), index)
-		stepNoise = stepNoises.Length >= (index + 1) * noise.Length then stepNoises.Slice(index * noise.Length, noise.Length) else List(Number)
-		state = state.Stepped(Guid(positive.output, unconditional.output), index, 0, stepNoise)
+		positive = positive.Advanced(moss, state.latent, state.sigmas(index), texts(0), rotations(0), index)
+		unconditional = Uncondition(unconditional, moss, state, texts(1), rotations(1), index)
+		state = Next(state, positive.output, unconditional.output, index, stepNoises)
 		seen = Note(seen, index, state.latent, positive.output, state.sigmas(index + 1))
 	End(label, seen, positive, state.latent)
+Next(solver Solver, positive Numbers, negative Numbers, step Number, stepNoises Numbers) Solver
+	MossSampling.Next(Solver.Toy, (0.25, -1.25), (9, 9), 0, List(Number)) is Solver.First
+	Guided.Next(Solver.Toy, (0.5, -1), (0.625, -0.875), 0, List(Number)) is Solver.First
+	MossSampling.Next(Solver(Solver.Toy, kind = 3), (0.25, -1.25), (0, 0), 0, (0.5, -1, 7, 7)) is Solver.Ancestor
+	MossSampling.Next(Solver.Ancestor, (1, 1), (0, 0), 1, (9, 9, 1, -1)) is Solver.Ancestor.Stepped((1, 1), 1, 0, (1, -1))
+	MossSampling.Next(Solver.Ancestor, (1, 1), (0, 0), 1, (0.5, -1, 2)) is Solver.Ancestor.Stepped((1, 1), 1)
+	size = solver.latent.Length
+	noise = stepNoises.Length >= (step + 1) * size then stepNoises.Slice(step * size, size) else List(Number)
+	solver.Stepped(Guid(positive, negative), step, 0, noise)
 End(label Text, seen StepTimes, positive MossSpectrum, latent Numbers) Numbers slow
-	elapsed = (preview is "" then Process.Elapsed else seen.times.Last) - seen.times.First - seen.paused
+	elapsed = (preview is "" then Process.Elapsed else seen.times.Last) - seen.times.First - seen.Paused
 	logger.Log(Summary(label, elapsed, positive))
 	latent
 Note(seen StepTimes, step Number, latent Numbers, output Numbers, sigma Number) StepTimes slow
@@ -70,7 +78,7 @@ LogStep(seen StepTimes, waiting Boolean) Number slow
 ReportProgress(seen StepTimes, step Number, latent Numbers, output Numbers, sigma Number) StepTimes slow
 	GpuMemory.Finish
 	now = Process.Elapsed
-	logger.Log(Progress(step, now - seen.times.Last, (now - seen.times.First - seen.paused) / (step + 1)))
+	logger.Log(Progress(step, now - seen.times.Last, (now - seen.times.First - seen.Paused) / (step + 1)))
 	if preview is "" or IsPreviewing(step, now - seen.times.Last) is false
 		return StepTimes(seen, times = seen.times + now)
 	pixels = previewer.Preview(Denoise(latent, output, sigma), width)
@@ -80,7 +88,7 @@ ReportProgress(seen StepTimes, step Number, latent Numbers, output Numbers, sigm
 		File(preview).Delete
 	File(part).Rename(preview)
 	done = Process.Elapsed
-	StepTimes(seen, times = seen.times + done, paused = seen.paused + done - now)
+	StepTimes(seen, times = seen.times + done, Paused = seen.Paused + done - now)
 IsPreviewing(step Number, took = Shown) Boolean
 	MossSampling.IsPreviewing(0, 0.1) and MossSampling.IsPreviewing(4, 0.1)
 	MossSampling.IsPreviewing(1, 0.1) is false and MossSampling.IsPreviewing(5, 0.1) is false
@@ -101,10 +109,10 @@ Summary(label Text, seconds Number, state MossSpectrum) Text
 	forecast = state.forecasts > 0 then ", " + state.forecasts + " of " + steps + " steps forecast" else ""
 	layers = ", layers " + state.span.first + "-" + state.span.last + " reused in " + state.span.reused + " steps"
 	label + " sampled in " + (seconds * 1000).Round + " ms" + forecast + (state.span.reused > 0 then layers else "")
-Uncondition(state MossSpectrum, moss Moss, latent Numbers, sigma Number, text Numbers, rotation Numbers, step Number) MossSpectrum native
-	MossSampling.Uncondition(MossSpectrum.Tiny, Moss.Tiny, Latent, 0.75, Words, MossBlock.Rotation, 0) is MossSpectrum.Tiny
-	Guided.Uncondition(MossSpectrum.Tiny, Moss.Tiny, Latent, 0.75, Words, MossBlock.Rotation, 0).output.Length is 256
-	guidance is 1 then state else state.Advanced(moss, latent, sigma, text, rotation, step)
+Uncondition(state MossSpectrum, moss Moss, solver Solver, text Numbers, rotation Numbers, step Number) MossSpectrum native
+	MossSampling.Uncondition(MossSpectrum.Tiny, Moss.Tiny, Unstepped, Words, MossBlock.Rotation, 0) is MossSpectrum.Tiny
+	Guided.Uncondition(MossSpectrum.Tiny, Moss.Tiny, Unstepped, Words, MossBlock.Rotation, 0).output.Length is 256
+	guidance is 1 then state else state.Advanced(moss, solver.latent, solver.sigmas(step), text, rotation, step)
 State MossSpectrum
 	MossSampling(warmup = 3).State.history.fit.degree is 2
 	MossSampling(warmup = 2).State.history.fit.degree is 1

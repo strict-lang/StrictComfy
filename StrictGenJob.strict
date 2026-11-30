@@ -72,6 +72,8 @@ Quote(words Texts) Text
 Find(rows Texts) Texts
 	StrictGenJob.Find(("Saved a.jpg in 3 ms", "Wrote b.mp4")) is ("a.jpg", "b.mp4")
 	StrictGenJob.Find(List(Text) + "hello").Length is 0
+	StrictGenJob.Find(("Saved", "Loaded a.jpg", "Wrote")).Length is 0
+	StrictGenJob.Find(("Loaded a.jpg", "Saved b.jpg", "Read c.mp4", "Wrote d.mp4")) is ("b.jpg", "d.mp4")
 	for rows
 		parts = value.Split(" ")
 		if parts.Length > 1 and (parts.First is "Saved" or parts.First is "Wrote")

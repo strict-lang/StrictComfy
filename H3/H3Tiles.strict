@@ -23,6 +23,7 @@ Length(size Number) Number
 Owner(starts Numbers, position Number) Number
 	Tiny.Owner((0, 16, 32), 20) is 1
 	Tiny.Owner((0, 16, 32), 40) is 2
+	Tiny.Owner((0, 16, 32), 16) is 1
 	mutable owner = 0
 	for starts
 		if value <= position

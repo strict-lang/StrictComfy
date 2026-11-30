@@ -106,6 +106,8 @@ Position(token Number, axis Number, height Number, width Number, text Number) Nu
 	MossBlock.Position(17, 1, 4, 4, 3) is 1
 	MossBlock.Position(17, 3, 4, 4, 3) is 0
 	MossBlock.Position(6, 3, 4, 4, 3) is 0.5
+	MossBlock.Position(6, 2, 4, 4, 3) is -0.5 and MossBlock.Position(5, 1, 4, 4, 3) is 3
+	MossBlock.Position(17, 2, 4, 4, 3) is 0 and MossBlock.Position(5, 0, 4, 4, 3) is 0
 	image = token < height * width
 	wide = width > 0 then width else 1
 	centered = axis is 2 then (token / wide).Floor - (height - 1) / 2 else token % wide - (width - 1) / 2

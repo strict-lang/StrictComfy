@@ -60,6 +60,7 @@ Header(count Number) Numbers
 	H3Frames.Header(2).Length is 44
 	H3Frames.Header(2)(4) is 40
 	H3Frames.Header(300).Slice(40, 4) is (88, 2, 0, 0)
+	H3Frames.Header(2).Slice(24, 8) is (0, 125, 0, 0, 0, 244, 1, 0)
 	format = WaveFormat + (16, 0, 0, 0, 1, 0, 2, 0) + Little(SampleRate, 4) + Little(SampleRate * 4, 4)
 	Riff + Little(HeaderBytes + 2 * count, 4) + format + (4, 0, 16, 0) + DataChunk + Little(2 * count, 4)
 Little(number Number, count Number) Numbers

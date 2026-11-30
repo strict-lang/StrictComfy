@@ -100,6 +100,7 @@ Mixed Text slow
 	quantized is 0 or quantized is blocks then "" else Path(checkpoint).FileName.text + unsupported
 Quantize(header Text) Texts
 	Local.Quantize("{\"blocks.0.attn.qkv_proj.comfy_quant\":{},\"blocks.1.attn.qkv_proj.weight\":{}}").Length is 1
+	Local.Quantize("x.attn.qkv_proj.comfy_quant\":{}").Length is 0
 	for header.Split("\"blocks.")
 		if index > 0 and value.Substring(0, value.IndexOf("\"")).EndsWith(".attn.qkv_proj.comfy_quant")
 			value

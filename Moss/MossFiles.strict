@@ -43,7 +43,7 @@ TurboLora(candidates Texts) Text slow
 	found = Found
 	folder = found is "" then "" else found + "/loras/"
 	for candidates
-		if File(value).Exists or (folder is not "" and File(folder + value).Exists)
+		if File(value).Exists or folder is not "" and File(folder + value).Exists
 			return value
 	candidates.First
 Checkpoint Text slow

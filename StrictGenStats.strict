@@ -8,6 +8,10 @@ constant Measured = "artifacts/StrictGenCpu.txt"
 constant RunsShown = 6
 constant Idling = 0
 constant Queued = StrictGenQueue(StrictGenQueue.Empty.Added("image", ("--width", "32"), "fox"), notice = "Run started")
+constant Running = StrictGenQueue(StrictGenQueue.Two, job = StrictGenJob.Remote(0, "", -1), pending = List(Number) + 1)
+constant Paired = StrictGenNet(StrictGenNet.Idle, peers = (StrictGenNet.Big, StrictGenNet.Small))
+constant PeeredBig = "[{\"address\":\"10.0.0.3:59139\",\"label\":\"NVIDIA GeForce RTX 4090 24 GB\",\"name\":\"\",\"gpu\":\"NVIDIA GeForce RTX 4090\",\"vram\":24576},"
+constant PeeredSmall = "{\"address\":\"10.0.0.4:59140\",\"label\":\"NVIDIA GeForce RTX 3080 10 GB\",\"name\":\"\",\"gpu\":\"NVIDIA GeForce RTX 3080\",\"vram\":10240}]"
 constant Blank = "{\"ram\":0,\"ramTotal\":0,\"vram\":0,\"vramTotal\":0,\"gpu\":0,\"cpu\":0}"
 Text Text slow
 	Sample.Text.IndexOf("\"ram\"") >= 0
@@ -56,7 +60,7 @@ Runs(queue StrictGenQueue) Text slow
 	for Range(first, queue.modes.Length)
 		items = items + Describe(queue, value)
 	"[" + outer.Text.Combine(items, ",") + "]"
-Describe(queue StrictGenQueue, id Number) Text
+Describe(queue StrictGenQueue, id Number) Text slow
 	Sample.Describe(Queued, 0).StartsWith("{\"id\":1,\"title\":\"fox\"")
 	current = id is queue.job.current
 	waiting = id is in queue.pending
@@ -77,6 +81,7 @@ Position(queue StrictGenQueue) Text
 Waiting(queue StrictGenQueue) Texts
 	Sample.Waiting(StrictGenQueue.Empty).Length is 0
 	Sample.Waiting(StrictGenQueue.Empty.Added("image", ("--width", "32"), "Image fox")) is ("Image fox")
+	Sample.Waiting(Running) is ("fox", "owl")
 	Lines(queue, queue.job.current < 0 then queue.pending else List(Number) + queue.job.current + queue.pending)
 Recent(queue StrictGenQueue) Texts
 	Sample.Recent(StrictGenQueue.Empty).Length is 0
@@ -102,6 +107,7 @@ Example(number Number) Text slow
 	""
 Peers(net StrictGenNet) Text slow
 	Sample.Peers(StrictGenNet.Idle) is "[]"
+	Sample.Peers(Paired) is PeeredBig + PeeredSmall
 	mutable items = List(Text)
 	for net.Labels
 		parts = value.Split("\t")
@@ -112,6 +118,8 @@ Step(lines Texts) Text
 	Sample.Step(("hello", "Step 3/8 in 151 ms")) is "Step 3/8 in 151 ms"
 	Sample.Step(List(Text) + "step 1 40 ms") is "step 1 40 ms"
 	Sample.Step(List(Text)) is ""
+	Sample.Step(("Step 3/8 in 151 ms", "8 steps done", "Saved a.jpg")) is "Step 3/8 in 151 ms"
+	Sample.Step(("Image 1 step 2/8 in 9 ms", "done")) is "Image 1 step 2/8 in 9 ms"
 	mutable found = ""
 	for lines
 		if value.Lower.IndexOf("step ") >= 0

@@ -51,6 +51,7 @@ Workflow(line Text) Text slow
 Quality(options MossOptions) Text
 	MossWeb.Quality(MossOptions.Parsed(("--quality", "faster"))) is "faster"
 	MossWeb.Quality(MossOptions.Parsed(("--steps", "2"))) is "fastest2steps"
+	MossWeb.Quality(MossOptions.Parsed(("--steps", "1"))) is "fastest2steps"
 	MossWeb.Quality(MossOptions.Parsed(("--steps", "3"))) is "fastest"
 	MossWeb.Quality(MossOptions.Parsed(("--steps", "4"))) is "fastest"
 	MossWeb.Quality(MossOptions.Parsed(("--steps", "6"))) is "best"

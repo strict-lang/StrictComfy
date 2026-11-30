@@ -57,6 +57,7 @@ IsFlipped(header Text) Boolean
 	Half.IsFlipped("\"hyperflow\":\"true\"")
 	Half.IsFlipped("\"hyperflow\":\"true\",\"hyperflow_fc1_layout\":\"gate_value\"") is false
 	Half.IsFlipped("") is false
+	Half.IsFlipped("{\"hyperflow\":\"true\"}")
 	header.IndexOf("\"hyperflow\":\"true\"") >= 0 and header.IndexOf("\"hyperflow_fc1_layout\":\"gate_value\"") < 0
 Swap(lora MossLora, flipped Boolean) MossLora
 	Half.Swap(MossLora(MossLora.Tiny, up = (1, 2, 3, 4)), true).up is (3, 4, 1, 2)
@@ -139,6 +140,9 @@ Apply(header Text) Number
 	Half.Apply("\"lora_unet_b_mlp_fc1.lora_down.weight\":{},\"lora_unet_b_mlp_fc1.alpha\":{}") is 2
 	Half.Apply("\"audio_out.lora_A.weight\",\"b.norm.diff\",\"final_layer.norm.diff\",\"condition_proj.diff_b\"") is 2
 	Half.Apply("\"video_patch_proj.lora_A.weight\":{},\"video_patch_proj.alpha\":{}") is 2
+	Half.Apply("\"lora_unet_b_adaln_proj_linear.lora_down.weight\":{}") is 1
+	Half.Apply("\"lora_unet_badaln_proj_linear.lora_down.weight\":{}") is 0
+	Half.Apply("\"lora_unet_b_adaln_proj_linear_x.lora_A\"") is 0 and Half.Apply("\"bmlp.fc1.lora_A\"") is 0
 	Half.Apply("\"final_layer.adaln_proj.linear.lora_A.weight\":{},\"b.adaln_proj.linear.lora_B.weight\"") is 2
 	mutable count = 0
 	for Linears + "adaln_proj.linear"
