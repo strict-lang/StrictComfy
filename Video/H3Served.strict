@@ -37,10 +37,11 @@ Context(kept H3Resident, plan H3Plan) H3Resident slow
 	encoding = kept.Encoding(batch.options.files).Tokenizing(batch.options.files)
 	if Encode(encoding, plan, missing) is not missing.Length
 		logger.Log("The text encoder made fewer contexts than the " + missing.Length + " prompts it was given")
-	if kept.isCrowded or batch.options.IsLarge
+	tight = kept.isCrowded or GpuMemory.HostAvailable < File(batch.options.Checkpoint).Length + H3.HostReserve
+	if tight or batch.options.IsLarge
 		GpuMemory.Evict
 	GpuMemory.Trim
-	kept.isCrowded then H3Resident(encoding, encoders = List(Qwen3), encoderFile = "") else encoding
+	tight then H3Resident(encoding, encoders = List(Qwen3), encoderFile = "") else encoding
 Reading(kept H3Resident) slow
 	if kept.IsSampling(batch.options.Checkpoint, batch.options.Loras) is false
 		batch.Prefetch(List(Text) + batch.options.Checkpoint + batch.LoraPaths, "H3 and its LoRAs")

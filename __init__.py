@@ -203,9 +203,11 @@ class StrictH3Sampler:
 				'the H3 workflows, ' + ', '.join(sorted(generate.NOISY)) + ' add new noise every step; the same speed for each'}),
 				'scheduler': (generate.SCHEDULERS, {'default': 'simple', 'tooltip': 'beta57 is beta with alpha 0.5 and beta 0.7 '
 					'like RES4LYF, hyperflow the 8 step grid of the HyperFlow LoRA'}),
+				'turbo': (['off', 'auto'], {'default': 'off', 'tooltip': 'off: keep the model and any LoraLoader nodes '
+					'as they are (the user chooses and loads any turbo LoRA); auto: add the quality preset turbo/TaoMate '
+					'LoRA unless a LoraLoader or turbo checkpoint already has one'}),
 				'model': ('MODEL', {'tooltip': 'Load Diffusion Model (optionally through LoraLoaderModelOnly) instead '
-					'of the model of the quality, the LoRAs of the quality still apply unless a LoraLoader already has them '
-					'(or the model is a turbo merge)'})},
+					'of the model of the quality; the model and its LoRAs stay as given unless turbo is set to auto'})},
 			'hidden': {'unique_id': 'UNIQUE_ID', 'prompt': 'PROMPT'}}
 	RETURN_TYPES = ('IMAGE', 'AUDIO')
 	FUNCTION = 'sample'
@@ -215,8 +217,8 @@ class StrictH3Sampler:
 		'minimax_h3_audio_vae_fp32 of models/vae): connect the images and the audio to Create Video. The Strict process '
 		'keeps the model loaded for the next run with the same quality and model.')
 
-	def sample(self, positive, latent, quality, seed, skip='5:45', sampler_name='euler', scheduler='simple', model=None,
-			unique_id=None, prompt=None):
+	def sample(self, positive, latent, quality, seed, skip='5:45', sampler_name='euler', scheduler='simple',
+			turbo='off', model=None, unique_id=None, prompt=None):
 		samples = latent['samples']
 		if not getattr(samples, 'is_nested', False) or len(samples.tensors) != 2:
 			raise ValueError('latent must be an H3 video and audio latent (MiniMax H3 Image to Video)')
@@ -229,8 +231,9 @@ class StrictH3Sampler:
 		models = Path(folder_paths.models_dir)
 		chosen = checkpoint(model) if model else Path(folder_paths.get_full_path_or_raise('diffusion_models', args.model))
 		patches = None if model is None else generate.patched_adapter(args.cache, model.patches)
-		presets = generate.selected_loras(args, models, generate.validate_model(chosen, 'h3'))
-		loras = generate.unapplied(presets, chosen, model and model.patches) + ([(patches, 1.0)] if patches else [])
+		metadata = generate.validate_model(chosen, 'h3')
+		presets = [] if turbo == 'off' else generate.selected_loras(args, models, metadata)
+		loras = (generate.unapplied(presets, chosen, model and model.patches) if presets else []) + ([(patches, 1.0)] if patches else [])
 		comfy.model_management.unload_all_models()
 		RESIDENT.close()
 		released(model, prompt, unique_id)

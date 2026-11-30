@@ -19,6 +19,7 @@ constant Kept = H3Layout((1, 0, 1), List(Number) + 0, 3, 2, Size(4, 4))
 constant Keyed = Tiny.Output(Model.Values("video"), Model.Values("audio"), 0.75, Prompt, Kept, Model.Values("i2v.rows"), Tiny.Rotation(Kept))
 constant Fenced = H3(Tiny, blocks = Tiny.blocks + H3Block(Tiny.blocks(0), attention = List(Numbers)))
 constant Word = Prompt.Slice(0, 256)
+constant HostReserve = 6442450944
 Loaded(path Text, loras = "") H3 native
 	Tiny.blocks.Length is 2
 	Tensors.RelativeError(TunedForward, LoraFiles.Reference.Values("video_output") + TunedAudio) < 0.03
@@ -27,14 +28,26 @@ Loaded(path Text, loras = "") H3 native
 	heard = LoraFiles(loras).Optional(model, "audio_patch_proj")
 	table = model.Values("adaln_t_table")
 	count = FindNamed(TensorFile.Header(model.path), model.prefix + "blocks.").Length
-	loaded = count > 2 and GpuMemory.HostAvailable < 48000000000 then List(H3Block) else Blocks(model, "blocks.", loras, loras is "" then "Loading H3" else "Loading H3 and applying LoRAs")
-	H3(patches, heard, table, model.Values("rope.inv_freq"), loaded, H3Final.Loaded(model, loras), count, model.path, loras)
+	label = loras is "" then "Loading H3" else "Loading H3 and applying LoRAs"
+	loaded = Blocks(model, "blocks.", loras, label, CachedCount(model.path, count))
+	head = H3(patches, heard, table, model.Values("rope.inv_freq"), loaded, H3Final.Loaded(model, loras))
+	H3(head, blockCount = count, sourcePath = model.path, tuning = loras)
+CachedCount(path Text, count Number) Number slow
+	Tiny.CachedCount("tinymodels/tinyh3.safetensors", 2) is 2
+	if count <= 2
+		return count
+	perBlock = (File(path).Length / count).Ceiling
+	free = (GpuMemory.HostAvailable - HostReserve).Maximum(0)
+	perBlock > 0 then (free / perBlock).Floor.Clamp(0, count) else count
 Count Number
 	Tiny.Count is 2
 	blockCount > 0 then blockCount else blocks.Length
-Blocks(model Safetensors, prefix Text, loras Text, label = "") List(H3Block) slow
+Blocks(model Safetensors, prefix Text, loras Text, label = "", limit = -1) List(H3Block) slow
 	Tiny.Blocks(Safetensors("tinymodels/tinyh3.safetensors"), "blocks.", "").Length is 2
-	count = FindNamed(TensorFile.Header(model.path), model.prefix + prefix).Length
+	total = FindNamed(TensorFile.Header(model.path), model.prefix + prefix).Length
+	count = limit < 0 or limit > total then total else limit
+	if count is 0
+		return List(H3Block)
 	completion = Completion(label, count, Process.Elapsed)
 	for count
 		block = H3Block.Loaded(model, prefix + index + ".", loras)
@@ -99,7 +112,8 @@ Run(hidden Numbers, curves Numbers, starts Numbers, rotation Numbers, layout H3L
 	mutable state = hidden
 	for last - first
 		at = first + index
-		block = at < blocks.Length then blocks(at) else H3Block.Loaded(Safetensors(sourcePath, 32), "blocks." + at + ".", tuning)
+		source = Safetensors(sourcePath, 32)
+		block = at < blocks.Length then blocks(at) else H3Block.Loaded(source, "blocks." + at + ".", tuning)
 		state = block.Output(state, curves, starts, rotation, Route(layout.routing, at), Leading(layout))
 	state
 Output(latent Numbers, sound Numbers, sigma Number, text Numbers, layout H3Layout, conditions Numbers, rotation Numbers) Numbers slow

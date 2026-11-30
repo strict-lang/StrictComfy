@@ -36,7 +36,9 @@ H3_BASE, H3_TURBO = 'minimax_h3_fl2va_pruned_int8_convrot.safetensors', 'minimax
 DISTILLED = ('turbo', 'hyperflow', 'dmd', '8step', '4step', 'distill', 'lightx2v')
 H3_TAOMATE = 'h3/minimax_h3_taomate_3step_lora_avg_rank_19_bf16.safetensors:1'
 # the turbo LoRA every 8 step quality prefers when it is in models/loras (best quality), like H3Files.Turbo
-H3_TURBOS = ('minimax_h3_turbo_v4_step600_ema.safetensors', H3_TURBO.rpartition(':')[0])
+H3_TURBOS = ('minimax_h3_turbo_v4_step600_ema.safetensors', H3_TURBO.rpartition(':')[0],
+	'minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors')
+H3_TURBO_MARKERS = DISTILLED + ('taomate', 'fasth3', '6step', '3step')
 # H3 quality: model, steps, routing, Spectrum warmup and period (forecast steps), LoRAs, description
 QUALITIES = {
 	'best': (H3_BASE, 8, 0, '', [H3_TURBO], 'the turbo v4 LoRA (step600 EMA) when installed, else the one of the H3 template, 8 steps'),
@@ -418,25 +420,37 @@ def releasable(prompt, node):
 		for kind, value in readers)
 
 
-def turbo_patched(patches, turbo):
-	"""Whether a LoraLoader node already applied the turbo LoRA, recognized by its first lora_down (lora_A) tensor."""
-	import torch
-	from safetensors import safe_open
-	with safe_open(turbo, framework='pt') as file:
-		name = min(key for key in file.keys() if key.endswith(('.lora_down.weight', '.lora_A.weight')))
-		down = file.get_tensor(name).float()
-	key = name.rsplit('.lora_', 1)[0]
-	key = key if key.startswith('diffusion_model.') else 'diffusion_model.' + key
-	entries = patches.get(key + '.weight')
-	if entries is not None:
-		return any(getattr(entry[1], 'name', '') == 'lora' and entry[1].weights[1].shape == down.shape and
-			torch.equal(entry[1].weights[1].float().cpu(), down) for entry in entries)
+def _patched_entries(patches, key):
+	if key + '.weight' in patches:
+		return patches[key + '.weight'], None
 	parent, _, part = key.rpartition('.proj.')
 	if part in ('q', 'k', 'v'):
-		return any(getattr(entry[1], 'name', '') == 'lora' and entry[3] and len(entry[3]) == 3 and
-			entry[3][1] == 'qkv'.index(part) * entry[1].weights[0].shape[0] and
-			entry[1].weights[1].shape == down.shape and torch.equal(entry[1].weights[1].float().cpu(), down)
-			for entry in patches.get(parent + '.proj.qkv.weight', []))
+		return patches.get(parent + '.proj.qkv.weight', []), part
+	return [], None
+
+
+def turbo_patched(patches, turbo):
+	"""Whether a LoraLoader node already applied the turbo LoRA, recognized by a matching lora_down (lora_A) tensor."""
+	import torch
+	from safetensors import safe_open
+	if Path(turbo).stat().st_size < 16:
+		return False
+	with safe_open(turbo, framework='pt') as file:
+		downs = sorted(key for key in file.keys() if key.endswith(('.lora_down.weight', '.lora_A.weight')))
+		for name in downs:
+			key = name.rsplit('.lora_', 1)[0]
+			key = key if key.startswith('diffusion_model.') else 'diffusion_model.' + key
+			entries, part = _patched_entries(patches, key)
+			if not entries:
+				continue
+			down = file.get_tensor(name).float()
+			if part is None:
+				return any(getattr(entry[1], 'name', '') == 'lora' and entry[1].weights[1].shape == down.shape and
+					torch.equal(entry[1].weights[1].float().cpu(), down) for entry in entries)
+			return any(getattr(entry[1], 'name', '') == 'lora' and entry[3] and len(entry[3]) == 3 and
+				entry[3][1] == 'qkv'.index(part) * entry[1].weights[0].shape[0] and
+				entry[1].weights[1].shape == down.shape and torch.equal(entry[1].weights[1].float().cpu(), down)
+				for entry in entries)
 	return False
 
 
@@ -454,10 +468,14 @@ def same_turbos(path):
 		folders = {path.parent, path.parent / 'moss', path.parent.parent}
 		found = [folder / name for folder in sorted(folders) for name in TURBO_LORAS if (folder / name).is_file()]
 		return list(dict.fromkeys([path] + found))
-	if path.name not in H3_TURBOS:
+	if path.name not in H3_TURBOS and not any(marker in path.name.lower() for marker in H3_TURBO_MARKERS):
 		return [path]
 	folders = {path.parent, path.parent / 'h3', path.parent.parent}
-	return [path] + [folder / name for folder in sorted(folders) for name in H3_TURBOS if (folder / name).is_file() and folder / name != path]
+	listed = [folder / name for folder in sorted(folders) for name in H3_TURBOS if (folder / name).is_file()]
+	loras_dir = path.parent.parent if path.parent.name in ('h3', 'moss') else path.parent
+	extra = [candidate for candidate in sorted(loras_dir.rglob('*.safetensors'))
+		if any(marker in candidate.name.lower() for marker in H3_TURBO_MARKERS)] if loras_dir.is_dir() else []
+	return list(dict.fromkeys([path] + listed + extra))
 
 
 def lora_model(args, model, loras):

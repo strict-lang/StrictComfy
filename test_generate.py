@@ -279,11 +279,32 @@ class GenerationCommandTests(unittest.TestCase):
 			self.assertEqual(module.same_turbos(newer), [newer, root, nested])
 
 	def test_h3_turbo_lora_is_not_applied_twice(self):
+		import torch
+		from safetensors.torch import save_file
+		from types import SimpleNamespace
 		module = self.module()
 		turbo = (Path('loras/minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors'), 1.0)
 		merged = Path('Minimax_H3_FL2VA_PRUNED_Turbo_8step_v1.0_768p_comfyui_INT8_.safetensors')
 		self.assertEqual(module.unapplied([turbo], Path('minimax_h3_fl2va_pruned_int8_convrot.safetensors'), None), [turbo])
 		self.assertEqual(module.unapplied([turbo], merged, None), [])
+		with tempfile.TemporaryDirectory() as temporary:
+			loras = Path(temporary) / 'loras' / 'h3'
+			loras.mkdir(parents=True)
+			preset = loras / 'minimax_h3_turbo_v4_step600_ema.safetensors'
+			variant = loras / 'minimax_h3_fl2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors'
+			preset.touch()
+			down = torch.randn(2, 3)
+			save_file({'blocks.0.adaln_proj.linear.lora_A.weight': down.clone(),
+				'blocks.0.attn.out_proj.lora_A.weight': down}, str(variant))
+			patches = {'diffusion_model.blocks.0.attn.out_proj.weight':
+				[(1.0, SimpleNamespace(name='lora', weights=(torch.randn(4, 2), down.clone(), None, None, None, None)), 1.0, None, None)]}
+			self.assertEqual(module.unapplied([(preset, 1.0)], Path('minimax_h3_fl2va_pruned_int8_convrot.safetensors'), patches), [])
+		import ast
+		tree = ast.parse((Path(__file__).with_name('__init__.py')).read_text(encoding='utf-8'))
+		h3_sampler = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == 'StrictH3Sampler')
+		src = ast.get_source_segment((Path(__file__).with_name('__init__.py')).read_text(encoding='utf-8'), h3_sampler)
+		self.assertIn("'turbo': (['off', 'auto'], {'default': 'off'", src)
+		self.assertIn("presets = [] if turbo == 'off'", src)
 
 	def test_wrong_checkpoint_is_rejected(self):
 		import torch
