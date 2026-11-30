@@ -76,23 +76,24 @@ class StrictMossSampler:
 			'positive': ('CONDITIONING',),
 			'latent_image': ('LATENT', {'tooltip': 'Empty Flux 2 Latent: width, height and batch size'}),
 			'vae': ('VAE',),
-			'seed': ('INT', {'default': 0, 'min': 0, 'max': 2 ** 63 - 1, 'control_after_generate': True}),
-			'steps': ('INT', {'default': 8, 'min': 1, 'max': 200, 'tooltip': 'quality custom only: 8 or fewer add a turbo LoRA '
-				"(DMD, 4 or fewer the installed 4-step LoRA), use cfg 1 then, without it (turbo off and no turbo LoraLoader) 25-50 steps with cfg 2-3 (4 overbakes against Strict's zero prompt)"}),
+			'quality': (list(generate.MOSS_QUALITIES) + ['custom'], {'default': 'best', 'tooltip': 'presets of steps, cfg, spectrum and skip: ' + '; '.join(name + ': ' + preset[-1] for name, preset in generate.MOSS_QUALITIES.items()) +
+				'; custom: use custom steps, cfg and spectrum below'}),
+			'steps': ('INT', {'default': 8, 'min': 1, 'max': 200, 'tooltip': '8 or fewer add a turbo LoRA '
+				"(DMD, 4 or fewer the installed 4-step LoRA), use cfg 1 then; without it (turbo off and no turbo LoraLoader) 25-50 steps with cfg 2-3 (4 overbakes against Strict's zero prompt)"}),
 			'cfg': ('FLOAT', {'default': 1.0, 'min': 0.0, 'max': 30.0, 'step': 0.1, 'round': 0.01,
-				'tooltip': 'quality custom only: above 1 guides away from an empty (zero) prompt, every step then runs the model twice'}),
-			'spectrum': ('STRING', {'default': 'off', 'tooltip': 'quality custom only: off or spectrum<steps>_w<warmup>p<period>, '
+				'tooltip': 'above 1 guides away from an empty (zero) prompt, every step then runs the model twice'}),
+			'spectrum': (generate.MOSS_SPECTRUMS, {'default': 'off', 'tooltip': 'off or spectrum<steps>_w<warmup>p<period>, '
 				'like spectrum8_w3p3: forecasts steps'}),
-			'lora_mode': (['merged', 'runtime'], {'tooltip': 'merged: cached int8 merge of the LoRAs (fast), runtime: floating adapters'}),
-			'turbo': (['auto', 'off'], {'tooltip': 'auto: adds loras/moss/dmd_turbo_lora.safetensors at 8 steps or fewer '
-				'(at 4 or fewer moss_image_sft_4step_v2.0.safetensors next to it when installed) unless a LoraLoader or '
-				'the checkpoint already has it, off for checkpoints with another turbo LoRA baked in'}),
-			'quality': (list(generate.MOSS_QUALITIES) + ['custom'], {'tooltip': 'presets of steps, cfg and spectrum: ' + '; '.join(name + ': ' + preset[-1] for name, preset in generate.MOSS_QUALITIES.items()) +
-				'; custom: the steps, cfg and spectrum above'}),
-			'skip': ('STRING', {'default': 'off', 'tooltip': 'off or first:last layers (of 42, last at most 41) that every other '
+			'skip': (generate.MOSS_SKIPS, {'default': 'off', 'tooltip': 'off or first:last layers (of 42, last at most 41) that every other '
 				'evaluated step from step 2 on (never the last) reuses from the last full evaluation, like --skip of MossImage.exe '
-				'(faster, changes the result): the turbo presets have only one such step '
-				'with Spectrum (fast: step 2, faster: step 4), fastest none'})},
+				'(faster, changes the result)'}),
+			'sampler_name': (generate.SAMPLERS, {'default': 'euler', 'tooltip': ', '.join(sorted(generate.NOISY)) + ' add new noise every step; the same speed for each'}),
+			'scheduler': (generate.SCHEDULERS, {'default': 'simple', 'tooltip': 'simple fits 2-8 turbo steps; normal fits 25-50 non-turbo steps; beta57 is beta with alpha 0.5 and beta 0.7 like RES4LYF'}),
+			'lora_mode': (['merged', 'runtime'], {'tooltip': 'merged: cached int8 merge of the LoRAs (fast), runtime: floating adapters'}),
+			'turbo': (['auto', 'off'], {'tooltip': 'auto: adds loras/moss/8-steps-dmd2-lora.safetensors at 8 steps or fewer '
+				'(at 4 or fewer moss_sft_4step_rank_64_lora_comfyui.safetensors next to it when installed) unless a LoraLoader or '
+				'the checkpoint already has it, off for checkpoints with another turbo LoRA baked in'}),
+			'seed': ('INT', {'default': 42, 'min': 0, 'max': 2 ** 63 - 1, 'control_after_generate': True})},
 			'hidden': {'unique_id': 'UNIQUE_ID', 'prompt': 'PROMPT'}}
 	RETURN_TYPES = ('IMAGE',)
 	FUNCTION = 'sample'
@@ -100,8 +101,8 @@ class StrictMossSampler:
 	DESCRIPTION = ('Euler sampling of Moss in Strict (StrictComfy MossImage.exe), the Strict process keeps the model loaded '
 		'for the next run with the same model, LoRAs and Spectrum')
 
-	def sample(self, model, positive, latent_image, vae, seed, quality, steps, cfg, spectrum, lora_mode, turbo, skip='off', unique_id=None,
-			prompt=None):
+	def sample(self, model, positive, latent_image, vae, quality='best', steps=8, cfg=1.0, spectrum='off', skip='off',
+			sampler_name='euler', scheduler='simple', lora_mode='merged', turbo='auto', seed=42, unique_id=None, prompt=None):
 		checkpointed = checkpoint(model)
 		metadata = generate.validate_model(checkpointed)
 		if len(positive) != 1:
@@ -111,14 +112,15 @@ class StrictMossSampler:
 			raise ValueError('latent_image must be a Flux 2 latent with 128 channels (Empty Flux 2 Latent)')
 		try:
 			chosen = ['--steps', str(steps), '--guidance', repr(cfg), '--spectrum', spectrum] if quality == 'custom' else ['--quality', quality]
-			args = generate.arguments(chosen + ['--skip', skip.strip(), '--lora_mode', lora_mode, '--width', str(width * 16),
-				'--height', str(height * 16)])
+			args = generate.arguments(chosen + ['--skip', skip.strip(), '--sampler', sampler_name, '--scheduler', scheduler,
+				'--lora_mode', lora_mode, '--width', str(width * 16), '--height', str(height * 16)])
 		except SystemExit:
 			raise ValueError('Invalid StrictMossSampler settings, see the console') from None
 		args.cache.mkdir(parents=True, exist_ok=True)
 		patches = generate.patched_adapter(args.cache, model.patches)
 		turbos = [] if turbo == 'off' else generate.selected_loras(args, Path(folder_paths.models_dir), metadata)
-		loras = [(path, strength) for path, strength in turbos if not generate.turbo_patched(model.patches, path)]
+		loras = [(path, strength) for path, strength in turbos if not (model.patches and any(
+			generate.turbo_patched(model.patches, candidate) for candidate in generate.same_turbos(path)))]
 		loras += [(patches, 1.0)] if patches else []
 		comfy.model_management.unload_all_models()
 		released(model, prompt, unique_id)

@@ -5,7 +5,7 @@ constant KnownSaving = ("EmptyLatentImage", "CLIPLoader", "VAELoader", "VAEDecod
 constant Known = KnownSampling + KnownSaving
 constant Samplers = ("KSampler", "StrictMossSampler")
 constant Tiny = MossWorkflow(ComfyGraph.Read("tinymossworkflow.json", Known), ".")
-constant Strict = Json("{\"widgets_values\": [7, \"fixed\", 8, 1, \"off\", \"merged\", \"auto\", \"fast\", \"6:36\"]}")
+constant Strict = Json("{\"widgets_values\": [\"fast\", 8, 1, \"off\", \"6:36\", \"euler\", \"simple\", \"merged\", \"auto\", 7, \"fixed\"]}")
 constant NamedUnet = "[{\"id\": 1, \"type\": \"UNETLoader\", \"mode\": 0, \"widgets_values\": [\"a\"], \"widgets_values_named\": {\"unet_name\": \"b\"}}, "
 constant NamedSampler = "{\"id\": 2, \"type\": \"KSampler\", \"mode\": 0, \"inputs\": [{\"name\": \"model\", \"link\": 1}]}, "
 constant NamedClip = "{\"id\": 3, \"type\": \"CLIPLoader\", \"mode\": 0, \"widgets_values\": [\"c\"], \"widgets_values_named\": {\"clip_name\": \"d\"}}, "
@@ -20,8 +20,8 @@ constant StackedWidgets = "{\"type\": \"Lora Loader Stack (rgthree)\", \"widgets
 constant StackedNamed = "\"widgets_values_named\": {\"lora_01\": \"moss\\\\b.safetensors\", \"strength_01\": 0.75, \"lora_02\": \"None\", "
 constant StackedStrengths = "\"strength_02\": 1, \"lora_03\": \"moss\\\\c.safetensors\", \"strength_03\": 0.5, \"lora_04\": \"None\", \"strength_04\": 1}}"
 constant Stacked = Json(StackedWidgets + StackedNamed + StackedStrengths)
-constant CustomWidgets = "{\"type\": \"StrictMossSampler\", \"widgets_values\": [7, \"fixed\", 20, 4, \"spectrum8_w3p3\", \"merged\", \"auto\", \"fast\", \"6:36\"], "
-constant CustomNamed = "\"widgets_values_named\": {\"seed\": 3, \"control_after_generate\": \"fixed\", \"steps\": 8, \"cfg\": 2.5, \"spectrum\": \"off\", \"quality\": \"custom\", \"skip\": \"off\"}}"
+constant CustomWidgets = "{\"type\": \"StrictMossSampler\", \"widgets_values\": [\"fast\", 20, 4, \"spectrum8_w3p3\", \"6:36\", \"euler\", \"simple\", \"merged\", \"auto\", 7, \"fixed\"], "
+constant CustomNamed = "\"widgets_values_named\": {\"quality\": \"custom\", \"steps\": 8, \"cfg\": 2.5, \"spectrum\": \"off\", \"skip\": \"off\", \"sampler_name\": \"res_multistep\", \"scheduler\": \"beta57\", \"seed\": 3, \"control_after_generate\": \"fixed\"}}"
 constant Custom = Json(CustomWidgets + CustomNamed)
 constant Latent = Json("{\"type\": \"EmptyLatentImage\", \"widgets_values\": [1024, 1024, 1], \"widgets_values_named\": {\"width\": 512, \"height\": 768, \"batch_size\": 3}}")
 Arguments Texts
@@ -70,15 +70,16 @@ Stack(node Json) Texts
 	loras
 Sampling(sampler Json) Texts
 	Tiny.Sampling(Tiny.Sampler) is ("--seed", "42", "--steps", "6", "--guidance", "1.5")
-	Tiny.Sampling(Strict) is ("--seed", "7", "--quality", "fast", "--skip", "6:36")
-	Tiny.Sampling(Custom) is ("--seed", "3", "--steps", "8", "--guidance", "2.5", "--spectrum", "off", "--skip", "off")
-	seed = ComfyInputs(graph).Seed(sampler, "seed", 0)
-	steps = ("--steps", graph.Text(sampler, "steps", 2), "--guidance", graph.Text(sampler, "cfg", 3))
+	Tiny.Sampling(Strict) is ("--seed", "7", "--quality", "fast", "--skip", "6:36", "--sampler", "euler", "--scheduler", "simple")
+	Tiny.Sampling(Custom) is ("--seed", "3", "--steps", "8", "--guidance", "2.5", "--spectrum", "off", "--skip", "off", "--sampler", "res_multistep", "--scheduler", "beta57")
 	if graph.Type(sampler) is "KSampler"
-		return seed + steps
-	quality = graph.Text(sampler, "quality", 7)
-	custom = steps + "--spectrum" + graph.Text(sampler, "spectrum", 4)
-	seed + (quality is "custom" then custom else ("--quality", quality)) + "--skip" + graph.Text(sampler, "skip", 8)
+		return ComfyInputs(graph).Seed(sampler, "seed", 0) + "--steps" + graph.Text(sampler, "steps", 2) + "--guidance" + graph.Text(sampler, "cfg", 3)
+	seed = ComfyInputs(graph).Seed(sampler, "seed", 9)
+	quality = graph.Text(sampler, "quality", 0)
+	steps = ("--steps", graph.Text(sampler, "steps", 1), "--guidance", graph.Text(sampler, "cfg", 2))
+	custom = steps + "--spectrum" + graph.Text(sampler, "spectrum", 3)
+	tail = ("--skip", graph.Text(sampler, "skip", 4), "--sampler", graph.Text(sampler, "sampler_name", 5), "--scheduler", graph.Text(sampler, "scheduler", 6))
+	seed + (quality is "custom" then custom else ("--quality", quality)) + tail
 Size(latent Json) Texts
 	Tiny.Size(Tiny.graph.Node(9)) is ("--width", "480", "--height", "1280", "--count", "2")
 	Tiny.Size(Latent) is ("--width", "512", "--height", "768", "--count", "3")

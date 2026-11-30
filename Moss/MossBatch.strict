@@ -64,7 +64,8 @@ Preview(sampling MossSampling, previewers List(Taef2Decoder)) MossSampling
 	MossSampling(sampling, preview = options.preview, previewer = previewers.First)
 RunSampling(moss Moss, sampling MossSampling, seed Number, context Numbers, label Text, empty = List(Number)) Numbers slow
 	noise = MersenneTwister.Seeded(seed).Normals(128 * options.height / 16 * options.width / 16)
-	sampling.Sample(moss, noise, context, label, empty)
+	stepNoises = sampling.sampler is in (2, 3, 4, 6) and sampling.steps > 1 then MersenneTwister.Seeded(seed + 1).Normals((sampling.steps - 1) * noise.Length) else List(Number)
+	sampling.Sample(moss, noise, context, label, empty, stepNoises)
 Save(image Numbers, started Number, seed Number, prompt Text, planned Text, decoding = 0) Text slow
 	path = PromptBatch("Image").Saving(planned, options.output)
 	if path.EndsWith(".png")

@@ -675,5 +675,36 @@ class GenerationCommandTests(unittest.TestCase):
 			self.assertEqual(set(job), {'context', 'tags', 'keyframes', 'rows', 'video', 'audio'})
 			self.assertTrue(torch.equal(job['rows'], module.h3_rows([latent], 42)))
 
+	def test_qkv_offset_patches_split_into_q_k_v_adapters(self):
+		from types import SimpleNamespace
+		import torch
+		from safetensors.torch import save_file
+		module = self.module()
+		lora = lambda up, down: SimpleNamespace(name='lora', weights=(up, down, 2.0, None, None, None))
+		qs, ks, vs = [(torch.randn(4, 2), torch.randn(2, 3)) for _ in range(3)]
+		patches = {'diffusion_model.layers.0.proj.qkv.weight': [
+			(1.0, lora(*qs), 1.0, (0, 0, 4), None),
+			(0.5, lora(*ks), 1.0, (0, 4, 4), None),
+			(1.0, lora(*vs), 1.0, (0, 8, 4), None)]}
+		with tempfile.TemporaryDirectory() as temporary:
+			folder = Path(temporary)
+			tensors = self.tensors(module.patched_adapter(folder, patches))
+			for part, (up, down), scale in zip('qkv', (qs, ks, vs), (1.0, 0.5, 1.0)):
+				prefix = f'diffusion_model.layers.0.proj.{part}.'
+				torch.testing.assert_close(tensors[prefix + 'lora_up.weight'] @ tensors[prefix + 'lora_down.weight'],
+					scale * up @ down)
+			turbo = folder / '8-steps-dmd2-lora.safetensors'
+			save_file({'diffusion_model.layers.0.proj.k.lora_down.weight': ks[1]}, str(turbo))
+			self.assertTrue(module.turbo_patched(patches, turbo))
+
+	def test_moss_sampler_and_scheduler_arguments(self):
+		module = self.module()
+		default_fast = module.arguments(['--quality', 'fast'], 'moss')
+		self.assertEqual((default_fast.sampler, default_fast.scheduler), ('euler', 'simple'))
+		default_long = module.arguments(['--quality', 'best25steps'], 'moss')
+		self.assertEqual((default_long.sampler, default_long.scheduler), ('euler', 'normal'))
+		explicit = module.arguments(['--sampler', 'res_multistep', '--scheduler', 'beta57'], 'moss')
+		self.assertEqual((explicit.sampler, explicit.scheduler), ('res_multistep', 'beta57'))
+
 if __name__ == '__main__':
 	unittest.main()

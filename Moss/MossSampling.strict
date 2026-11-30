@@ -8,6 +8,8 @@ has span MossSpan = MossSpan.Off
 has preview = ""
 has previewer = Taef2Decoder.None
 has finale = false
+has sampler = 0
+has scheduler = 0
 constant Presets = ((8, 1, 0, 2), (25, 3, 0, 2), (50, 3, 0, 2), (8, 1, 3, 3), (8, 1, 2, 3), (4, 1, 2, 2), (2, 1, 0, 2))
 constant Spanned = MossSpectrum(MossSpectrum.Tiny, span = MossSpan(MossSpan(6, 36), reused = 2))
 constant Forecasting = MossSpectrum(MossSpectrum.Tiny, forecasts = 3)
@@ -23,27 +25,28 @@ Guid(positive Numbers, negative Numbers) Numbers
 		return positive
 	for positive.Length
 		negative(index) + guidance * (positive(index) - negative(index))
-Sample(moss Moss, noise Numbers, context Numbers, label Text, empty = List(Number)) Numbers slow
+Sample(moss Moss, noise Numbers, context Numbers, label Text, empty = List(Number), stepNoises = List(Number)) Numbers slow
 	text = EmbedText(moss, context)
 	negative = guidance is 1 then text else EmbedText(moss, empty.Length > 0 then empty else context * 0)
 	rotation = moss.Rotation(noise, text, width)
 	other = guidance is 1 or empty.Length is 0 then rotation else moss.Rotation(noise, negative, width)
-	Loop(moss, noise, (text, negative), (rotation, other), label)
+	Loop(moss, noise, (text, negative), (rotation, other), label, stepNoises)
 EmbedText(moss Moss, context Numbers) Numbers native
 	MossSampling.EmbedText(Moss.Tiny, Moss.Context)(0).IsNearlyEqual(0.0557, 0.02)
 	moss.TextEmbedded(context, context.Length / moss.textProjection.weights.First.Length)
-Loop(moss Moss, noise Numbers, texts List(Numbers), rotations List(Numbers), label Text) Numbers slow
+Loop(moss Moss, noise Numbers, texts List(Numbers), rotations List(Numbers), label Text, stepNoises = List(Number)) Numbers slow
+	mutable state = Solver(sampler, Euler(steps, 5).ScheduleSampler(scheduler, sampler), noise)
 	mutable positive = State
 	mutable unconditional = State
-	mutable latent = noise
 	mutable seen = StepTimes.Timed.Started
-	sigmas = steps > 8 then Euler(steps, 5).Space((steps - 1).Clamp(1, steps)) else Euler(steps, 5).Sigmas
 	for steps
-		positive = positive.Advanced(moss, latent, sigmas(index), texts(0), rotations(0), index)
-		unconditional = Uncondition(unconditional, moss, latent, sigmas(index), texts(1), rotations(1), index)
-		latent = Euler(steps, 5).Step(latent, Guid(positive.output, unconditional.output), sigmas, index)
-		seen = Note(seen, index, latent, positive.output, sigmas(index + 1))
-	End(label, seen, positive, latent)
+		sigma = state.sigmas(index)
+		positive = positive.Advanced(moss, state.latent, sigma, texts(0), rotations(0), index)
+		unconditional = Uncondition(unconditional, moss, state.latent, sigma, texts(1), rotations(1), index)
+		stepNoise = stepNoises.Length >= (index + 1) * noise.Length then stepNoises.Slice(index * noise.Length, noise.Length) else List(Number)
+		state = state.Stepped(Guid(positive.output, unconditional.output), index, 0, stepNoise)
+		seen = Note(seen, index, state.latent, positive.output, state.sigmas(index + 1))
+	End(label, seen, positive, state.latent)
 End(label Text, seen StepTimes, positive MossSpectrum, latent Numbers) Numbers slow
 	elapsed = (preview is "" then Process.Elapsed else seen.times.Last) - seen.times.First - seen.paused
 	logger.Log(Summary(label, elapsed, positive))

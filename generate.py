@@ -20,6 +20,10 @@ SPECTRUM = re.compile(r'spectrum(\d+)_w(\d+)p(\d+)')
 SKIP = re.compile(r'(\d+):(\d+)')
 # H3 skip: the blocks every other evaluated step after the first two reuses, wider spans are faster
 SKIPS = ['5:45', '10:40', '15:35', 'off']
+MOSS_SKIPS = ['off', '6:36', '10:32', '14:28']
+SPECTRUM_PAIRS = ((3, 3), (2, 3), (2, 2), (3, 2), (3, 4), (4, 3), (5, 3))
+MOSS_SPECTRUMS = ['off'] + [f'spectrum{steps}_w{warmup}p{period}' for steps in range(3, 101)
+	for warmup, period in SPECTRUM_PAIRS if steps > warmup]
 # H3 sampler_name and scheduler like ComfyUI's (beta57 from RES4LYF), H3Video.exe gets their index; NOISY samplers add new
 # noise every step but the last
 SAMPLERS = ['euler', 'res_multistep', 'er_sde', 'euler_ancestral', 'dpmpp_2m_sde', 'gradient_estimation', 'lcm']
@@ -40,7 +44,10 @@ QUALITIES = {
 	'fastest4steps': (H3_BASE, 4, 1, '', [H3_TAOMATE], 'the TaoMate 3-step LoRA instead, 4 routed steps'),
 	'fastest2steps': (H3_BASE, 2, 1, '', [H3_TAOMATE], 'the TaoMate 3-step LoRA instead, 2 routed steps, lowest quality')}
 # Moss quality: steps, guidance, Spectrum warmup and period, description; 8 steps or fewer add a turbo LoRA
-TURBO_LORAS = ('dmd_turbo_lora.safetensors', 'moss_image_sft_4step_v2.0.safetensors')
+MOSS_DMD_LORAS = ('8-steps-dmd2-lora.safetensors', 'MOSS_Image_SFT_8_steps_dmd_Latest.safetensors',
+	'MOSS_Image_SFT_8_steps_dmd_v0.1.safetensors', 'dmd_turbo_lora.safetensors')
+MOSS_FOUR_STEP_LORAS = ('moss_sft_4step_rank_64_lora_comfyui.safetensors', 'moss_image_sft_4step_v2.0.safetensors')
+TURBO_LORAS = MOSS_DMD_LORAS + MOSS_FOUR_STEP_LORAS
 MOSS_QUALITIES = {
 	'best': (8, 1, '', 'the DMD turbo LoRA, 8 steps'),
 	'best25steps': (25, 3, '', 'without the turbo LoRA, 25 steps with cfg 3'),
@@ -75,10 +82,10 @@ def arguments(argv=None, family='moss'):
 	parser.add_argument('--skip', default='5:45' if family == 'h3' else 'off')
 	parser.add_argument('--width', type=int, default=settings['width'])
 	parser.add_argument('--height', type=int, default=settings['height'])
+	parser.add_argument('--sampler', choices=SAMPLERS, default='euler')
+	parser.add_argument('--scheduler', choices=SCHEDULERS, default='simple' if family == 'h3' else argparse.SUPPRESS)
 	if family == 'h3':
 		parser.add_argument('--length', type=int, default=124)
-		parser.add_argument('--sampler', choices=SAMPLERS, default='euler')
-		parser.add_argument('--scheduler', choices=SCHEDULERS, default='simple')
 		parser.add_argument('--vae', default='minimax_h3_video_vae_int8_convrot.safetensors')
 		parser.add_argument('--audio_vae', default='minimax_h3_audio_vae_fp32.safetensors')
 		parser.add_argument('--decode', action='store_true')
@@ -115,6 +122,7 @@ def quality(args):
 		args.guidance = getattr(args, 'guidance', guidance)
 		args.lora = []
 	args.steps = getattr(args, 'steps', steps)
+	args.scheduler = getattr(args, 'scheduler', 'normal' if args.family == 'moss' and args.steps > 8 else 'simple')
 	args.spectrum = getattr(args, 'spectrum', f'spectrum{args.steps}_{spectrum}' if spectrum else 'off')
 
 
@@ -155,8 +163,18 @@ def h3_turbo(loras):
 	return H3_TURBOS[1]
 
 
+def moss_turbo(loras, four_steps):
+	"""Preferred installed turbo LoRA for Moss: 4-step candidates up to 4 steps when installed, else 8-step DMD."""
+	names = MOSS_FOUR_STEP_LORAS + MOSS_DMD_LORAS if four_steps else MOSS_DMD_LORAS
+	for name in names:
+		for folder in ('moss/', ''):
+			if (loras / (folder + name)).is_file():
+				return (loras / (folder + name)).resolve()
+	return located('moss/' + MOSS_DMD_LORAS[0], loras)
+
+
 def selected_loras(args, models, metadata=None):
-	"""The given LoRAs, after the turbo LoRA at 8 steps or fewer: akhaliq's 4-step one at 4 or fewer when installed, else DMD."""
+	"""The given LoRAs, after the turbo LoRA at 8 steps or fewer: 4-step one at 4 or fewer when installed, else DMD."""
 	loras = models / 'loras'
 	nested = lambda path: 'h3/' + path if args.family == 'h3' and not (loras / path).is_file() and (loras / 'h3' / path).is_file() else path
 	preferred = lambda path: h3_turbo(loras) if args.family == 'h3' and path == H3_TURBOS[1] else nested(path)
@@ -165,9 +183,7 @@ def selected_loras(args, models, metadata=None):
 		for path, strength in baked_loras(metadata))
 	explicit_turbo = any(path.name in TURBO_LORAS for path, strength in selected)
 	if args.family == 'moss' and args.steps <= 8 and not has_turbo and not explicit_turbo:
-		four = models / 'loras/moss' / TURBO_LORAS[1]
-		turbo = four.resolve() if args.steps <= 4 and four.is_file() else located('moss/' + TURBO_LORAS[0], models / 'loras')
-		selected.insert(0, (turbo, 1.0))
+		selected.insert(0, (moss_turbo(loras, args.steps <= 4), 1.0))
 	return selected
 
 
@@ -329,23 +345,30 @@ def patched_adapter(cache, patches):
 		for key, entries in sorted(patches.items())))
 	if identity in PATCHED:
 		return PATCHED[identity][1]
-	tensors = {}
+	grouped = {}
 	for key, entries in sorted(patches.items()):
-		downs, ups = [], []
 		for strength, adapter, model_strength, offset, function in entries:
 			weights = getattr(adapter, 'weights', ())
-			if (getattr(adapter, 'name', '') != 'lora' or model_strength != 1 or offset is not None or function is not None
+			if (getattr(adapter, 'name', '') != 'lora' or model_strength != 1 or function is not None
 				or any(value is not None for value in weights[3:])):
 				raise ValueError('Only plain LoRA patches are supported, not on ' + key)
 			up, down, alpha = weights[:3]
+			target = key
+			if offset is not None:
+				if ('.proj.qkv.' not in key or not isinstance(offset, tuple) or len(offset) != 3 or offset[0] != 0
+					or offset[2] != up.shape[0] or offset[1] not in (0, offset[2], 2 * offset[2])):
+					raise ValueError('Only plain LoRA patches are supported, not on ' + key)
+				target = key.replace('.proj.qkv.', '.proj.' + 'qkv'[offset[1] // offset[2]] + '.')
 			if strength != 0:
+				downs, ups = grouped.setdefault(target, ([], []))
 				downs.append(down.float().cpu().flatten(1))
 				ups.append(up.float().cpu().flatten(1) * (strength * (1 if alpha is None else alpha / down.shape[0])))
-		if downs:
-			prefix = key.removesuffix('.weight') + '.'
-			tensors[prefix + 'lora_down.weight'] = torch.cat(downs).contiguous()
-			tensors[prefix + 'lora_up.weight'] = torch.cat(ups, dim=1).contiguous()
-			tensors[prefix + 'alpha'] = torch.tensor(float(tensors[prefix + 'lora_down.weight'].shape[0]))
+	tensors = {}
+	for target, (downs, ups) in grouped.items():
+		prefix = target.removesuffix('.weight') + '.'
+		tensors[prefix + 'lora_down.weight'] = torch.cat(downs).contiguous()
+		tensors[prefix + 'lora_up.weight'] = torch.cat(ups, dim=1).contiguous()
+		tensors[prefix + 'alpha'] = torch.tensor(float(tensors[prefix + 'lora_down.weight'].shape[0]))
 	if not tensors:
 		return None
 	content = hashlib.sha256()
@@ -387,8 +410,17 @@ def turbo_patched(patches, turbo):
 		down = file.get_tensor(name).float()
 	key = name.rsplit('.lora_', 1)[0]
 	key = key if key.startswith('diffusion_model.') else 'diffusion_model.' + key
-	return any(getattr(entry[1], 'name', '') == 'lora' and entry[1].weights[1].shape == down.shape and
-		torch.equal(entry[1].weights[1].float().cpu(), down) for entry in patches.get(key + '.weight', []))
+	entries = patches.get(key + '.weight')
+	if entries is not None:
+		return any(getattr(entry[1], 'name', '') == 'lora' and entry[1].weights[1].shape == down.shape and
+			torch.equal(entry[1].weights[1].float().cpu(), down) for entry in entries)
+	parent, _, part = key.rpartition('.proj.')
+	if part in ('q', 'k', 'v'):
+		return any(getattr(entry[1], 'name', '') == 'lora' and entry[3] and len(entry[3]) == 3 and
+			entry[3][1] == 'qkv'.index(part) * entry[1].weights[0].shape[0] and
+			entry[1].weights[1].shape == down.shape and torch.equal(entry[1].weights[1].float().cpu(), down)
+			for entry in patches.get(parent + '.proj.qkv.weight', []))
+	return False
 
 
 def unapplied(loras, checkpoint, patches):
@@ -399,8 +431,12 @@ def unapplied(loras, checkpoint, patches):
 
 
 def same_turbos(path):
-	"""The files a LoraLoader may have applied instead of this preset LoRA: for an H3 turbo LoRA both of them, where installed."""
+	"""The files a LoraLoader may have applied instead of this preset LoRA: matching H3 or Moss turbo candidates."""
 	path = Path(path)
+	if path.name in TURBO_LORAS:
+		folders = {path.parent, path.parent / 'moss', path.parent.parent}
+		found = [folder / name for folder in sorted(folders) for name in TURBO_LORAS if (folder / name).is_file()]
+		return list(dict.fromkeys([path] + found))
 	if path.name not in H3_TURBOS:
 		return [path]
 	folders = {path.parent, path.parent / 'h3', path.parent.parent}
@@ -547,9 +583,14 @@ def prepared(args, contexts, plan, folder):
 				data['rows'] = h3_rows(latents, job['seed'])
 			data |= h3_noise(args, job['seed']) | ({'decode': torch.ones(1)} if args.decode else {})
 		else:
-			data['noise'] = torch.randn((1, 128, args.height // 16, args.width // 16),
-				generator=torch.Generator('cpu').manual_seed(job['seed']))
-			for name, value in {'steps': args.steps, 'guidance': args.guidance, 'warmup': warmup, 'period': period}.items():
+			generator = torch.Generator('cpu').manual_seed(job['seed'])
+			data['noise'] = torch.randn((1, 128, args.height // 16, args.width // 16), generator=generator)
+			if args.sampler in NOISY:
+				for step in range(args.steps - 1):
+					data[f'noise.{step}'] = torch.randn((1, 128, args.height // 16, args.width // 16), generator=generator)
+			settings = {'steps': args.steps, 'guidance': args.guidance, 'warmup': warmup, 'period': period,
+				'sampler': SAMPLERS.index(args.sampler), 'scheduler': SCHEDULERS.index(args.scheduler)}
+			for name, value in settings.items():
 				data[name] = torch.tensor([value], dtype=torch.float32)
 			data['span'] = torch.tensor(skipped_blocks(args), dtype=torch.float32)
 		save_file(data, str(folder / f'generation-{index}.safetensors'))
