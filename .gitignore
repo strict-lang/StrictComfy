@@ -18,12 +18,7 @@ publish/
 Backup*/
 node_modules/
 __pycache__/
-
-# Build results
-[Dd]ebug/
-[Dd]ebugPublic/
 [Rr]elease/
-[Rr]eleases/
 x64/
 x86/
 [Aa][Rr][Mm]/
@@ -76,12 +71,6 @@ prompt*.txt
 Tests.test-*
 *.log
 Dumps/
-!Release/
-Release/*
-#!Release/Windows/
-#!Release/Linux/
-#!Release/Windows/**
-#!Release/Linux/**
 h3preview-step6.safetensors
 strictgen-tail.latent.safetensors
 StrictGenPrompt.txt
@@ -93,5 +82,4 @@ StrictGenWarm.*
 StrictGenCpu.txt
 StrictGenJob-*.timed
 *.cmd
-
 StrictGenJob-*.done

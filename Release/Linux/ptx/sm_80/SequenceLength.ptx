@@ -1,0 +1,120 @@
+// strict library ptx/sm_80/SequenceLength needs 
+// strict definitions
+.visible .entry SequenceLength_Positions_2_gpu6(
+	.param .u64 SequenceLength_Positions_2_gpu6_param_0,
+	.param .u64 .ptr .align 1 SequenceLength_Positions_2_gpu6_param_1,
+	.param .u64 .ptr .align 1 SequenceLength_Positions_2_gpu6_param_2,
+	.param .u64 .ptr .align 1 SequenceLength_Positions_2_gpu6_param_3,
+	.param .u64 SequenceLength_Positions_2_gpu6_param_4,
+	.param .u64 SequenceLength_Positions_2_gpu6_param_5,
+	.param .f64 SequenceLength_Positions_2_gpu6_param_6,
+	.param .f64 SequenceLength_Positions_2_gpu6_param_7,
+	.param .u64 SequenceLength_Positions_2_gpu6_param_8
+)
+{
+	.reg .pred 	%p<5>;
+	.reg .b16 	%rs<2>;
+	.reg .b32 	%r<7>;
+	.reg .b64 	%rd<21>;
+	ld.param.b64 	%rd7, [SequenceLength_Positions_2_gpu6_param_0];
+	ld.param.b64 	%rd8, [SequenceLength_Positions_2_gpu6_param_1];
+	cvta.to.global.u64 	%rd1, %rd8;
+	mov.u32 	%r2, %tid.x;
+	mov.u32 	%r3, %ctaid.x;
+	mov.u32 	%r4, %ntid.x;
+	mad.lo.s32 	%r5, %r3, %r4, %r2;
+	cvt.u64.u32 	%rd2, %r5;
+	setp.le.s64 	%p1, %rd7, %rd2;
+	@%p1 bra 	$L__BB0_6;
+	ld.param.b64 	%rd6, [SequenceLength_Positions_2_gpu6_param_8];
+	ld.param.b64 	%rd5, [SequenceLength_Positions_2_gpu6_param_7];
+	ld.param.b64 	%rd4, [SequenceLength_Positions_2_gpu6_param_6];
+	cvt.u32.u64 	%r6, %rd2;
+	cvt.rn.f64.s32 	%rd9, %r6;
+	div.rn.f64 	%rd10, %rd9, %rd5;
+	cvt.rzi.f64.f64 	%rd11, %rd10;
+	neg.f64 	%rd12, %rd11;
+	fma.rn.f64 	%rd13, %rd12, %rd5, %rd9;
+	testp.infinite.f64 	%p2, %rd5;
+	selp.f64 	%rd14, %rd9, %rd13, %p2;
+	add.rn.f64 	%rd3, %rd4, %rd14;
+	setp.ne.b64 	%p3, %rd6, 64;
+	@%p3 bra 	$L__BB0_3;
+	shl.b64 	%rd19, %rd2, 3;
+	add.s64 	%rd20, %rd1, %rd19;
+	st.global.b64 	[%rd20], %rd3;
+	bra.uni 	$L__BB0_6;
+$L__BB0_3:
+	cvt.rn.f32.f64 	%r1, %rd3;
+	setp.ne.b64 	%p4, %rd6, 17;
+	@%p4 bra 	$L__BB0_5;
+	cvt.rn.bf16.f32 	%rs1, %r1;
+	shl.b64 	%rd17, %rd2, 1;
+	add.s64 	%rd18, %rd1, %rd17;
+	st.global.b16 	[%rd18], %rs1;
+	bra.uni 	$L__BB0_6;
+$L__BB0_5:
+	shl.b64 	%rd15, %rd2, 2;
+	add.s64 	%rd16, %rd1, %rd15;
+	st.global.b32 	[%rd16], %r1;
+$L__BB0_6:
+	ret;
+}
+.visible .entry SequenceLength_Positions_2_gpu6s(
+	.param .u64 SequenceLength_Positions_2_gpu6s_param_0,
+	.param .u64 .ptr .align 1 SequenceLength_Positions_2_gpu6s_param_1,
+	.param .u64 .ptr .align 1 SequenceLength_Positions_2_gpu6s_param_2,
+	.param .u64 .ptr .align 1 SequenceLength_Positions_2_gpu6s_param_3,
+	.param .u64 SequenceLength_Positions_2_gpu6s_param_4,
+	.param .u64 SequenceLength_Positions_2_gpu6s_param_5,
+	.param .f64 SequenceLength_Positions_2_gpu6s_param_6,
+	.param .f64 SequenceLength_Positions_2_gpu6s_param_7,
+	.param .u64 SequenceLength_Positions_2_gpu6s_param_8,
+	.param .u64 SequenceLength_Positions_2_gpu6s_param_9,
+	.param .u64 SequenceLength_Positions_2_gpu6s_param_10,
+	.param .u64 SequenceLength_Positions_2_gpu6s_param_11,
+	.param .u64 SequenceLength_Positions_2_gpu6s_param_12
+)
+{
+	.reg .pred 	%p<4>;
+	.reg .b16 	%rs<2>;
+	.reg .b32 	%r<15>;
+	.reg .b64 	%rd<12>;
+	ld.param.b64 	%rd6, [SequenceLength_Positions_2_gpu6s_param_0];
+	ld.param.b64 	%rd7, [SequenceLength_Positions_2_gpu6s_param_1];
+	cvta.to.global.u64 	%rd1, %rd7;
+	mov.u32 	%r2, %tid.x;
+	mov.u32 	%r3, %ctaid.x;
+	mov.u32 	%r4, %ntid.x;
+	mad.lo.s32 	%r5, %r3, %r4, %r2;
+	cvt.u64.u32 	%rd2, %r5;
+	setp.le.s64 	%p1, %rd6, %rd2;
+	@%p1 bra 	$L__BB0_4;
+	ld.param.b64 	%rd5, [SequenceLength_Positions_2_gpu6s_param_8];
+	ld.param.b64 	%rd4, [SequenceLength_Positions_2_gpu6s_param_7];
+	ld.param.b64 	%rd3, [SequenceLength_Positions_2_gpu6s_param_6];
+	cvt.u32.u64 	%r6, %rd2;
+	cvt.rn.f32.f64 	%r7, %rd4;
+	cvt.rn.f32.f64 	%r8, %rd3;
+	cvt.rn.f32.s32 	%r9, %r6;
+	div.rn.f32 	%r10, %r9, %r7;
+	cvt.rzi.f32.f32 	%r11, %r10;
+	neg.f32 	%r12, %r11;
+	fma.rn.f32 	%r13, %r12, %r7, %r9;
+	testp.infinite.f32 	%p2, %r7;
+	selp.f32 	%r14, %r9, %r13, %p2;
+	add.rn.f32 	%r1, %r14, %r8;
+	setp.ne.b64 	%p3, %rd5, 17;
+	@%p3 bra 	$L__BB0_3;
+	cvt.rn.bf16.f32 	%rs1, %r1;
+	shl.b64 	%rd10, %rd2, 1;
+	add.s64 	%rd11, %rd1, %rd10;
+	st.global.b16 	[%rd11], %rs1;
+	bra.uni 	$L__BB0_4;
+$L__BB0_3:
+	shl.b64 	%rd8, %rd2, 2;
+	add.s64 	%rd9, %rd1, %rd8;
+	st.global.b32 	[%rd9], %r1;
+$L__BB0_4:
+	ret;
+}

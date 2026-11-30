@@ -1,0 +1,4 @@
+// strict library ptx/sm_80/Globals needs 
+.shared .align 4 .b8 strict_device_partial_floats[128];
+.shared .align 8 .b8 strict_device_partials[256];
+// strict definitions

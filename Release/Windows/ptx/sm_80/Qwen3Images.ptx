@@ -1,0 +1,414 @@
+// strict library ptx/sm_80/Qwen3Images needs 
+// strict definitions
+.visible .entry Qwen3Images_Lengths_1_gpu2(
+	.param .u64 Qwen3Images_Lengths_1_gpu2_param_0,
+	.param .u64 .ptr .align 1 Qwen3Images_Lengths_1_gpu2_param_1,
+	.param .u64 .ptr .align 1 Qwen3Images_Lengths_1_gpu2_param_2,
+	.param .u64 .ptr .align 1 Qwen3Images_Lengths_1_gpu2_param_3,
+	.param .u64 Qwen3Images_Lengths_1_gpu2_param_4,
+	.param .u64 Qwen3Images_Lengths_1_gpu2_param_5,
+	.param .u64 Qwen3Images_Lengths_1_gpu2_param_6
+)
+{
+	.reg .pred 	%p<4>;
+	.reg .b16 	%rs<2>;
+	.reg .b32 	%r<6>;
+	.reg .b64 	%rd<14>;
+	ld.param.b64 	%rd6, [Qwen3Images_Lengths_1_gpu2_param_0];
+	ld.param.b64 	%rd7, [Qwen3Images_Lengths_1_gpu2_param_1];
+	cvta.to.global.u64 	%rd1, %rd7;
+	mov.u32 	%r2, %tid.x;
+	mov.u32 	%r3, %ctaid.x;
+	mov.u32 	%r4, %ntid.x;
+	mad.lo.s32 	%r5, %r3, %r4, %r2;
+	cvt.u64.u32 	%rd2, %r5;
+	setp.le.s64 	%p1, %rd6, %rd2;
+	@%p1 bra 	$L__BB0_6;
+	ld.param.b64 	%rd5, [Qwen3Images_Lengths_1_gpu2_param_6];
+	ld.param.b64 	%rd4, [Qwen3Images_Lengths_1_gpu2_param_4];
+	cvt.rn.f64.s64 	%rd3, %rd4;
+	setp.ne.b64 	%p2, %rd5, 64;
+	@%p2 bra 	$L__BB0_3;
+	shl.b64 	%rd12, %rd2, 3;
+	add.s64 	%rd13, %rd1, %rd12;
+	st.global.b64 	[%rd13], %rd3;
+	bra.uni 	$L__BB0_6;
+$L__BB0_3:
+	cvt.rn.f32.f64 	%r1, %rd3;
+	setp.ne.b64 	%p3, %rd5, 17;
+	@%p3 bra 	$L__BB0_5;
+	cvt.rn.bf16.f32 	%rs1, %r1;
+	shl.b64 	%rd10, %rd2, 1;
+	add.s64 	%rd11, %rd1, %rd10;
+	st.global.b16 	[%rd11], %rs1;
+	bra.uni 	$L__BB0_6;
+$L__BB0_5:
+	shl.b64 	%rd8, %rd2, 2;
+	add.s64 	%rd9, %rd1, %rd8;
+	st.global.b32 	[%rd9], %r1;
+$L__BB0_6:
+	ret;
+}
+.visible .entry Qwen3Images_Lengths_1_gpu2s(
+	.param .u64 Qwen3Images_Lengths_1_gpu2s_param_0,
+	.param .u64 .ptr .align 1 Qwen3Images_Lengths_1_gpu2s_param_1,
+	.param .u64 .ptr .align 1 Qwen3Images_Lengths_1_gpu2s_param_2,
+	.param .u64 .ptr .align 1 Qwen3Images_Lengths_1_gpu2s_param_3,
+	.param .u64 Qwen3Images_Lengths_1_gpu2s_param_4,
+	.param .u64 Qwen3Images_Lengths_1_gpu2s_param_5,
+	.param .u64 Qwen3Images_Lengths_1_gpu2s_param_6
+)
+{
+	.reg .pred 	%p<3>;
+	.reg .b16 	%rs<2>;
+	.reg .b32 	%r<6>;
+	.reg .b64 	%rd<11>;
+	ld.param.b64 	%rd5, [Qwen3Images_Lengths_1_gpu2s_param_0];
+	ld.param.b64 	%rd6, [Qwen3Images_Lengths_1_gpu2s_param_1];
+	cvta.to.global.u64 	%rd1, %rd6;
+	mov.u32 	%r2, %tid.x;
+	mov.u32 	%r3, %ctaid.x;
+	mov.u32 	%r4, %ntid.x;
+	mad.lo.s32 	%r5, %r3, %r4, %r2;
+	cvt.u64.u32 	%rd2, %r5;
+	setp.le.s64 	%p1, %rd5, %rd2;
+	@%p1 bra 	$L__BB0_4;
+	ld.param.b64 	%rd4, [Qwen3Images_Lengths_1_gpu2s_param_6];
+	ld.param.b64 	%rd3, [Qwen3Images_Lengths_1_gpu2s_param_4];
+	cvt.rn.f32.s64 	%r1, %rd3;
+	setp.ne.b64 	%p2, %rd4, 17;
+	@%p2 bra 	$L__BB0_3;
+	cvt.rn.bf16.f32 	%rs1, %r1;
+	shl.b64 	%rd9, %rd2, 1;
+	add.s64 	%rd10, %rd1, %rd9;
+	st.global.b16 	[%rd10], %rs1;
+	bra.uni 	$L__BB0_4;
+$L__BB0_3:
+	shl.b64 	%rd7, %rd2, 2;
+	add.s64 	%rd8, %rd1, %rd7;
+	st.global.b32 	[%rd8], %r1;
+$L__BB0_4:
+	ret;
+}
+.visible .entry Qwen3Images_Enumerate_3_gpu2(
+	.param .u64 Qwen3Images_Enumerate_3_gpu2_param_0,
+	.param .u64 .ptr .align 1 Qwen3Images_Enumerate_3_gpu2_param_1,
+	.param .u64 .ptr .align 1 Qwen3Images_Enumerate_3_gpu2_param_2,
+	.param .u64 .ptr .align 1 Qwen3Images_Enumerate_3_gpu2_param_3,
+	.param .u64 Qwen3Images_Enumerate_3_gpu2_param_4,
+	.param .u64 Qwen3Images_Enumerate_3_gpu2_param_5,
+	.param .f64 Qwen3Images_Enumerate_3_gpu2_param_6,
+	.param .f64 Qwen3Images_Enumerate_3_gpu2_param_7,
+	.param .u64 Qwen3Images_Enumerate_3_gpu2_param_8
+)
+{
+	.reg .pred 	%p<4>;
+	.reg .b16 	%rs<2>;
+	.reg .b32 	%r<7>;
+	.reg .b64 	%rd<17>;
+	ld.param.b64 	%rd7, [Qwen3Images_Enumerate_3_gpu2_param_0];
+	ld.param.b64 	%rd8, [Qwen3Images_Enumerate_3_gpu2_param_1];
+	cvta.to.global.u64 	%rd1, %rd8;
+	mov.u32 	%r2, %tid.x;
+	mov.u32 	%r3, %ctaid.x;
+	mov.u32 	%r4, %ntid.x;
+	mad.lo.s32 	%r5, %r3, %r4, %r2;
+	cvt.u64.u32 	%rd2, %r5;
+	setp.le.s64 	%p1, %rd7, %rd2;
+	@%p1 bra 	$L__BB0_6;
+	ld.param.b64 	%rd6, [Qwen3Images_Enumerate_3_gpu2_param_8];
+	ld.param.b64 	%rd5, [Qwen3Images_Enumerate_3_gpu2_param_7];
+	ld.param.b64 	%rd4, [Qwen3Images_Enumerate_3_gpu2_param_6];
+	cvt.u32.u64 	%r6, %rd2;
+	cvt.rn.f64.s32 	%rd9, %r6;
+	mul.rn.f64 	%rd10, %rd5, %rd9;
+	add.rn.f64 	%rd3, %rd4, %rd10;
+	setp.ne.b64 	%p2, %rd6, 64;
+	@%p2 bra 	$L__BB0_3;
+	shl.b64 	%rd15, %rd2, 3;
+	add.s64 	%rd16, %rd1, %rd15;
+	st.global.b64 	[%rd16], %rd3;
+	bra.uni 	$L__BB0_6;
+$L__BB0_3:
+	cvt.rn.f32.f64 	%r1, %rd3;
+	setp.ne.b64 	%p3, %rd6, 17;
+	@%p3 bra 	$L__BB0_5;
+	cvt.rn.bf16.f32 	%rs1, %r1;
+	shl.b64 	%rd13, %rd2, 1;
+	add.s64 	%rd14, %rd1, %rd13;
+	st.global.b16 	[%rd14], %rs1;
+	bra.uni 	$L__BB0_6;
+$L__BB0_5:
+	shl.b64 	%rd11, %rd2, 2;
+	add.s64 	%rd12, %rd1, %rd11;
+	st.global.b32 	[%rd12], %r1;
+$L__BB0_6:
+	ret;
+}
+.visible .entry Qwen3Images_Enumerate_3_gpu2s(
+	.param .u64 Qwen3Images_Enumerate_3_gpu2s_param_0,
+	.param .u64 .ptr .align 1 Qwen3Images_Enumerate_3_gpu2s_param_1,
+	.param .u64 .ptr .align 1 Qwen3Images_Enumerate_3_gpu2s_param_2,
+	.param .u64 .ptr .align 1 Qwen3Images_Enumerate_3_gpu2s_param_3,
+	.param .u64 Qwen3Images_Enumerate_3_gpu2s_param_4,
+	.param .u64 Qwen3Images_Enumerate_3_gpu2s_param_5,
+	.param .f64 Qwen3Images_Enumerate_3_gpu2s_param_6,
+	.param .f64 Qwen3Images_Enumerate_3_gpu2s_param_7,
+	.param .u64 Qwen3Images_Enumerate_3_gpu2s_param_8,
+	.param .u64 Qwen3Images_Enumerate_3_gpu2s_param_9,
+	.param .u64 Qwen3Images_Enumerate_3_gpu2s_param_10,
+	.param .u64 Qwen3Images_Enumerate_3_gpu2s_param_11,
+	.param .u64 Qwen3Images_Enumerate_3_gpu2s_param_12
+)
+{
+	.reg .pred 	%p<3>;
+	.reg .b16 	%rs<2>;
+	.reg .b32 	%r<11>;
+	.reg .b64 	%rd<12>;
+	ld.param.b64 	%rd6, [Qwen3Images_Enumerate_3_gpu2s_param_0];
+	ld.param.b64 	%rd7, [Qwen3Images_Enumerate_3_gpu2s_param_1];
+	cvta.to.global.u64 	%rd1, %rd7;
+	mov.u32 	%r2, %tid.x;
+	mov.u32 	%r3, %ctaid.x;
+	mov.u32 	%r4, %ntid.x;
+	mad.lo.s32 	%r5, %r3, %r4, %r2;
+	cvt.u64.u32 	%rd2, %r5;
+	setp.le.s64 	%p1, %rd6, %rd2;
+	@%p1 bra 	$L__BB0_4;
+	ld.param.b64 	%rd5, [Qwen3Images_Enumerate_3_gpu2s_param_8];
+	ld.param.b64 	%rd4, [Qwen3Images_Enumerate_3_gpu2s_param_7];
+	ld.param.b64 	%rd3, [Qwen3Images_Enumerate_3_gpu2s_param_6];
+	cvt.u32.u64 	%r6, %rd2;
+	cvt.rn.f32.f64 	%r7, %rd4;
+	cvt.rn.f32.f64 	%r8, %rd3;
+	cvt.rn.f32.s32 	%r9, %r6;
+	mul.rn.f32 	%r10, %r9, %r7;
+	add.rn.f32 	%r1, %r10, %r8;
+	setp.ne.b64 	%p2, %rd5, 17;
+	@%p2 bra 	$L__BB0_3;
+	cvt.rn.bf16.f32 	%rs1, %r1;
+	shl.b64 	%rd10, %rd2, 1;
+	add.s64 	%rd11, %rd1, %rd10;
+	st.global.b16 	[%rd11], %rs1;
+	bra.uni 	$L__BB0_4;
+$L__BB0_3:
+	shl.b64 	%rd8, %rd2, 2;
+	add.s64 	%rd9, %rd1, %rd8;
+	st.global.b32 	[%rd9], %r1;
+$L__BB0_4:
+	ret;
+}
+.visible .entry Qwen3Images_Spread_4_gpu2(
+	.param .u64 Qwen3Images_Spread_4_gpu2_param_0,
+	.param .u64 .ptr .align 1 Qwen3Images_Spread_4_gpu2_param_1,
+	.param .u64 .ptr .align 1 Qwen3Images_Spread_4_gpu2_param_2,
+	.param .u64 .ptr .align 1 Qwen3Images_Spread_4_gpu2_param_3,
+	.param .u64 Qwen3Images_Spread_4_gpu2_param_4,
+	.param .u64 Qwen3Images_Spread_4_gpu2_param_5,
+	.param .f64 Qwen3Images_Spread_4_gpu2_param_6,
+	.param .f64 Qwen3Images_Spread_4_gpu2_param_7,
+	.param .f64 Qwen3Images_Spread_4_gpu2_param_8,
+	.param .u64 Qwen3Images_Spread_4_gpu2_param_9
+)
+{
+	.reg .pred 	%p<7>;
+	.reg .b16 	%rs<2>;
+	.reg .b32 	%r<7>;
+	.reg .b64 	%rd<25>;
+	ld.param.b64 	%rd8, [Qwen3Images_Spread_4_gpu2_param_0];
+	ld.param.b64 	%rd9, [Qwen3Images_Spread_4_gpu2_param_1];
+	cvta.to.global.u64 	%rd1, %rd9;
+	mov.u32 	%r2, %tid.x;
+	mov.u32 	%r3, %ctaid.x;
+	mov.u32 	%r4, %ntid.x;
+	mad.lo.s32 	%r5, %r3, %r4, %r2;
+	cvt.u64.u32 	%rd2, %r5;
+	setp.le.s64 	%p1, %rd8, %rd2;
+	@%p1 bra 	$L__BB0_6;
+	ld.param.b64 	%rd7, [Qwen3Images_Spread_4_gpu2_param_9];
+	ld.param.b64 	%rd6, [Qwen3Images_Spread_4_gpu2_param_8];
+	ld.param.b64 	%rd5, [Qwen3Images_Spread_4_gpu2_param_7];
+	ld.param.b64 	%rd4, [Qwen3Images_Spread_4_gpu2_param_6];
+	cvt.u32.u64 	%r6, %rd2;
+	cvt.rn.f64.s32 	%rd10, %r6;
+	setp.eq.f64 	%p2, %rd5, 0d3FF0000000000000;
+	div.rn.f64 	%rd11, %rd10, %rd6;
+	cvt.rmi.f64.f64 	%rd12, %rd11;
+	setp.eq.f64 	%p3, %rd5, 0d4000000000000000;
+	cvt.rzi.f64.f64 	%rd13, %rd11;
+	neg.f64 	%rd14, %rd13;
+	fma.rn.f64 	%rd15, %rd14, %rd6, %rd10;
+	testp.infinite.f64 	%p4, %rd6;
+	selp.f64 	%rd16, %rd10, %rd15, %p4;
+	selp.f64 	%rd17, %rd16, 0d0000000000000000, %p3;
+	selp.f64 	%rd18, %rd12, %rd17, %p2;
+	add.rn.f64 	%rd3, %rd4, %rd18;
+	setp.ne.b64 	%p5, %rd7, 64;
+	@%p5 bra 	$L__BB0_3;
+	shl.b64 	%rd23, %rd2, 3;
+	add.s64 	%rd24, %rd1, %rd23;
+	st.global.b64 	[%rd24], %rd3;
+	bra.uni 	$L__BB0_6;
+$L__BB0_3:
+	cvt.rn.f32.f64 	%r1, %rd3;
+	setp.ne.b64 	%p6, %rd7, 17;
+	@%p6 bra 	$L__BB0_5;
+	cvt.rn.bf16.f32 	%rs1, %r1;
+	shl.b64 	%rd21, %rd2, 1;
+	add.s64 	%rd22, %rd1, %rd21;
+	st.global.b16 	[%rd22], %rs1;
+	bra.uni 	$L__BB0_6;
+$L__BB0_5:
+	shl.b64 	%rd19, %rd2, 2;
+	add.s64 	%rd20, %rd1, %rd19;
+	st.global.b32 	[%rd20], %r1;
+$L__BB0_6:
+	ret;
+}
+.visible .entry Qwen3Images_Spread_4_gpu2s(
+	.param .u64 Qwen3Images_Spread_4_gpu2s_param_0,
+	.param .u64 .ptr .align 1 Qwen3Images_Spread_4_gpu2s_param_1,
+	.param .u64 .ptr .align 1 Qwen3Images_Spread_4_gpu2s_param_2,
+	.param .u64 .ptr .align 1 Qwen3Images_Spread_4_gpu2s_param_3,
+	.param .u64 Qwen3Images_Spread_4_gpu2s_param_4,
+	.param .u64 Qwen3Images_Spread_4_gpu2s_param_5,
+	.param .f64 Qwen3Images_Spread_4_gpu2s_param_6,
+	.param .f64 Qwen3Images_Spread_4_gpu2s_param_7,
+	.param .f64 Qwen3Images_Spread_4_gpu2s_param_8,
+	.param .u64 Qwen3Images_Spread_4_gpu2s_param_9,
+	.param .u64 Qwen3Images_Spread_4_gpu2s_param_10,
+	.param .u64 Qwen3Images_Spread_4_gpu2s_param_11,
+	.param .u64 Qwen3Images_Spread_4_gpu2s_param_12,
+	.param .u64 Qwen3Images_Spread_4_gpu2s_param_13,
+	.param .u64 Qwen3Images_Spread_4_gpu2s_param_14,
+	.param .u64 Qwen3Images_Spread_4_gpu2s_param_15
+)
+{
+	.reg .pred 	%p<13>;
+	.reg .b16 	%rs<2>;
+	.reg .b32 	%r<20>;
+	.reg .b64 	%rd<14>;
+	ld.param.b64 	%rd5, [Qwen3Images_Spread_4_gpu2s_param_0];
+	ld.param.b64 	%rd6, [Qwen3Images_Spread_4_gpu2s_param_1];
+	cvta.to.global.u64 	%rd1, %rd6;
+	mov.u32 	%r6, %tid.x;
+	mov.u32 	%r7, %ctaid.x;
+	mov.u32 	%r8, %ntid.x;
+	mad.lo.s32 	%r9, %r7, %r8, %r6;
+	cvt.u64.u32 	%rd2, %r9;
+	setp.le.s64 	%p1, %rd5, %rd2;
+	@%p1 bra 	$L__BB0_6;
+	ld.param.b64 	%rd4, [Qwen3Images_Spread_4_gpu2s_param_12];
+	ld.param.b64 	%rd3, [Qwen3Images_Spread_4_gpu2s_param_9];
+	ld.param.b64 	%rd7, [Qwen3Images_Spread_4_gpu2s_param_6];
+	cvt.rn.f32.f64 	%r1, %rd7;
+	ld.param.b64 	%rd8, [Qwen3Images_Spread_4_gpu2s_param_7];
+	cvt.rn.f32.f64 	%r2, %rd8;
+	ld.param.b64 	%rd9, [Qwen3Images_Spread_4_gpu2s_param_8];
+	cvt.rn.f32.f64 	%r3, %rd9;
+	cvt.u32.u64 	%r10, %rd2;
+	setp.eq.b64 	%p2, %rd4, -9223372036854775808;
+	setp.ne.b64 	%p3, %rd4, -9223372036854775808;
+	cvt.rn.f32.s32 	%r4, %r10;
+	setp.eq.f32 	%p4, %r2, 0f3F800000;
+	setp.eq.b64 	%p5, %rd4, 1;
+	and.pred 	%p6, %p3, %p5;
+	and.pred 	%p7, %p2, %p4;
+	or.pred 	%p8, %p7, %p6;
+	div.rn.f32 	%r11, %r4, %r3;
+	cvt.rmi.f32.f32 	%r19, %r11;
+	@%p8 bra 	$L__BB0_3;
+	setp.eq.f32 	%p9, %r2, 0f40000000;
+	setp.eq.b64 	%p10, %rd4, 2;
+	cvt.rzi.f32.f32 	%r12, %r11;
+	neg.f32 	%r13, %r12;
+	fma.rn.f32 	%r14, %r13, %r3, %r4;
+	testp.infinite.f32 	%p11, %r3;
+	selp.f32 	%r15, %r4, %r14, %p11;
+	selp.f32 	%r16, %r15, 0f00000000, %p10;
+	selp.f32 	%r17, %r16, 0f00000000, %p3;
+	selp.f32 	%r18, %r15, %r17, %p9;
+	selp.f32 	%r19, %r18, %r17, %p2;
+$L__BB0_3:
+	add.rn.f32 	%r5, %r19, %r1;
+	setp.ne.b64 	%p12, %rd3, 17;
+	@%p12 bra 	$L__BB0_5;
+	cvt.rn.bf16.f32 	%rs1, %r5;
+	shl.b64 	%rd12, %rd2, 1;
+	add.s64 	%rd13, %rd1, %rd12;
+	st.global.b16 	[%rd13], %rs1;
+	bra.uni 	$L__BB0_6;
+$L__BB0_5:
+	shl.b64 	%rd10, %rd2, 2;
+	add.s64 	%rd11, %rd1, %rd10;
+	st.global.b32 	[%rd11], %r5;
+$L__BB0_6:
+	ret;
+}
+.visible .entry Qwen3Images_Spread_4_gpu2sx(
+	.param .u64 Qwen3Images_Spread_4_gpu2sx_param_0,
+	.param .u64 .ptr .align 1 Qwen3Images_Spread_4_gpu2sx_param_1,
+	.param .u64 .ptr .align 1 Qwen3Images_Spread_4_gpu2sx_param_2,
+	.param .u64 .ptr .align 1 Qwen3Images_Spread_4_gpu2sx_param_3,
+	.param .u64 Qwen3Images_Spread_4_gpu2sx_param_4,
+	.param .u64 Qwen3Images_Spread_4_gpu2sx_param_5,
+	.param .f64 Qwen3Images_Spread_4_gpu2sx_param_6,
+	.param .f64 Qwen3Images_Spread_4_gpu2sx_param_7,
+	.param .f64 Qwen3Images_Spread_4_gpu2sx_param_8,
+	.param .u64 Qwen3Images_Spread_4_gpu2sx_param_9,
+	.param .u64 Qwen3Images_Spread_4_gpu2sx_param_10,
+	.param .u64 Qwen3Images_Spread_4_gpu2sx_param_11,
+	.param .u64 Qwen3Images_Spread_4_gpu2sx_param_12,
+	.param .u64 Qwen3Images_Spread_4_gpu2sx_param_13,
+	.param .u64 Qwen3Images_Spread_4_gpu2sx_param_14,
+	.param .u64 Qwen3Images_Spread_4_gpu2sx_param_15
+)
+{
+	.reg .pred 	%p<6>;
+	.reg .b16 	%rs<2>;
+	.reg .b32 	%r<18>;
+	.reg .b64 	%rd<13>;
+	ld.param.b64 	%rd7, [Qwen3Images_Spread_4_gpu2sx_param_0];
+	ld.param.b64 	%rd8, [Qwen3Images_Spread_4_gpu2sx_param_1];
+	cvta.to.global.u64 	%rd1, %rd8;
+	mov.u32 	%r2, %tid.x;
+	mov.u32 	%r3, %ctaid.x;
+	mov.u32 	%r4, %ntid.x;
+	mad.lo.s32 	%r5, %r3, %r4, %r2;
+	cvt.u64.u32 	%rd2, %r5;
+	setp.le.s64 	%p1, %rd7, %rd2;
+	@%p1 bra 	$L__BB0_4;
+	ld.param.b64 	%rd6, [Qwen3Images_Spread_4_gpu2sx_param_12];
+	ld.param.b64 	%rd5, [Qwen3Images_Spread_4_gpu2sx_param_9];
+	ld.param.b64 	%rd4, [Qwen3Images_Spread_4_gpu2sx_param_8];
+	ld.param.b64 	%rd3, [Qwen3Images_Spread_4_gpu2sx_param_6];
+	cvt.u32.u64 	%r6, %rd2;
+	cvt.rn.f32.f64 	%r7, %rd4;
+	cvt.rn.f32.f64 	%r8, %rd3;
+	cvt.rn.f32.s32 	%r9, %r6;
+	setp.eq.b64 	%p2, %rd6, 1;
+	div.rn.f32 	%r10, %r9, %r7;
+	cvt.rmi.f32.f32 	%r11, %r10;
+	setp.eq.b64 	%p3, %rd6, 2;
+	cvt.rzi.f32.f32 	%r12, %r10;
+	neg.f32 	%r13, %r12;
+	fma.rn.f32 	%r14, %r13, %r7, %r9;
+	testp.infinite.f32 	%p4, %r7;
+	selp.f32 	%r15, %r9, %r14, %p4;
+	selp.f32 	%r16, %r15, 0f00000000, %p3;
+	selp.f32 	%r17, %r11, %r16, %p2;
+	add.rn.f32 	%r1, %r17, %r8;
+	setp.ne.b64 	%p5, %rd5, 17;
+	@%p5 bra 	$L__BB0_3;
+	cvt.rn.bf16.f32 	%rs1, %r1;
+	shl.b64 	%rd11, %rd2, 1;
+	add.s64 	%rd12, %rd1, %rd11;
+	st.global.b16 	[%rd12], %rs1;
+	bra.uni 	$L__BB0_4;
+$L__BB0_3:
+	shl.b64 	%rd9, %rd2, 2;
+	add.s64 	%rd10, %rd1, %rd9;
+	st.global.b32 	[%rd10], %r1;
+$L__BB0_4:
+	ret;
+}

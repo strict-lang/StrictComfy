@@ -1,0 +1,1206 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StrictGen - Generate Images and Videos locally faster than anything else</title>
+<link rel="icon" type="image/x-icon" href="data:image/x-icon;base64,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">
+<style>
+	html { color-scheme: dark; }
+	html, body { margin: 0; height: 100%; overflow: hidden; background: #0b0f14; color: #d8dee9; font: 16px system-ui, sans-serif; }
+	body { display: flex; flex-direction: column; height: 100%; }
+	header { display: grid; grid-template-columns: 1fr auto 1fr; gap: 16px; align-items: center; padding: 2px 12px; background: #0f151c; flex: none; font-size: 12px; color: #8b97a5; white-space: nowrap; }
+	header #job { overflow: hidden; text-overflow: ellipsis; color: #d8dee9; }
+	header #right { display: flex; gap: 8px; align-items: center; justify-content: flex-end; min-width: 0; }
+	header select { font-size: 12px; padding: 1px 4px; border-radius: 4px; }
+	header button.run, header button.stop { font-size: 13px; padding: 2px 16px; border-radius: 5px; line-height: 1.3; flex: none; }
+	header #position { font: inherit; color: #8b97a5; background: none; border: 0; padding: 0; cursor: pointer; }
+	footer { flex: none; text-align: center; font-size: 12px; color: #6b7785; padding: 0 16px 4px; }
+	footer a { color: #5fb3f6; text-decoration: none; }
+	main { flex: 1; min-height: 0; display: flex; justify-content: center; align-items: stretch; gap: 12px; padding: 8px 4px; box-sizing: border-box; }
+	section.controls { width: min(540px, 44vw); display: flex; flex-direction: column; gap: 8px; min-height: 0; flex: none; }
+	#fields { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-gutter: stable; display: flex; flex-direction: column; gap: 10px; padding-right: 6px; }
+	section.view { flex: none; display: flex; flex-direction: column; align-items: center; min-height: 0; min-width: 440px; }
+	label { font-size: 13px; color: #8b97a5; display: flex; flex-direction: column; gap: 4px; }
+	textarea, input, select { font: inherit; color: #d8dee9; background: #141b23; border: 1px solid #2b3540; border-radius: 6px; padding: 8px; min-width: 0; max-width: 100%; box-sizing: border-box; }
+	.row > select { flex: 1; }
+	textarea { resize: vertical; min-height: 150px; }
+	.row { display: flex; gap: 10px; }
+	.row label, .row .field { flex: 1; min-width: 0; }
+	.row label.wide { flex: 2; }
+	.modes { display: flex; gap: 6px; }
+	.modes button { flex: 1; line-height: 1.2; }
+	.modes button, button.small, button.ghost { font-size: 14px; padding: 6px 10px; background: #1f2933; color: #d8dee9; border: 0; border-radius: 8px; cursor: pointer; white-space: nowrap; }
+	.modes button { white-space: normal; }
+	.modes button.on { background: #5fb3f6; color: #0b0f14; }
+	button.run { flex: 1; font: inherit; font-size: 18px; padding: 10px 18px; border: 0; border-radius: 8px; background: #5fb3f6; color: #0b0f14; cursor: pointer; }
+	button.stop { background: #e88388; color: #0b0f14; border: 0; border-radius: 8px; padding: 8px 16px; cursor: pointer; font: inherit; }
+	.note { color: #e8b383; font-size: 13px; }
+	.note.calm { color: #8b97a5; }
+	.hidden { display: none !important; }
+	#loras { display: flex; flex-direction: column; gap: 4px; }
+	.lora { display: flex; gap: 8px; align-items: center; }
+	.lora input.name { flex: 1; }
+	.lora input.strength { width: 70px; flex: none; }
+	#frame { position: relative; flex: none; overflow: hidden; }
+	#stage { position: absolute; inset: 0; transform-origin: 0 0; }
+	#stage img, #stage video, #stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+	#stage.zoomed { cursor: grab; }
+	.side { flex: none; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+	#inputSide { margin-right: auto; }
+	#inputStrip { align-self: flex-start; }
+	#outputSide { margin-left: auto; }
+	.side.away { visibility: hidden; }
+	.strip { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column; gap: 6px; scrollbar-width: thin; scrollbar-gutter: stable; padding-right: 4px; }
+	#inputPicked { flex: none; width: 181px; height: 318px; border: 2px solid #5fb3f6; border-radius: 6px; overflow: hidden; background: #141b23; box-sizing: border-box; position: relative; }
+	#inputPicked img, #inputPicked video { width: 177px; height: 314px; object-fit: contain; display: block; }
+	#inputPicked span { position: absolute; left: 0; right: 0; bottom: 0; font-size: 10px; color: #d8dee9; background: rgba(11, 15, 20, 0.75); padding: 1px 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+	.strip button.thumb { flex: none; width: 94px; padding: 0; border: 2px solid transparent; border-radius: 6px; overflow: hidden; background: #141b23; cursor: pointer; position: relative; }
+	.strip button.thumb:hover { border-color: #2b3540; }
+	.strip button.thumb.on { border-color: #5fb3f6; }
+	.strip button.thumb img, .strip button.thumb video { width: 90px; object-fit: contain; display: block; pointer-events: none; }
+	.strip button.thumb span { position: absolute; right: 3px; bottom: 3px; font-size: 10px; color: #d8dee9; background: rgba(11, 15, 20, 0.7); border-radius: 3px; padding: 0 3px; }
+	#stage > * { transition: opacity 0.15s; }
+	#stage.dim > * { opacity: 0.2; transition: opacity 0.4s; }
+	#info { flex: none; display: flex; gap: 12px; width: 0; min-width: 100%; box-sizing: border-box; overflow: hidden; font-size: 13px; color: #8b97a5; padding-top: 6px; min-height: 18px; }
+	#infoText { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #a3be8c; }
+	#infoTime { flex: none; color: #e8b383; }
+	#gallery { flex: none; display: flex; gap: 8px; align-items: center; width: 100%; font-size: 13px; color: #8b97a5; padding-top: 6px; }
+	#count { flex: none; min-width: 44px; text-align: center; }
+	#picker { position: relative; flex: 1 1 220px; min-width: 120px; max-width: 320px; }
+	#pick { width: 100%; padding: 5px 8px; font-size: 13px; }
+	#options { position: absolute; z-index: 3; bottom: 100%; left: 0; right: 0; max-height: 50vh; overflow-y: auto; background: #141b23; border: 1px solid #2b3540; border-radius: 6px; }
+	#options div { padding: 4px 8px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #d8dee9; }
+	#options div:hover, #options div.on { background: #1f2933; }
+	#options div.on { color: #5fb3f6; }
+	#gallery #reuse { margin-left: auto; }
+	#queue { position: relative; }
+	#menu { position: absolute; z-index: 4; top: 100%; right: 0; background: #141b23; border: 1px solid #2b3540; border-radius: 8px; min-width: 280px; max-width: 420px; padding: 8px; }
+	#menu div { font-size: 13px; padding: 4px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #d8dee9; }
+	details { color: #8b97a5; font-size: 13px; }
+	details > * { margin-top: 8px; }
+	.field { flex-direction: row; align-items: center; }
+	.field.off { opacity: 0.5; }
+	.labelled { font-size: 13px; color: #8b97a5; display: flex; flex-direction: column; gap: 4px; }
+	.titled { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+	.titled select { padding: 1px 4px; font-size: 12px; margin-left: 6px; }
+	#log { min-height: 160px; max-height: 288px; overflow: auto; font: 12px ui-monospace, monospace; color: #d8dee9; background: #0f151c; border-radius: 6px; padding: 8px; margin: 0; }
+	#log div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+	#log div.run { color: #5fb3f6; margin-top: 8px; }
+	#log div.run:first-child { margin-top: 0; }
+	#log div.prompt { white-space: normal; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; color: #a3be8c; }
+	#log div.error { color: #e88388; }
+	#log div.muted { color: #8b97a5; }
+	#overlay { position: absolute; inset: auto 0 0 0; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; background: rgba(15, 21, 28, 0.8); text-align: center; padding: 7px 12px; box-sizing: border-box; pointer-events: none; }
+	#overlay .stage { font-size: 15px; color: #d8dee9; max-width: 95%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	#overlay .bar { width: 100%; height: 5px; background: #1f2933; border-radius: 3px; overflow: hidden; }
+	#overlay .bar div { height: 100%; width: 0; background: #5fb3f6; transition: width 0.12s; }
+	#offline { background: #e88388; color: #0b0f14; padding: 6px 16px; font-size: 14px; }
+	@media (max-width: 720px) {
+		html, body { overflow: auto; height: auto; }
+		header { grid-template-columns: 1fr; gap: 2px; white-space: normal; }
+		main { flex-direction: column; }
+		section.controls, section.view { width: 100%; min-width: 0; }
+		#fields { overflow: visible; }
+		section.view { order: -1; }
+		.side { display: none !important; }
+	}
+</style>
+</head>
+<body>
+<div id="offline" class="hidden">The StrictGen server does not answer, start StrictGen.exe again on the PC that runs it</div>
+<header>
+	<div id="job">Idle</div>
+	<div id="meters">RAM - VRAM - GPU - CPU</div>
+	<div id="right">
+		<select id="machine"><option value="">This PC</option></select>
+		<div id="queue"><button id="position" type="button">queue 0 done 0</button><div id="menu" class="hidden"></div></div>
+		<select id="repeat" title="Repeat"><option value="1">1x</option><option value="2">2x</option><option value="4">4x</option><option value="10">10x</option><option value="20">20x</option></select>
+		<button class="run" id="run" type="button" title="Shift+Enter adds a line to the prompt">Run (Enter)</button>
+		<button class="stop" id="stop" type="button" >Stop (Esc)</button>
+	</div>
+</header>
+<main>
+	<aside class="side away" id="inputSide"><div id="inputPicked" title="Selected input"></div><div class="strip" id="inputStrip" title="Click an image to use it as the input"></div></aside>
+	<section class="controls">
+		<div id="fields">
+			<div class="modes">
+				<button type="button" data-mode="image" class="on">Moss<br>Image</button>
+				<button type="button" data-mode="video">H3<br>Video</button>
+				<button type="button" data-mode="extend">H3 Video<br>Extend</button>
+				<button type="button" data-mode="imagevideo">H3 Image<br>to Video</button>
+				<button type="button" data-mode="h3image">H3<br>Image</button>
+			</div>
+			<div class="labelled">
+				<div class="titled"><span>Prompt</span><button class="small" id="import" type="button" style="font-size: 12px; padding: 2px 8px;">Import ComfyUI workflow</button><input id="workflow" type="file" accept=".json" hidden></div>
+				<textarea id="prompt" aria-label="Prompt">a red fox in a snowy forest at dawn, photo</textarea>
+			</div>
+			<div id="inputs">
+				<div class="labelled" id="inputLabel">
+					<div class="titled"><span id="inputTitle">Image or video</span><label class="field hidden" id="zoomLabel" title="Zooms into the center of the image or last video frame, more detail at low resolutions">zoom in <select id="zoom"><option value="">off</option><option value="10">10%</option><option value="20">20%</option><option value="30">30%</option><option value="40">40%</option><option value="50">50%</option><option value="60">60%</option><option value="70">70%</option><option value="80">80%</option></select></label></div>
+					<div class="row">
+						<button class="small" id="inputPrev" type="button">&#9664;</button>
+						<input id="input" type="text" placeholder="png, jpg, or mp4" style="flex: 1">
+						<button class="small" id="inputPick" type="button">Upload</button>
+						<button class="small" id="inputNext" type="button">&#9654;</button>
+						<input id="inputFile" type="file" accept=".png,.jpg,.jpeg,.mp4" hidden>
+					</div>
+				</div>
+				<label id="contextLabel">Context<select id="context"><option value="22" selected>22 frames</option><option value="39">39 frames</option><option value="90">90 frames</option></select></label>
+			</div>
+			<div class="row">
+				<label class="wide">Resolution<select id="size">
+					<option value="160 288">160p portrait</option><option value="288 160">160p landscape</option>
+					<option value="240 432">240p portrait</option><option value="432 240">240p landscape</option>
+					<option value="368 640">368p portrait</option><option value="640 368">368p landscape</option>
+					<option value="480 848" selected>480p portrait</option><option value="848 480">480p landscape</option>
+					<option value="576 1024">576p portrait</option><option value="1024 576">576p landscape</option>
+					<option value="720 1280">720p portrait</option><option value="1280 720">720p landscape</option>
+					<option value="1088 1920">1088p portrait</option><option value="1920 1088">1088p landscape</option>
+					<option value="1024 1024">1024 square</option><option value="2048 2048">2048 square</option>
+					<option value="custom">Custom</option>
+				</select></label>
+				<label class="wide" id="qualityLabel">Quality<select id="quality"></select></label>
+				<label>Steps<input id="steps" type="number" min="0" step="1" value="0"></label>
+				<label id="skipLabel">Skip<select id="skip"></select></label>
+			</div>
+			<div class="row hidden" id="custom">
+				<label>Width<input id="width" type="number" min="32" step="32" value="480"></label>
+				<label>Height<input id="height" type="number" min="32" step="32" value="848"></label>
+			</div>
+			<label id="lengthLabel">Length<select id="length"></select></label>
+			<div class="note hidden" id="lengthNote"></div>
+			<div class="note calm hidden" id="tokenNote"></div>
+			<label class="field hidden off" id="upscaleLabel"><input id="upscale" type="checkbox" disabled> 2x upscale with RTX Video Super Resolution</label>
+			<label>Model<select id="model"></select></label>
+			<label>LoRAs
+				<div class="row">
+					<select id="loraChoice"></select>
+					<button class="small" id="addLora" type="button">Add</button>
+				</div>
+				<div id="loras"></div>
+			</label>
+			<label>Activity<div id="log"><div class="muted">Idle</div></div></label>
+			<details>
+				<summary>Advanced</summary>
+				<div class="row">
+					<label id="decoderLabel">Decoder<select id="decoder"></select></label>
+					<label title="Use 'random' (-1) for a new random seed each run, or enter any seed number">Seed<input id="seed" type="text" list="seedPresets" value="random" placeholder="random"><datalist id="seedPresets"><option value="random"></option></datalist></label>
+					<label title="Classifier-free guidance scale (default uses 1 with turbo LoRAs and 3 without turbo LoRA)">Guidance<select id="guidance"><option value="0" selected>default (1 turbo, 3 without)</option><option value="1">1 (turbo / no CFG)</option><option value="1.5">1.5</option><option value="2">2</option><option value="2.5">2.5</option><option value="3">3 (standard CFG)</option><option value="3.5">3.5</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option></select></label>
+				</div>
+				<div class="row">
+					<label title="Step forecasting preset matching the current step count">Spectrum<select id="spectrum"></select></label>
+					<label>Sampler<select id="sampler"><option value="">default</option><option>euler</option><option>res_multistep</option><option>er_sde</option><option>euler_ancestral</option><option>dpmpp_2m_sde</option><option>gradient_estimation</option><option>lcm</option></select></label>
+					<label>Scheduler<select id="scheduler"><option value="">default</option><option>simple</option><option>sgm_uniform</option><option>normal</option><option>beta</option><option>beta57</option><option>linear_quadratic</option><option>hyperflow</option></select></label>
+				</div>
+				<label title="Negative prompt if guidance cfg > 1 (e.g. blurry, text, watermark); ignored by 8-step or fewer turbo runs">Negative prompt if guidance cfg &gt; 1<input id="negative" type="text" placeholder="optional, used when guidance > 1"></label>
+				<div class="row" style="flex-wrap: wrap">
+					<label title="Shorter side of the input image seen by the Qwen3-VL vision encoder (768px default, or off to use the video size)">Vision image size<select id="vision"><option value="768">768px short side (default)</option><option value="off">off (use video size)</option></select></label>
+					<label class="field" title="Center-crop the first video frame instead of padding"><input id="crop" type="checkbox" checked> crop first frame</label>
+					<label class="field" title="Run one-off without keeping models loaded in a background server"><input id="local" type="checkbox"> run locally (no server)</label>
+					<label class="field" title="Ignore low RAM/VRAM warnings and run anyway (can be much slower)"><input id="force" type="checkbox"> ignore memory checks (force)</label>
+					<label class="field" id="noTurboLabel" title="Never add the turbo or TaoMate LoRA, for models with one merged in. Names with turbo, dmd, 8step, 4step, hyperflow, distill or lightx2v are detected anyway"><input id="noTurbo" type="checkbox"> no turbo LoRA</label>
+				</div>
+				<label>Output<select id="output"></select></label>
+				<label>ComfyUI models folder<div class="row"><input id="models" type="text" placeholder="default (ComfyUI/models)" style="flex: 1"><button class="small" id="pickModels" type="button">Browse</button></div></label>
+				<label>Text encoder file<select id="textEncoder"></select></label>
+				<div class="row">
+					<label>VAE<select id="vae"></select></label>
+					<label>Audio VAE<select id="audioVae"></select></label>
+				</div>
+			</details>
+		</div>
+	</section>
+	<section class="view">
+		<div id="frame"><div id="stage"><span id="placeholder">The preview shows up here</span></div><div id="overlay" class="hidden"><div class="stage"></div><div class="bar"><div></div></div></div></div>
+		<div id="info"><span id="infoText"></span><span id="infoTime"></span></div>
+		<div id="gallery">
+			<button class="small" id="back" type="button">&#9664;</button>
+			<span id="count">0/0</span>
+			<div id="picker"><input id="pick" type="text" placeholder="No results yet" autocomplete="off" spellcheck="false"><div id="options" class="hidden"></div></div>
+			<button class="small" id="forward" type="button">&#9654;</button>
+			<button class="small" id="reuse" type="button" title="Send to H3 Image to Video">Send to H3 I2V</button>
+			<button class="small" id="remove" type="button" title="Delete this output and the files beside it">&#128465;</button>
+		</div>
+	</section>
+	<aside class="side" id="outputSide"><div class="strip" id="outputStrip"></div></aside>
+</main>
+<footer>Made with <a href="https://strict-lang.org" target="_blank" rel="noopener">Strict</a> (c) 2026</footer>
+<script>
+	const element = id => document.getElementById(id);
+	const snap = n => Math.max(32, Math.floor(Number(n) / 32) * 32);
+	const videoSnap = n => Math.max(0, Math.floor((Number(n) - 5) / 17)) * 17 + 5;
+	const previewFrames = frames => Math.min(32, (videoSnap(frames) - 5) / 17 * 5 + 2);
+	const mossSteps = { best: 8, fast: 8, faster: 8, fastest: 4, fastest2steps: 2, best25steps: 25, best50steps: 50 };
+	const h3Steps = { fastest2steps: 2, fastest4steps: 4, faster: 8, fast: 8, best: 8 };
+	const mossQuality = Object.keys(mossSteps).map(name => [name, name]);
+	const h3Quality = Object.keys(h3Steps).map(name => [name, name]);
+	const mossModel = "moss-image-sft-dit-int8-convrot.safetensors";
+	const h3Model = "minimax_h3_fl2va_pruned_int8_convrot.safetensors";
+	const h3ImageModel = "minimax_h3_image_pruned_int8_convrot.safetensors";
+	const isVideo = mode => mode === "video" || mode === "extend" || mode === "imagevideo";
+	const lengths = [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15].map(second => [String(videoSnap(second * 24)), second + " s - " + videoSnap(second * 24) + " frames"]);
+	const titles = { image: "Generating Image ...", video: "Generating Video ...", extend: "Extending Video ...", imagevideo: "Generating Video ...", h3image: "Generating Image ..." };
+	const mossDecoders = [["", "auto"], ["taef2", "taef2"], ["flux2-small-vae", "flux2-small-vae"], ["flux2-vae", "flux2-vae"]];
+	const h3VideoDecoders = [["", "auto"], ["taeh3", "taeh3"]];
+	const h3ImageDecoders = [["", "auto"], ["p-h3-image_vae_int8_convrot", "p-h3-image"], ["taeh3", "taeh3"]];
+	const mossSkip = ["off", "6:36"];
+	const h3Skip = ["off", "5:45", "10:40", "15:35"];
+	const state = { mode: "image", loras: [], outputs: [], base: "", index: 0, zoom: 1, panX: 0, panY: 0, lists: {} };
+	const storeKey = "strictgen-modes", viewKey = "strictgen-view";
+	try { localStorage.removeItem("strictgen-info"); localStorage.removeItem("strictgen-times"); } catch { }
+	const read = (key, empty) => { try { return JSON.parse(localStorage.getItem(key)) || empty; } catch { return empty; } };
+	const write = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch { } };
+	const stored = () => read(storeKey, {});
+	const seconds = since => ((performance.now() - since) / 1000).toFixed(1) + " s";
+	const stepsFor = (mode, quality) => mode === "h3image" ? 6 : (mode === "image" ? mossSteps : h3Steps)[quality] || 8;
+	const skipFor = (mode, quality) => mode === "h3image" ? "" : quality.startsWith("best") ? "off" : mode === "image" ? mossSkip[1] : "5:45";
+	const defaultsFor = mode => {
+		if (mode === "h3image") return {
+			prompt: "a red fox in a snowy birch forest at sunrise, soft golden light, detailed fur, photo", size: "2048 2048", width: 2048, height: 2048,
+			quality: "", steps: 6, skip: "", model: h3ImageModel, loras: [], decoder: "", length: 124, context: 22, input: "", zoom: ""
+		};
+		const video = mode !== "image";
+		return {
+			prompt: video ? "a red fox walking through snow, cinematic" : "a red fox in a snowy forest at dawn, photo",
+			size: video ? "480 848" : "720 1280", width: video ? 480 : 720, height: video ? 848 : 1280,
+			quality: "fast", steps: stepsFor(mode, "fast"), skip: skipFor(mode, "fast"), model: video ? h3Model : mossModel,
+			loras: [], decoder: "", length: 124, context: 22, input: "", zoom: ""
+		};
+	};
+	const fill = (select, pairs, chosen) => {
+		select.replaceChildren(...pairs.map(([value, label]) => new Option(label || value, value)));
+		select.value = chosen;
+	};
+	const choose = (select, value) => {
+		if (value && ![...select.options].some(option => option.value === value)) select.add(new Option(value.split("/").pop(), value));
+		select.value = value || "";
+	};
+	const sizeOf = () => {
+		if (element("size").value === "custom") return [snap(element("width").value), snap(element("height").value)];
+		const [width, height] = element("size").value.split(" ").map(Number);
+		return [snap(width), snap(height)];
+	};
+	const sizeName = () => element("size").value === "custom" ? sizeOf().join("x") : element("size").selectedOptions[0].textContent;
+	const seedValue = () => {
+		const raw = String(element("seed").value || "").trim().toLowerCase();
+		if (!raw || raw === "random") return -1;
+		const parsed = Number(raw);
+		return Number.isFinite(parsed) ? Math.trunc(parsed) : -1;
+	};
+	const fillSpectrum = chosen => {
+		const stepCount = Number(element("steps").value) || stepsFor(state.mode, element("quality").value);
+		const pairs = [["", "quality preset"], ["off", "off"]];
+		if (stepCount >= 3) {
+			for (const [warmup, period] of [[2, 2], [2, 3], [3, 2], [3, 3], [3, 4], [4, 3], [5, 3]]) {
+				const value = "spectrum" + stepCount + "_w" + warmup + "p" + period;
+				pairs.push([value, value]);
+			}
+		}
+		const match = /^spectrum\d+(_w\d+p\d+)$/.exec(chosen || "");
+		const next = match && stepCount >= 3 ? "spectrum" + stepCount + match[1] : chosen || "";
+		fill(element("spectrum"), pairs, next);
+		if (next && ![...element("spectrum").options].some(option => option.value === next)) choose(element("spectrum"), next);
+	};
+	const outputOptions = mode => mode === "image"
+		? [["", "output/MossImage####.jpg (JPG, default)"], ["MossImage.png", "output/MossImage####.png (PNG lossless)"], ["prompt.safetensors", "output/prompt.safetensors (prompt context only)"]]
+		: mode === "h3image"
+			? [["", "output/H3Image####.jpg (JPG, default)"], ["H3Image.png", "output/H3Image####.png (PNG lossless)"]]
+			: [["", "output/H3Video####.mp4 (MP4, default)"]];
+	const snapshot = () => ({
+		prompt: element("prompt").value, size: element("size").value, width: Number(element("width").value), height: Number(element("height").value),
+		quality: element("quality").value, steps: Number(element("steps").value), skip: element("skip").value, model: element("model").value,
+		loras: state.loras, decoder: element("decoder").value, length: Number(element("length").value), context: Number(element("context").value),
+		input: element("input").value, zoom: element("zoom").value, noUpscale: !!state.noUpscale,
+		noTurbo: element("noTurbo").checked, seed: element("seed").value, guidance: element("guidance").value, negative: element("negative").value,
+		spectrum: element("spectrum").value, sampler: element("sampler").value, scheduler: element("scheduler").value,
+		vision: element("vision").value, crop: element("crop").checked, local: element("local").checked, force: element("force").checked,
+		output: element("output").value, models: element("models").value, textEncoder: element("textEncoder").value,
+		vae: element("vae").value, audioVae: element("audioVae").value
+	});
+	const save = () => {
+		const all = stored();
+		all[state.mode] = snapshot();
+		write(storeKey, all);
+		write(viewKey, { mode: state.mode, machine: element("machine").value, repeat: element("repeat").value, models: element("models").value });
+	};
+	const applyFields = data => {
+		element("prompt").value = data.prompt;
+		element("size").value = [...element("size").options].some(option => option.value === data.size) ? data.size : "custom";
+		element("custom").classList.toggle("hidden", element("size").value !== "custom");
+		element("width").value = data.width; element("height").value = data.height;
+		element("quality").value = data.quality;
+		element("steps").value = data.steps;
+		element("skip").value = data.skip;
+		choose(element("model"), data.model);
+		state.loras = data.loras || [];
+		drawLoras();
+		element("decoder").value = data.decoder || "";
+		choose(element("length"), String(data.length || 124)); element("context").value = data.context;
+		element("input").value = data.input || ""; element("zoom").value = data.zoom === true ? "10" : data.zoom ? String(Math.min(80, Math.max(10, Math.round(Number(data.zoom) / 10) * 10))) : "";
+		state.noUpscale = !!data.noUpscale;
+		element("upscale").checked = !element("upscale").disabled && !state.noUpscale;
+		element("noTurbo").checked = !!data.noTurbo;
+		element("seed").value = data.seed === undefined || data.seed === -1 || data.seed === "-1" ? "random" : String(data.seed);
+		choose(element("guidance"), String(data.guidance ?? "0"));
+		element("negative").value = data.negative || "";
+		fillSpectrum(data.spectrum || "");
+		element("sampler").value = data.sampler || "";
+		element("scheduler").value = data.scheduler || "";
+		element("vision").value = data.vision || "768";
+		if (data.crop !== undefined) element("crop").checked = !!data.crop;
+		element("local").checked = !!data.local;
+		element("force").checked = !!data.force;
+		choose(element("output"), data.output || "");
+		if (data.models !== undefined) element("models").value = data.models;
+		choose(element("textEncoder"), data.textEncoder || "");
+		choose(element("vae"), data.vae || "");
+		choose(element("audioVae"), data.audioVae || "");
+	};
+	const showMode = () => {
+		const mode = state.mode;
+		for (const button of document.querySelectorAll(".modes button")) button.classList.toggle("on", button.dataset.mode === mode);
+		const video = isVideo(mode), edit = mode === "h3image", moss = mode === "image";
+		element("inputs").classList.toggle("hidden", moss || mode === "video");
+		element("inputTitle").textContent = edit ? "Image to edit (optional)" : mode === "extend" ? "Video to extend" : "Image or video (uses its last frame)";
+		element("input").placeholder = mode === "extend" ? "mp4" : edit ? "png or jpg" : "png, jpg, or mp4";
+		element("contextLabel").classList.toggle("hidden", mode !== "extend");
+		element("zoomLabel").classList.toggle("hidden", mode !== "imagevideo");
+		element("qualityLabel").classList.toggle("hidden", edit);
+		element("skipLabel").classList.toggle("hidden", edit);
+		element("lengthLabel").classList.toggle("hidden", !video);
+		element("lengthNote").classList.toggle("hidden", mode !== "extend");
+		element("upscaleLabel").classList.toggle("hidden", !video);
+		element("noTurboLabel").classList.toggle("hidden", !video);
+		element("guidance").parentElement.classList.toggle("hidden", !moss);
+		element("negative").parentElement.classList.toggle("hidden", !moss);
+		element("spectrum").parentElement.classList.toggle("hidden", !moss);
+		element("sampler").parentElement.classList.toggle("hidden", edit);
+		element("scheduler").parentElement.classList.toggle("hidden", edit);
+		element("vision").parentElement.classList.toggle("hidden", edit);
+		element("crop").parentElement.classList.toggle("hidden", edit);
+		element("audioVae").parentElement.classList.toggle("hidden", !video);
+		const saved = stored()[mode] || defaultsFor(mode);
+		fill(element("decoder"), edit ? h3ImageDecoders : video ? h3VideoDecoders : mossDecoders, saved.decoder || "");
+		fill(element("quality"), edit ? [["", "default"]] : video ? h3Quality : mossQuality, saved.quality);
+		fill(element("skip"), edit ? [["", "off"]] : (video ? h3Skip : mossSkip).map(value => [value, value]), saved.skip);
+		fill(element("output"), outputOptions(mode), saved.output || "");
+		element("inputFile").accept = mode === "extend" ? ".mp4" : edit ? ".png,.jpg,.jpeg" : ".png,.jpg,.jpeg,.mp4";
+		fill(element("length"), lengths, "124");
+		applyFields(saved);
+		showInput();
+		refreshFiles();
+		loadInputs();
+		note();
+		warm();
+	};
+	const warm = () => {
+		const elsewhere = baseOf() || (state.wanted && state.wanted !== "local");
+		if (state.warmed || state.mode !== "image" || state.busy || elsewhere || element("local").checked) return;
+		state.warmed = true;
+		fetch("/warm", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form()) }).catch(() => { });
+	};
+	const shape = (width, height) => {
+		if (!width || !height || (state.shape && state.shape[0] === width && state.shape[1] === height)) return;
+		state.shape = [width, height];
+		fit();
+	};
+	const fit = () => {
+		const frame = element("frame"), main = document.querySelector("main");
+		const [width, height] = state.shape || sizeOf();
+		const narrow = innerWidth <= 720;
+		const availH = narrow ? innerHeight * 0.6 : main.clientHeight - 16 - element("gallery").offsetHeight - element("info").offsetHeight - 4;
+		const strips = [...document.querySelectorAll(".side")].reduce((sum, side) => sum + (side.offsetWidth ? side.offsetWidth + 28 : 0), 0);
+		const availW = narrow ? main.clientWidth - 32 : main.clientWidth - document.querySelector("section.controls").offsetWidth - 60 - strips;
+		const scale = Math.min(availW / width, availH / height);
+		const wide = Math.max(1, Math.floor(width * scale)), high = Math.max(1, Math.floor(height * scale));
+		if (frame.style.width !== wide + "px" || frame.style.height !== high + "px") zoomTo(1, 0, 0);
+		frame.style.width = wide + "px";
+		frame.style.height = high + "px";
+	};
+	const zoomTo = (zoom, x, y) => {
+		const frame = element("frame"), stage = element("stage");
+		state.zoom = Math.max(1, Math.min(16, zoom));
+		state.panX = Math.min(0, Math.max(frame.clientWidth * (1 - state.zoom), x));
+		state.panY = Math.min(0, Math.max(frame.clientHeight * (1 - state.zoom), y));
+		stage.style.transform = state.zoom === 1 ? "" : "translate(" + state.panX + "px," + state.panY + "px) scale(" + state.zoom + ")";
+		stage.classList.toggle("zoomed", state.zoom > 1);
+	};
+	element("frame").addEventListener("wheel", event => {
+		event.preventDefault();
+		const box = element("frame").getBoundingClientRect();
+		const x = event.clientX - box.left, y = event.clientY - box.top;
+		const zoom = Math.max(1, Math.min(16, state.zoom * (event.deltaY < 0 ? 1.25 : 0.8)));
+		zoomTo(zoom, x - (x - state.panX) * zoom / state.zoom, y - (y - state.panY) * zoom / state.zoom);
+	}, { passive: false });
+	element("frame").addEventListener("pointerdown", event => {
+		if (state.zoom === 1 || event.button !== 0) return;
+		state.drag = { x: event.clientX - state.panX, y: event.clientY - state.panY, moved: false };
+		element("frame").setPointerCapture(event.pointerId);
+		event.preventDefault();
+	});
+	element("frame").addEventListener("pointermove", event => {
+		if (!state.drag) return;
+		state.drag.moved = true;
+		zoomTo(state.zoom, event.clientX - state.drag.x, event.clientY - state.drag.y);
+	});
+	element("frame").addEventListener("pointerup", () => { state.dragged = state.drag && state.drag.moved; state.drag = null; });
+	element("frame").addEventListener("dblclick", () => zoomTo(1, 0, 0));
+	const vramFor = () => {
+		const status = state.status || {}, chosen = element("machine").value;
+		const peer = (status.peers || []).find(peer => peer.address === chosen);
+		return peer ? peer.vram : Math.round((status.vramTotal || 0) / 1048576);
+	};
+	const estimate = () => {
+		const shown = element("tokenNote");
+		if (!isVideo(state.mode) && state.mode !== "image") { shown.classList.add("hidden"); state.estimated = ""; return; }
+		const [width, height] = sizeOf();
+		const query = new URLSearchParams({ mode: state.mode, width, height, length: element("length").value, context: element("context").value,
+			quality: element("quality").value, steps: element("steps").value, guidance: element("guidance").value, vae: element("vae").value || element("decoder").value, vram: vramFor() }).toString();
+		if (query === state.estimated) return;
+		state.estimated = query;
+		fetch("/estimate?" + query).then(response => response.ok ? response.text() : "").then(text => {
+			if (state.estimated !== query) return;
+			shown.textContent = text;
+			shown.classList.toggle("hidden", !text);
+			shown.classList.toggle("calm", !/refuses|much slower|very slow|out of memory/.test(text));
+		}).catch(() => { });
+	};
+	const note = () => {
+		fit();
+		estimate();
+		if (state.mode !== "extend") return;
+		const length = Number(element("length").value) || 24, context = Number(element("context").value);
+		const total = videoSnap(context + length);
+		element("lengthNote").textContent = (total - context) + " new frames, " + ((total - context) / 24).toFixed(1) + " s, the clip gets " + total + " frames";
+	};
+	document.querySelectorAll(".modes button").forEach(button => button.onclick = () => { save(); state.mode = button.dataset.mode; showMode(); save(); });
+	element("quality").onchange = () => {
+		element("steps").value = stepsFor(state.mode, element("quality").value);
+		element("skip").value = skipFor(state.mode, element("quality").value);
+		fillSpectrum(element("spectrum").value);
+		save();
+		estimate();
+	};
+	element("steps").addEventListener("input", () => { fillSpectrum(element("spectrum").value); estimate(); });
+	element("guidance").onchange = estimate;
+	element("decoder").onchange = estimate;
+	element("vae").onchange = estimate;
+	element("size").onchange = () => { element("custom").classList.toggle("hidden", element("size").value !== "custom"); note(); };
+	element("width").oninput = note;
+	element("height").oninput = note;
+	element("length").onchange = note;
+	element("context").onchange = note;
+	const form = () => {
+		const [width, height] = sizeOf();
+		const body = {
+			mode: state.mode, prompt: element("prompt").value, width, height, sizeName: sizeName(),
+			quality: element("quality").value, steps: Number(element("steps").value) || 0, skip: element("skip").value,
+			decoder: element("decoder").value, length: Number(element("length").value) || 24, context: Number(element("context").value) || 22,
+			model: element("model").value, loras: state.loras, seed: seedValue(), count: Number(element("repeat").value) || 1,
+			guidance: Number(element("guidance").value) || 0, negative: element("negative").value, spectrum: element("spectrum").value, sampler: element("sampler").value,
+			scheduler: element("scheduler").value, crop: element("crop").checked ? "true" : "false", vision: element("vision").value,
+			output: element("output").value, models: element("models").value, textEncoder: element("textEncoder").value,
+			vae: element("vae").value, audioVae: element("audioVae").value, local: element("local").checked, force: element("force").checked,
+			remote: element("machine").value, upscale: !element("upscale").disabled && element("upscale").checked,
+			noTurbo: element("noTurbo").checked
+		};
+		if (state.mode === "extend") body.video = element("input").value;
+		if (state.mode === "imagevideo") { body.image = element("input").value; body.zoom = element("zoom").value; }
+		if (state.mode === "h3image") body.image = element("input").value;
+		return body;
+	};
+	const drawLoras = () => {
+		element("loras").replaceChildren(...state.loras.map((lora, index) => {
+			const row = document.createElement("div");
+			row.className = "lora";
+			const name = document.createElement("input");
+			name.type = "text"; name.className = "name"; name.value = lora.path; name.title = lora.path; name.placeholder = "LoRA path";
+			name.onchange = () => lora.path = name.value;
+			const strength = document.createElement("input");
+			strength.type = "number"; strength.className = "strength"; strength.step = "0.05"; strength.value = lora.strength;
+			strength.onchange = () => lora.strength = Number(strength.value) || 0;
+			const remove = document.createElement("button");
+			remove.className = "small"; remove.type = "button"; remove.textContent = "Remove";
+			remove.onclick = () => { state.loras.splice(index, 1); drawLoras(); save(); };
+			row.append(name, strength, remove);
+			return row;
+		}));
+	};
+	const neighbor = async (box, step) => {
+		if (!box.value) return;
+		const next = await fetch("/neighbor?path=" + encodeURIComponent(box.value) + "&step=" + step).then(r => r.text());
+		if (next) box.value = next;
+	};
+	element("inputPrev").onclick = async () => { await neighbor(element("input"), -1); element("input").onchange(); };
+	element("inputNext").onclick = async () => { await neighbor(element("input"), 1); element("input").onchange(); };
+	const timed_fetch = (url, options = {}, seconds = 4) => {
+		const abort = new AbortController();
+		const timer = setTimeout(() => abort.abort(), seconds * 1000);
+		return fetch(url, { ...options, signal: abort.signal }).finally(() => clearTimeout(timer));
+	};
+	const listed = async kind => {
+		const key = kind + "|" + element("models").value;
+		if (state.lists[key]) return state.lists[key];
+		const response = await timed_fetch("/list?kind=" + kind + "&models=" + encodeURIComponent(element("models").value), {}, 20);
+		if (!response.ok) throw new Error("list " + kind);
+		const names = (await response.text()).split("\n").map(line => line.trim()).filter(Boolean);
+		if (names.length) state.lists[key] = names;
+		return names;
+	};
+	async function refreshFiles(attempt = 0) {
+		const mode = state.mode, family = mode === "image" ? "moss" : "h3";
+		let models, loras, encoders, vaes;
+		try {
+			[models, loras, encoders, vaes] = await Promise.all([
+				listed(mode === "h3image" ? "h3image" : family),
+				listed("lora-" + family),
+				listed("text_encoders"),
+				listed("vae")
+			]);
+		} catch (error) {
+			if (mode === state.mode && attempt < 20) setTimeout(() => { if (mode === state.mode) refreshFiles(attempt + 1); }, 1500);
+			return;
+		}
+		if (mode !== state.mode) return;
+		const current = element("model").value;
+		fill(element("model"), [["", "default"], ...models.map(name => [name])], "");
+		choose(element("model"), current);
+		const none = [["", "no LoRAs in models/loras/" + family]];
+		fill(element("loraChoice"), loras.length ? loras.map(name => [name, name.split("/").pop().replace(/\.safetensors$/, "")]) : none, loras[0] || "");
+		const currentEncoder = element("textEncoder").value;
+		fill(element("textEncoder"), [["", "default"], ...encoders.map(name => [name])], "");
+		choose(element("textEncoder"), currentEncoder);
+		const currentVae = element("vae").value, currentAudio = element("audioVae").value;
+		fill(element("vae"), [["", "default (uses Decoder)"], ...vaes.map(name => [name])], "");
+		choose(element("vae"), currentVae);
+		const audioFirst = [...vaes].sort((a, b) => (/audio/i.test(b) - /audio/i.test(a)) || a.localeCompare(b));
+		fill(element("audioVae"), [["", "default"], ...audioFirst.map(name => [name])], "");
+		choose(element("audioVae"), currentAudio);
+	}
+	const upload = async (file, box) => {
+		element("infoText").textContent = "Uploading " + file.name;
+		const response = await fetch("/inbox?name=" + encodeURIComponent(file.name), { method: "POST", body: file });
+		box.value = (await response.text()).trim();
+		element("infoText").textContent = "Uploaded " + box.value;
+		save();
+	};
+	element("addLora").onclick = () => {
+		const path = element("loraChoice").value;
+		if (path) { state.loras.push({ path, strength: 1 }); drawLoras(); save(); }
+	};
+	element("inputPick").onclick = () => element("inputFile").click();
+	element("inputFile").onchange = async () => {
+		const file = element("inputFile").files[0];
+		element("inputFile").value = "";
+		if (file) { await upload(file, element("input")); await element("input").onchange(); }
+	};
+	element("models").addEventListener("change", () => { state.lists = {}; refreshFiles(); });
+	element("pickModels").onclick = async () => {
+		const button = element("pickModels");
+		button.disabled = true;
+		try {
+			const folder = (await timed_fetch("/pick?models=" + encodeURIComponent(element("models").value), {}, 120).then(r => r.text())).trim();
+			if (folder) { element("models").value = folder; state.lists = {}; save(); refreshFiles(); }
+		} catch { }
+		button.disabled = false;
+	};
+	element("input").onchange = async () => {
+		showInput();
+		if (state.mode === "imagevideo") loadInputs();
+		if (state.mode === "extend" && element("input").value && !element("input").value.toLowerCase().endsWith(".mp4")) element("infoText").textContent = "H3 Video Extend needs an mp4 video, images go to H3 Image to Video";
+		if (!element("input").value.toLowerCase().endsWith(".mp4")) return;
+		const size = await fetch("/probe?path=" + encodeURIComponent(element("input").value)).then(r => r.text());
+		if (!size) return;
+		element("size").value = "custom";
+		element("custom").classList.remove("hidden");
+		const [width, height] = size.split(" ");
+		element("width").value = width; element("height").value = height; note();
+	};
+	const place = node => {
+		const stage = element("stage");
+		stage.classList.remove("dim");
+		stage.appendChild(node);
+		const previous = [...stage.children].filter(child => child !== node);
+		requestAnimationFrame(() => previous.forEach(child => {
+			if (child.src && child.src.startsWith("blob:")) URL.revokeObjectURL(child.src);
+			child.remove();
+		}));
+	};
+	const dimStage = () => { if (!(state.pending && state.pending.input)) element("stage").classList.add("dim"); };
+	const settle = () => {
+		if (state.busy || !state.awaiting || (state.clicked && performance.now() - state.clicked < 10000)) return;
+		state.awaiting = false;
+		element("stage").classList.remove("dim");
+		element("overlay").classList.add("hidden");
+	};
+	const media = (path, source, box = "") => {
+		const url = box ? source + "#" + box : source;
+		if (state.shown === url) { settle(); return; }
+		state.shown = url;
+		stopStrip();
+		if (path.toLowerCase().endsWith(".mp4")) {
+			const video = document.createElement("video");
+			video.src = source; video.style.objectViewBox = box; video.loop = true; video.controls = true; video.muted = !!state.muted;
+			video.onvolumechange = () => { if (!video.forced) state.muted = video.muted; };
+			video.onplay = () => { if (state.shown === url) state.paused = false; };
+			video.onpause = () => { if (state.shown === url && video.isConnected) state.paused = true; };
+			if (!state.paused) video.play().catch(() => { video.forced = true; video.muted = true; video.play().catch(() => { }); });
+			video.onloadedmetadata = () => { if (state.shown === url) shape(video.videoWidth, video.videoHeight); };
+			place(video);
+			settle();
+			return;
+		}
+		const image = new Image();
+		image.draggable = false;
+		image.onload = () => { if (state.shown !== url) return; shape(image.naturalWidth, image.naturalHeight); place(image); settle(); };
+		image.onerror = settle;
+		image.style.objectViewBox = box;
+		image.src = source;
+	};
+	const stopStrip = () => { state.stripImage = null; if (state.strip) { clearInterval(state.strip); state.strip = null; } };
+	const showStrip = image => {
+		stopStrip();
+		state.stripImage = image;
+		const [width, height] = state.runSize || sizeOf();
+		shape(width, height);
+		const frames = state.runFrames || Math.max(1, Math.round(image.naturalWidth / image.naturalHeight / (width / height)));
+		const canvas = document.createElement("canvas");
+		const frameWidth = Math.floor(image.naturalWidth / frames);
+		canvas.width = frameWidth; canvas.height = image.naturalHeight;
+		const context = canvas.getContext("2d");
+		const each = Math.max(60, Math.min(700, (state.runSeconds || 5) * 1000 / frames / 1.3));
+		if (!state.stripBegan) state.stripBegan = performance.now();
+		let last = -1;
+		const draw = () => {
+			const frame = Math.floor((performance.now() - state.stripBegan) / each) % frames;
+			if (frame === last) return;
+			last = frame;
+			context.drawImage(image, frame * frameWidth, 0, frameWidth, image.naturalHeight, 0, 0, frameWidth, image.naturalHeight);
+		};
+		draw();
+		place(canvas);
+		state.shown = "";
+		if (frames > 1) state.strip = setInterval(draw, 30);
+	};
+	const split = line => { const tab = line.indexOf("\t"); return tab < 0 ? ["", line] : [line.slice(0, tab), line.slice(tab + 1)]; };
+	const short = milliseconds => milliseconds < 1000 ? Math.round(milliseconds) + "ms" : (milliseconds / 1000).toFixed(1) + "s";
+	const compact = text => {
+		const cut = text
+			.replace(/[A-Za-z]:[\\/][^ ,]*[\\/]([^\\/ ,]+)/g, "$1")
+			.replace(/, it (stays|keeps the models) loaded for the next runs( \(--local runs without it\))?/, "").replace(" from disk into memory", "")
+			.replace(" on the GPU, uploading the text encoder into VRAM", "").replace(", the first one uploads H3 into GPU VRAM", "")
+			.replace(/^Sampling video (\d+)\/(\d+) with (\d+) steps.*/, "Sampling video $1/$2, $3 steps")
+			.replace(/(\d) (ms|s)\b/g, "$1$2");
+		return cut.charAt(0).toUpperCase() + cut.slice(1);
+	};
+	const silent = text => /\s\d+%\s/.test(text + " ") || /^(Image|Video) \d+\/\d+, seed/.test(text)
+		|| /^(Decoded and saved|Encoded prompt \d|Using (the )?cached prompt|Using the loaded|Decoding with|Total [\d.]+ s for|Sampled \d+ images in)/.test(text);
+	const stepOf = (text, steps) => {
+		const moss = /^Step (\d+)\/(\d+) in (\d+) ms/.exec(text);
+		if (moss) return { at: Number(moss[1]), of: Number(moss[2]), took: Number(moss[3]) };
+		const h3 = /^step (\d+) (\d+) ms/i.exec(text);
+		return h3 ? { at: Number(h3[1]) + 1, of: steps, took: Number(h3[2]) } : null;
+	};
+	const progressOf = lines => {
+		const generating = titles[state.runningMode || state.mode] || "Generating ...";
+		let total = 0, stage = generating, fraction = 0;
+		for (const [, text] of lines) {
+			const steps = /with (\d+) steps/.exec(text);
+			if (steps) total = Number(steps[1]);
+			const percent = /^(.*?)\s(\d+)%/.exec(text);
+			const step = stepOf(text, total);
+			if (percent) { stage = /text encoder/i.test(percent[1]) ? "Loading Text Encoder" : /Moss|H3/.test(percent[1]) ? "Loading Model" : percent[1]; fraction = Number(percent[2]) / 100; }
+			else if (step && step.of) { stage = "Step " + step.at + "/" + step.of + " " + short(step.took); fraction = step.at / step.of; }
+			else if (/^Loading text encoder/.test(text)) { stage = "Loading Text Encoder"; fraction = 0; }
+			else if (/^Text encoder loaded/.test(text)) { stage = "Encoding Prompt"; fraction = 0; }
+			else if (/^Loading (Moss|H3)/.test(text)) { stage = "Loading Model"; fraction = 0; }
+			else if (/^(Encoded prompt|Using|Image \d+\/\d+, seed|Video \d+\/\d+, seed)/.test(text) || / loaded in /.test(text)) { stage = generating; fraction = 0; }
+			else if (/sampled in |^Decoding/.test(text)) { stage = "Decoding ..."; fraction = 1; }
+			else if (/^(Saved|Wrote) /.test(text)) { stage = generating; fraction = 0; }
+			else if (!/^Prompt: /.test(text) && !silent(text) && text.trim()) { stage = compact(text); fraction = 0; }
+		}
+		return { stage, fraction };
+	};
+	const showOverlay = (run, hasPreview) => {
+		const overlay = element("overlay");
+		overlay.classList.toggle("hidden", !run && !state.awaiting);
+		if (!run && !state.awaiting) return;
+		overlay.querySelector(".stage").textContent = run ? run.progress.stage : state.busy || state.clicked ? titles[state.runningMode || state.mode] : "Decoding ...";
+		overlay.querySelector(".bar div").style.width = (run ? Math.round(run.progress.fraction * 100) : state.busy || state.clicked ? 0 : 100) + "%";
+	};
+	const showPreview = status => {
+		if (status.running !== state.running) { state.running = status.running; state.previewStamp = 0; state.hasPreview = false; }
+		if (!status.previewStamp || status.previewStamp === state.previewStamp || state.previewLoading) return;
+		state.previewLoading = true;
+		const stamp = status.previewStamp;
+		fetch("/file?path=" + encodeURIComponent(status.preview) + "&v=" + stamp).then(response => response.ok ? response.blob() : null).then(blob => {
+			state.previewLoading = false;
+			if (!blob || blob.size < 500) return;
+			const image = new Image();
+			const url = URL.createObjectURL(blob);
+			image.onload = () => {
+				state.previewStamp = stamp; state.hasPreview = true; URL.revokeObjectURL(url);
+				if (state.pending) state.pending.preview = image;
+				if (!state.pending || atNewest()) showStrip(image);
+			};
+			image.onerror = () => URL.revokeObjectURL(url);
+			image.src = url;
+		}).catch(() => { state.previewLoading = false; });
+	};
+	const atNewest = () => state.index >= state.outputs.length - 1;
+	const showPending = () => {
+		const pending = state.pending;
+		if (pending.preview) { if (state.stripImage !== pending.preview) showStrip(pending.preview); return true; }
+		if (!pending.input) return false;
+		media(pending.input, "/file?path=" + encodeURIComponent(pending.input), pending.box);
+		element("stage").classList.remove("dim");
+		return true;
+	};
+	const showInput = () => {
+		const path = element("input").value;
+		if (!usesInput(state.mode) || !path || state.busy) return;
+		media(path, "/file?path=" + encodeURIComponent(path), state.mode === "imagevideo" ? zoomBox() : "");
+		element("infoText").textContent = "Input " + path.split("/").pop();
+		element("infoTime").textContent = "";
+	};
+	const formatted = run => {
+		const title = run.title.replace(/\.safetensors/g, "").replace(/\.gguf/g, "");
+		const rows = [{ text: "Run " + run.id + ": " + title + (run.state === "queued" ? " (queued)" : ""), kind: "run" }];
+		let steps = 0, last = "";
+		for (const [time, text] of run.lines.map(split)) {
+			if (!text.trim() || text === last) continue;
+			last = text;
+			const many = /with (\d+) steps/.exec(text); if (many) steps = Number(many[1]);
+			if (silent(text)) continue;
+			const prefix = time + "s: ", previous = rows[rows.length - 1];
+			if (text.startsWith("Prompt: ")) { rows.push({ text: prefix + text, kind: "prompt" }); continue; }
+			const step = stepOf(text, steps);
+			if (step) {
+				const row = { text: prefix + "Step " + step.at + (step.of ? "/" + step.of : "") + " in " + short(step.took), kind: "", step: true };
+				if (previous.step) rows[rows.length - 1] = row; else rows.push(row);
+				continue;
+			}
+			const sampled = /^(?:Image \d+\/\d+ )?(.* ?sampled in .*)$/.exec(text);
+			if (sampled) {
+				const row = { text: prefix + compact(sampled[1].replace(/(\d+) of (\d+) steps/, "$1/$2 steps")), kind: "" };
+				if (previous.step) rows[rows.length - 1] = row; else rows.push(row);
+				continue;
+			}
+			rows.push({ text: prefix + compact(text), kind: /error|failed|not enough/i.test(text) ? "error" : "" });
+		}
+		if (run.state === "error") rows.push({ text: "Error: " + run.outcome.replace(/^error\t/, ""), kind: "error" });
+		return rows;
+	};
+	const showActivity = status => {
+		const runs = status.runs || [];
+		const rows = runs.length ? runs.flatMap(formatted) : [{ text: "Idle", kind: "muted" }];
+		if (status.notice && runs.length && runs[runs.length - 1].state !== "running" && /No StrictGen|did not|Could not|failed/i.test(status.notice)) rows.push({ text: status.notice, kind: "error" });
+		const key = JSON.stringify(rows);
+		if (key === state.activity) return;
+		state.activity = key;
+		const log = element("log"), atEnd = log.scrollTop + log.clientHeight >= log.scrollHeight - 20;
+		log.replaceChildren(...rows.map(row => { const line = document.createElement("div"); line.textContent = row.text; line.title = row.text; if (row.kind) line.className = row.kind; return line; }));
+		if (atEnd) log.scrollTop = log.scrollHeight;
+	};
+	const baseOf = () => { const machine = element("machine").value; return machine && machine !== "local" ? "http://" + machine : ""; };
+	const examples = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(number => ({ path: "Content/MossWebExample" + number + ".jpg", stamp: "0", name: "example " + number }));
+	const loadOutputs = async jump => {
+		const base = baseOf();
+		let text = "";
+		try { text = await timed_fetch(base + "/outputs", {}, 10).then(response => response.ok ? response.text() : ""); } catch { }
+		if (base !== baseOf()) return;
+		let entries = text.split("\n").filter(line => /^[\d.e+]+\t\S/.test(line) && !/\.tail\.mp4\s*$/.test(line)).map(line => {
+			const [stamp, path, bytes] = line.trim().split("\t");
+			return { path, stamp, bytes: Number(bytes) || 0, name: path.split("/").pop() };
+		}).sort((a, b) => Number(a.stamp) - Number(b.stamp) || (a.name < b.name ? -1 : 1));
+		if (!entries.length && !base) entries = examples;
+		const current = state.outputs[state.index];
+		const kept = current ? entries.findIndex(entry => entry.path === current.path) : -1;
+		const grew = state.base === base && entries.length !== state.outputs.length;
+		state.outputs = entries; state.base = base;
+		state.index = jump || grew || kept < 0 ? entries.length - 1 : kept;
+		drawOutputStrip();
+		if (state.mode === "imagevideo") loadInputs();
+		if (grew) state.pending = null;
+		if (!state.busy || jump || grew || state.pending) showResult();
+		if (!element("options").classList.contains("hidden")) drawOptions(element("pick").value);
+	};
+	const showInfo = () => {
+		if (state.busy) return;
+		if (state.keepInfo) return;
+		element("infoText").textContent = element("infoText").title = element("infoTime").textContent = "";
+	};
+	const lazy = new IntersectionObserver(entries => entries.forEach(entry => {
+		if (!entry.isIntersecting) return;
+		lazy.unobserve(entry.target);
+		entry.target.src = entry.target.dataset.src;
+	}), { rootMargin: "600px" });
+	const written = stamp => {
+		const date = new Date(Number(stamp) * 1000);
+		if (!stamp || isNaN(date)) return "";
+		const pad = n => String(n).padStart(2, "0");
+		return date.getFullYear() + "-" + pad(date.getMonth() + 1) + "-" + pad(date.getDate()) + " " + pad(date.getHours()) + ":" + pad(date.getMinutes());
+	};
+	const megabytes = bytes => bytes ? (bytes / 1048576).toFixed(bytes < 10485760 ? 1 : 0) + " MB" : "";
+	const thumbOf = (path, url, pick, stamp, bytes) => {
+		const box = document.createElement("button"), video = path.toLowerCase().endsWith(".mp4");
+		box.type = "button"; box.className = "thumb"; box.dataset.path = path;
+		const facts = [path.split("/").pop(), written(stamp), megabytes(bytes)].filter(Boolean);
+		box.title = facts.join("\n");
+		const node = document.createElement(video ? "video" : "img");
+		const badge = document.createElement("span");
+		badge.textContent = video ? "video" : "";
+		badge.classList.toggle("hidden", !video);
+		const described = (width, height, extra) => {
+			const shape = width && height ? width + "x" + height : "";
+			badge.textContent = [shape, extra].filter(Boolean).join(" ") || badge.textContent;
+			badge.classList.toggle("hidden", !badge.textContent);
+			box.title = [...facts, shape, extra].filter(Boolean).join("\n");
+		};
+		if (video) {
+			node.muted = true; node.preload = "metadata"; node.dataset.src = url + "#t=0.05";
+			node.onloadedmetadata = () => described(node.videoWidth, node.videoHeight, isFinite(node.duration) ? node.duration.toFixed(1) + " s" : "");
+		} else {
+			node.draggable = false; node.dataset.src = url;
+			node.onload = () => described(node.naturalWidth, node.naturalHeight, "");
+		}
+		box.append(node, badge);
+		box.onclick = pick;
+		lazy.observe(node);
+		return box;
+	};
+	const markStrip = (strip, path) => {
+		for (const child of strip.children) {
+			const on = child.dataset.path === path;
+			if (on === child.classList.contains("on")) continue;
+			child.classList.toggle("on", on);
+			if (on) child.scrollIntoView({ block: "nearest" });
+		}
+	};
+	const drawOutputStrip = () => {
+		const strip = element("outputStrip");
+		const key = state.base + "|" + state.outputs.map(entry => entry.path + "@" + entry.stamp).join("|");
+		if (key !== state.outputStrip) {
+			state.outputStrip = key;
+			const thumbs = [];
+			for (let index = state.outputs.length - 1; index >= 0; index--) {
+				const entry = state.outputs[index];
+				const url = state.base + "/file?path=" + encodeURIComponent(entry.path) + "&v=" + entry.stamp;
+				thumbs.push(thumbOf(entry.path, url, () => { state.index = index; state.keepInfo = false; showResult(); }, entry.stamp, entry.bytes));
+			}
+			strip.replaceChildren(...thumbs);
+		}
+		markStrip(strip, (state.outputs[state.index] || {}).path);
+	};
+	const showPicked = () => {
+		const box = element("inputPicked"), path = element("input").value.trim();
+		if (box.dataset.path === path) return;
+		box.dataset.path = path;
+		if (!path) { box.replaceChildren(); return; }
+		const url = "/file?path=" + encodeURIComponent(path), video = path.toLowerCase().endsWith(".mp4");
+		const node = document.createElement(video ? "video" : "img");
+		if (video) {
+			node.muted = true; node.preload = "auto";
+			node.onloadedmetadata = () => { node.currentTime = Math.max(0, node.duration - 0.05); };
+		} else node.draggable = false;
+		node.src = url;
+		const label = document.createElement("span");
+		box.title = path;
+		box.replaceChildren(node, label);
+		showZoom();
+	};
+	const showZoom = () => {
+		const box = element("inputPicked"), node = box.firstChild, label = box.querySelector("span");
+		if (!node || !label) return;
+		const percent = Number(element("zoom").value) || 0;
+		node.style.objectViewBox = zoomBox();
+		const name = box.dataset.path.split("/").pop() + (box.dataset.path.toLowerCase().endsWith(".mp4") ? " (last frame)" : "");
+		label.textContent = (percent ? "zoom " + percent + "% - " : "") + name;
+	};
+	const zoomBox = () => {
+		const percent = Number(element("zoom").value) || 0;
+		return percent ? "inset(" + ((1 - 1 / (1 + percent / 100)) * 50).toFixed(2) + "%)" : "";
+	};
+	element("zoom").onchange = () => { showZoom(); save(); showInput(); };
+	const isPicture = path => /\.(png|jpe?g)$/i.test(path);
+	const loadInputs = async () => {
+		const strip = element("inputStrip");
+		element("inputSide").classList.toggle("away", state.mode !== "imagevideo");
+		if (state.mode !== "imagevideo") return;
+		showPicked();
+		showZoom();
+		let text = "";
+		try { text = await timed_fetch("/inputs", {}, 10).then(response => response.ok ? response.text() : ""); } catch { }
+		const uploaded = text.split("\n").filter(line => /^[\d.e+]+\t\S/.test(line)).map(line => line.trim().split("\t"));
+		const made = state.base ? [] : state.outputs.map(entry => [entry.stamp, entry.path, entry.bytes]);
+		const pictures = [...uploaded, ...made].filter(([, path]) => isPicture(path)).sort((a, b) => Number(b[0]) - Number(a[0]));
+		const key = pictures.map(([stamp, path]) => path + "@" + stamp).join("|");
+		if (key !== state.inputStrip) {
+			state.inputStrip = key;
+			strip.replaceChildren(...pictures.map(([stamp, path, bytes]) => thumbOf(path, "/file?path=" + encodeURIComponent(path) + "&v=" + stamp, () => {
+				element("input").value = path;
+				element("input").onchange();
+				save();
+			}, stamp, Number(bytes) || 0)));
+		}
+		markStrip(strip, element("input").value);
+	};
+	const showResult = () => {
+		const all = state.outputs;
+		element("count").textContent = all.length ? (state.index + 1) + "/" + all.length : "0/0";
+		if (!all.length) { element("pick").value = ""; drawOutputStrip(); showInfo(); return; }
+		state.index = Math.max(0, Math.min(all.length - 1, state.index));
+		const entry = all[state.index];
+		element("count").textContent = (state.index + 1) + "/" + all.length;
+		if (!(state.pending && atNewest() && showPending())) media(entry.path, state.base + "/file?path=" + encodeURIComponent(entry.path) + "&v=" + entry.stamp);
+		if (document.activeElement !== element("pick")) element("pick").value = entry.name;
+		const isClip = entry.path.toLowerCase().endsWith(".mp4");
+		element("reuse").textContent = isClip ? "Send to H3 Video Extend" : "Send to H3 I2V";
+		element("reuse").title = isClip ? "Send to H3 Video Extend" : "Send to H3 Image to Video";
+		element("remove").disabled = entry.stamp === "0";
+		drawOutputStrip();
+		showInfo();
+	};
+	const step = by => {
+		const next = Math.max(0, Math.min(state.outputs.length - 1, state.index + by));
+		if (next !== state.index) { state.index = next; state.keepInfo = false; showResult(); }
+	};
+	const drawOptions = typed => {
+		const filter = typed.trim().toLowerCase(), list = element("options");
+		const rows = [];
+		for (let index = state.outputs.length - 1; index >= 0 && rows.length < 400; index--) {
+			const entry = state.outputs[index];
+			if (filter && !entry.name.toLowerCase().includes(filter)) continue;
+			const row = document.createElement("div");
+			row.textContent = entry.name;
+			if (index === state.index) row.className = "on";
+			row.onmousedown = event => { event.preventDefault(); state.index = index; state.keepInfo = false; closeOptions(); showResult(); };
+			row.dataset.index = index;
+			rows.push(row);
+		}
+		list.replaceChildren(...rows);
+		list.classList.toggle("hidden", !rows.length);
+		const on = list.querySelector(".on");
+		if (on && !filter) on.scrollIntoView({ block: "nearest" });
+	};
+	const closeOptions = () => {
+		element("options").classList.add("hidden");
+		element("pick").blur();
+		const entry = state.outputs[state.index];
+		element("pick").value = entry ? entry.name : "";
+	};
+	element("pick").onfocus = () => { element("pick").select(); drawOptions(""); };
+	element("pick").oninput = () => drawOptions(element("pick").value);
+	element("pick").onblur = () => setTimeout(() => { if (document.activeElement !== element("pick")) closeOptions(); }, 100);
+	element("pick").onkeydown = event => {
+		if (event.key === "Escape") closeOptions();
+		if (event.key === "Enter") {
+			const first = element("options").querySelector("div");
+			if (first) { state.index = Number(first.dataset.index); state.keepInfo = false; closeOptions(); showResult(); }
+		}
+		if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+			event.preventDefault();
+			step(event.key === "ArrowUp" ? 1 : -1);
+			drawOptions("");
+		}
+	};
+	const reuse = path => {
+		if (!path) return;
+		save();
+		state.mode = path.toLowerCase().endsWith(".mp4") ? "extend" : "imagevideo";
+		showMode();
+		element("input").value = path;
+		element("input").onchange();
+		save();
+	};
+	element("reuse").onclick = () => reuse((state.outputs[state.index] || {}).path);
+	element("remove").onclick = async () => {
+		const entry = state.outputs[state.index];
+		if (!entry || entry.stamp === "0") return;
+		try { await timed_fetch(state.base + "/delete?path=" + encodeURIComponent(entry.path), {}, 10); } catch { }
+		await loadOutputs();
+	};
+	element("back").onclick = () => step(-1);
+	element("forward").onclick = () => step(1);
+	window.onkeydown = event => {
+		const typing = event.target.matches("input, textarea, select"), prompting = event.target === element("prompt");
+		if (event.key === "Enter" && !event.shiftKey && !event.isComposing && (event.ctrlKey || prompting || !typing) && event.target !== element("pick") && !event.target.matches("button, summary")) {
+			event.preventDefault();
+			if (!element("run").disabled) element("run").click();
+			return;
+		}
+		if (event.key === "Escape" && event.target !== element("pick")) { event.preventDefault(); element("stop").click(); return; }
+		if (typing || event.target.matches("video")) return;
+		if (event.code === "ArrowLeft") step(-1);
+		if (event.code === "ArrowRight") step(1);
+		if (event.code !== "Space") return;
+		const video = element("stage").querySelector("video");
+		if (!video) return;
+		event.preventDefault();
+		video.paused ? video.play() : video.pause();
+	};
+	const gb = bytes => (Number(bytes) / 1073741824).toFixed(1);
+	const card = name => (name || "").replace(/NVIDIA|GeForce|RTX|GTX|AMD|Radeon|Intel|\(R\)|\(TM\)/g, "").replace(/\s+/g, " ").trim();
+	const apply = fields => {
+		if (fields.mode) { state.mode = fields.mode; showMode(); }
+		if (fields.prompt) element("prompt").value = fields.prompt;
+		if (fields.width && fields.height) {
+			const value = fields.width + " " + fields.height;
+			element("size").value = [...element("size").options].some(option => option.value === value) ? value : "custom";
+			element("custom").classList.toggle("hidden", element("size").value !== "custom");
+			element("width").value = fields.width; element("height").value = fields.height;
+		}
+		if (fields.quality) { element("quality").value = fields.quality; fillSpectrum(element("spectrum").value); }
+		if (fields.seed !== undefined) element("seed").value = fields.seed === -1 || fields.seed === "-1" ? "random" : String(fields.seed);
+		if (fields.image) element("input").value = fields.image;
+		if (fields.model) choose(element("model"), fields.model);
+		note();
+	};
+	element("import").onclick = () => element("workflow").click();
+	element("workflow").onchange = async () => {
+		const file = element("workflow").files[0];
+		if (!file) return;
+		const fields = await fetch("/import", { method: "POST", body: await file.text() }).then(r => r.json());
+		apply(fields);
+		element("workflow").value = "";
+	};
+	const offline = gone => { state.offline = gone; element("offline").classList.toggle("hidden", !gone); };
+	const usesInput = mode => mode === "extend" || mode === "imagevideo" || mode === "h3image";
+	element("run").onclick = async () => {
+		save();
+		const button = element("run");
+		const input = usesInput(state.mode) ? element("input").value.trim() : "";
+		if (state.mode === "extend" && !input.toLowerCase().endsWith(".mp4")) {
+			element("infoText").textContent = "H3 Video Extend needs an mp4 video to continue, use H3 Image to Video for images";
+			element("infoTime").textContent = "";
+			state.keepInfo = true;
+			return;
+		}
+		state.pending = { input, preview: null, box: state.mode === "imagevideo" ? zoomBox() : "" };
+		state.index = state.outputs.length - 1;
+		state.keepInfo = false;
+		showResult();
+		state.clicked = performance.now();
+		state.runningMode = state.mode;
+		state.runSize = sizeOf();
+		state.runSeconds = isVideo(state.mode) ? (Number(element("length").value) || 124) / 24 : 0;
+		const context = state.mode === "extend" ? Number(element("context").value) || 22 : 0;
+		state.runFrames = isVideo(state.mode) ? previewFrames((Number(element("length").value) || 124) + context) : 0;
+		button.disabled = true;
+		try {
+			const status = await timed_fetch("/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form()) }).then(response => response.json());
+			offline(false);
+			button.textContent = status.busy && (status.queued || []).length ? "Queued" : "Started";
+			if (!state.busy) { state.awaiting = true; state.hasPreview = false; dimStage(); }
+			showStatus(status);
+		} catch (error) {
+			state.clicked = 0;
+			state.pending = null;
+			offline(true);
+			button.textContent = "No server";
+		}
+		setTimeout(() => { button.textContent = "Run (Enter)"; button.disabled = false; }, 900);
+	};
+	element("stop").onclick = () => timed_fetch("/stop", { method: "POST" }).then(() => offline(false)).catch(() => offline(true));
+	element("position").onclick = () => element("menu").classList.toggle("hidden");
+	element("machine").onchange = () => { state.wanted = element("machine").value; save(); state.shown = ""; loadOutputs(true); showUpscaler(); };
+	const rtx = name => /RTX/i.test(name || "");
+	const upscalable = () => {
+		const status = state.status || {}, peers = status.peers || [], chosen = element("machine").value;
+		const own = !!status.upscaler && rtx(status.gpuName);
+		if (chosen === "local" || !peers.length) return own;
+		if (!chosen) return own || peers.some(peer => rtx(peer.gpu));
+		return rtx((peers.find(peer => peer.address === chosen) || {}).gpu);
+	};
+	const showUpscaler = () => {
+		const able = upscalable();
+		element("upscale").disabled = !able;
+		element("upscale").checked = able && !state.noUpscale;
+		element("upscaleLabel").classList.toggle("off", !able);
+		element("upscaleLabel").title = able ? "Scales each finished video up 2x on the GPU (about 2 s), a little more detail on good videos"
+			: "Needs an NVIDIA RTX card and nvidia-vfx in ComfyUI's Python (install ComfyUI_Nvidia_VFX_Nodes)";
+	};
+	const showMachines = status => {
+		state.status = status;
+		estimate();
+		showUpscaler();
+		const peers = status.peers || [], machine = element("machine");
+		const own = (status.name || "This PC") + (card(status.gpuName) ? " (" + card(status.gpuName) + ")" : "");
+		const options = peers.length ? [["", "Best"], ["local", own], ...peers.map(peer => [peer.address, peer.name ? peer.name + " (" + card(peer.gpu) + ")" : peer.label])] : [["", own]];
+		const key = JSON.stringify(options);
+		if (key === state.machines) return;
+		state.machines = key;
+		const chosen = state.wanted === undefined ? machine.value : state.wanted;
+		fill(machine, options, "");
+		if (options.some(([value]) => value === chosen)) machine.value = chosen;
+		if (baseOf() !== state.base) loadOutputs(true);
+	};
+	const showStatus = status => {
+		const others = (status.peers || []).length;
+		const drive = status.drive ? " - Drive " + gb(status.drive) + " GB free" : "";
+		const meters = status.ramTotal ? "RAM " + gb(status.ram) + "/" + gb(status.ramTotal) + " GB - VRAM " + gb(status.vram) + "/" + gb(status.vramTotal) + " GB - GPU " + status.gpu + "%" + (status.gpuTemp ? " " + Math.round(status.gpuTemp) + "C" : "") + " - CPU " + Math.round(status.cpu) + "%" + drive : "RAM - VRAM - GPU - CPU";
+		element("meters").textContent = meters + " - " + others + (others === 1 ? " other PC" : " other PCs");
+		const waiting = (status.queued || []).length;
+		element("position").textContent = status.position || "queue 0 done 0";
+		const row = text => { const line = document.createElement("div"); line.textContent = text; return line; };
+		const title = text => { const line = document.createElement("div"); line.textContent = text; line.style.color = "#8b97a5"; return line; };
+		element("menu").replaceChildren(title("Running"), row(status.running || "-"), title("Queued"), ...((status.queued || []).map(row)), title("Done"), ...((status.done || []).slice(-8).map(row)));
+		showMachines(status);
+		showActivity(status);
+		const running = (status.runs || []).find(run => run.state === "running");
+		if (running) running.progress = progressOf(running.lines.map(split));
+		if (status.busy && !state.busy) {
+			state.began = state.clicked || performance.now();
+			if (!state.awaiting) { state.awaiting = true; state.hasPreview = false; dimStage(); }
+			state.stripBegan = 0;
+			if (state.runSize) { state.shape = null; shape(state.runSize[0], state.runSize[1]); }
+		}
+		state.clicked = status.busy ? 0 : state.clicked;
+		element("job").textContent = running ? "Run " + running.id + ": " + running.title + " - " + running.progress.stage : status.busy ? status.running || "Running" : waiting ? waiting + " queued" : "Idle";
+		element("job").title = element("job").textContent;
+		if (status.busy) {
+			const prompt = running ? (running.lines.map(split).find(([, text]) => text.startsWith("Prompt: ")) || ["", "Prompt: "])[1].slice(8) : "";
+			element("infoText").textContent = prompt || status.running || "";
+			element("infoText").title = element("infoText").textContent;
+			element("infoTime").textContent = "Running " + seconds(state.began) + (waiting ? ", " + waiting + " queued" : "");
+		}
+		const wasBusy = state.busy;
+		state.busy = status.busy;
+		if (wasBusy && !status.busy) { state.keepInfo = true; element("infoTime").textContent = "Done in " + seconds(state.began); }
+		const lastRun = (status.runs || []).slice(-1)[0];
+		const saved = (status.runs || []).reduce((count, run) => count + run.lines.filter(line => /\t(Saved|Wrote) /.test(line)).length, 0);
+		const made = (lastRun ? lastRun.id : 0) + ":" + saved + ":" + (status.results || []).length;
+		const last = running ? split(running.lines[running.lines.length - 1] || "")[1] : "";
+		const upscaling = /^Wrote .*\.mp4$|^Upscaling .* with RTX Video Super Resolution$/.test(last);
+		if (state.made !== undefined && made !== state.made && !upscaling) loadOutputs(true);
+		else if (wasBusy && !status.busy) loadOutputs(true).then(() => setTimeout(settle, 1500));
+		if (wasBusy && !status.busy && !waiting) setTimeout(() => { if (state.pending && !state.busy) { state.pending = null; showResult(); } }, 3000);
+		if (!status.busy && !waiting && state.awaiting && !(state.clicked && performance.now() - state.clicked < 10000) && !wasBusy && !state.settling) {
+			state.settling = setTimeout(() => { state.settling = 0; settle(); }, 2000);
+		}
+		if (!upscaling) state.made = made;
+		if (running) showPreview(status);
+		else { state.previewStamp = 0; state.hasPreview = false; }
+		showOverlay(running, !!state.hasPreview);
+	};
+	const poll = async () => {
+		try { showStatus(await timed_fetch("/status").then(response => response.json())); state.misses = 0; offline(false); }
+		catch { state.misses = (state.misses || 0) + 1; if (state.misses >= 2) offline(true); }
+	};
+	element("upscale").onchange = () => { state.noUpscale = !element("upscale").checked; };
+	document.querySelector("section").addEventListener("change", save);
+	element("repeat").onchange = save;
+	const view = read(viewKey, {});
+	if (titles[view.mode]) state.mode = view.mode;
+	if (view.repeat) element("repeat").value = view.repeat;
+	if (view.machine) state.wanted = view.machine;
+	if (view.models) element("models").value = view.models;
+	showMode();
+	addEventListener("resize", fit);
+	loadOutputs(true);
+	const watch = async () => { await poll(); setTimeout(watch, state.offline ? 1500 : state.busy || (state.clicked && performance.now() - state.clicked < 10000) ? 60 : 400); };
+	watch();
+</script>
+</body>
+</html>

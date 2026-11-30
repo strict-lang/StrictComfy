@@ -1,0 +1,83 @@
+// strict library ptx/sm_80/H3Encoder needs 
+// strict definitions
+.visible .entry H3Encoder_Vision_1_gpu2(
+	.param .u64 H3Encoder_Vision_1_gpu2_param_0,
+	.param .u64 .ptr .align 1 H3Encoder_Vision_1_gpu2_param_1,
+	.param .u64 .ptr .align 1 H3Encoder_Vision_1_gpu2_param_2,
+	.param .u64 .ptr .align 1 H3Encoder_Vision_1_gpu2_param_3,
+	.param .u64 H3Encoder_Vision_1_gpu2_param_4,
+	.param .u64 H3Encoder_Vision_1_gpu2_param_5,
+	.param .u64 H3Encoder_Vision_1_gpu2_param_6
+)
+{
+	.reg .pred 	%p<4>;
+	.reg .b32 	%r<5>;
+	.reg .b64 	%rd<12>;
+	ld.param.b64 	%rd4, [H3Encoder_Vision_1_gpu2_param_0];
+	ld.param.b64 	%rd5, [H3Encoder_Vision_1_gpu2_param_1];
+	cvta.to.global.u64 	%rd1, %rd5;
+	mov.u32 	%r1, %tid.x;
+	mov.u32 	%r2, %ctaid.x;
+	mov.u32 	%r3, %ntid.x;
+	mad.lo.s32 	%r4, %r2, %r3, %r1;
+	cvt.u64.u32 	%rd2, %r4;
+	setp.le.s64 	%p1, %rd4, %rd2;
+	@%p1 bra 	$L__BB0_6;
+	ld.param.b64 	%rd3, [H3Encoder_Vision_1_gpu2_param_6];
+	setp.eq.b64 	%p2, %rd3, 17;
+	@%p2 bra 	$L__BB0_4;
+	setp.ne.b64 	%p3, %rd3, 64;
+	@%p3 bra 	$L__BB0_5;
+	shl.b64 	%rd8, %rd2, 3;
+	add.s64 	%rd9, %rd1, %rd8;
+	st.global.b64 	[%rd9], 0;
+	bra.uni 	$L__BB0_6;
+$L__BB0_4:
+	shl.b64 	%rd6, %rd2, 1;
+	add.s64 	%rd7, %rd1, %rd6;
+	st.global.b16 	[%rd7], 0x0000;
+	bra.uni 	$L__BB0_6;
+$L__BB0_5:
+	shl.b64 	%rd10, %rd2, 2;
+	add.s64 	%rd11, %rd1, %rd10;
+	st.global.b32 	[%rd11], 0;
+$L__BB0_6:
+	ret;
+}
+.visible .entry H3Encoder_Vision_1_gpu2s(
+	.param .u64 H3Encoder_Vision_1_gpu2s_param_0,
+	.param .u64 .ptr .align 1 H3Encoder_Vision_1_gpu2s_param_1,
+	.param .u64 .ptr .align 1 H3Encoder_Vision_1_gpu2s_param_2,
+	.param .u64 .ptr .align 1 H3Encoder_Vision_1_gpu2s_param_3,
+	.param .u64 H3Encoder_Vision_1_gpu2s_param_4,
+	.param .u64 H3Encoder_Vision_1_gpu2s_param_5,
+	.param .u64 H3Encoder_Vision_1_gpu2s_param_6
+)
+{
+	.reg .pred 	%p<3>;
+	.reg .b32 	%r<5>;
+	.reg .b64 	%rd<10>;
+	ld.param.b64 	%rd4, [H3Encoder_Vision_1_gpu2s_param_0];
+	ld.param.b64 	%rd5, [H3Encoder_Vision_1_gpu2s_param_1];
+	cvta.to.global.u64 	%rd1, %rd5;
+	mov.u32 	%r1, %tid.x;
+	mov.u32 	%r2, %ctaid.x;
+	mov.u32 	%r3, %ntid.x;
+	mad.lo.s32 	%r4, %r2, %r3, %r1;
+	cvt.u64.u32 	%rd2, %r4;
+	setp.le.s64 	%p1, %rd4, %rd2;
+	@%p1 bra 	$L__BB0_4;
+	ld.param.b64 	%rd3, [H3Encoder_Vision_1_gpu2s_param_6];
+	setp.ne.b64 	%p2, %rd3, 17;
+	@%p2 bra 	$L__BB0_3;
+	shl.b64 	%rd8, %rd2, 1;
+	add.s64 	%rd9, %rd1, %rd8;
+	st.global.b16 	[%rd9], 0x0000;
+	bra.uni 	$L__BB0_4;
+$L__BB0_3:
+	shl.b64 	%rd6, %rd2, 2;
+	add.s64 	%rd7, %rd1, %rd6;
+	st.global.b32 	[%rd7], 0;
+$L__BB0_4:
+	ret;
+}

@@ -1,0 +1,148 @@
+// strict library ptx/sm_80/Activation needs 
+.visible .func  (.param .align 8 .b8 func_retval0[24]) Activation_Output_1_devices(
+	.param .b64 Activation_Output_1_devices_param_0,
+	.param .b64 Activation_Output_1_devices_param_1,
+	.param .b64 Activation_Output_1_devices_param_2,
+	.param .b32 Activation_Output_1_devices_param_3,
+	.param .b64 Activation_Output_1_devices_param_4,
+	.param .b64 Activation_Output_1_devices_param_5,
+	.param .b32 Activation_Output_1_devices_param_6,
+	.param .b64 Activation_Output_1_devices_param_7,
+	.param .b64 Activation_Output_1_devices_param_8
+)
+;
+// strict definitions
+.visible .func  (.param .align 8 .b8 func_retval0[24]) Activation_Output_1_devices(
+	.param .b64 Activation_Output_1_devices_param_0,
+	.param .b64 Activation_Output_1_devices_param_1,
+	.param .b64 Activation_Output_1_devices_param_2,
+	.param .b32 Activation_Output_1_devices_param_3,
+	.param .b64 Activation_Output_1_devices_param_4,
+	.param .b64 Activation_Output_1_devices_param_5,
+	.param .b32 Activation_Output_1_devices_param_6,
+	.param .b64 Activation_Output_1_devices_param_7,
+	.param .b64 Activation_Output_1_devices_param_8
+)
+{
+	.reg .pred 	%p<53>;
+	.reg .b32 	%r<19>;
+	.reg .b64 	%rd<10>;
+	ld.param.b64 	%rd9, [Activation_Output_1_devices_param_8];
+	ld.param.b64 	%rd8, [Activation_Output_1_devices_param_7];
+	ld.param.b32 	%r18, [Activation_Output_1_devices_param_6];
+	ld.param.b64 	%rd1, [Activation_Output_1_devices_param_5];
+	ld.param.b64 	%rd2, [Activation_Output_1_devices_param_4];
+	ld.param.b32 	%r2, [Activation_Output_1_devices_param_3];
+	setp.eq.f32 	%p1, %r2, 0f40C00000;
+	mul.lo.s64 	%rd3, %rd1, 6;
+	setp.ne.b64 	%p2, %rd1, 0;
+	setp.eq.b64 	%p3, %rd1, 0;
+	setp.eq.b64 	%p4, %rd2, %rd3;
+	and.pred 	%p5, %p3, %p1;
+	and.pred 	%p6, %p2, %p4;
+	or.pred 	%p7, %p5, %p6;
+	not.pred 	%p8, %p7;
+	@!%p8 bra 	$L__BB0_12;
+	setp.eq.f32 	%p9, %r2, 0f3F800000;
+	setp.eq.b64 	%p10, %rd2, %rd1;
+	and.pred 	%p11, %p2, %p10;
+	and.pred 	%p12, %p3, %p9;
+	or.pred 	%p13, %p12, %p11;
+	not.pred 	%p14, %p13;
+	@%p14 bra 	$L__BB0_3;
+	mul.rn.f32 	%r12, %r18, 0fC0000000;
+	mul.rn.f32 	%r13, %r12, 0f3FB8AA3B;
+	ex2.approx.f32 	%r14, %r13;
+	add.rn.f32 	%r15, %r14, 0f3F800000;
+	mov.b32 	%r16, 0f40000000;
+	div.rn.f32 	%r17, %r16, %r15;
+	add.rn.f32 	%r18, %r17, 0fBF800000;
+	mov.b64 	%rd8, 0;
+	mov.b64 	%rd9, %rd8;
+	bra.uni 	$L__BB0_12;
+$L__BB0_3:
+	setp.eq.f32 	%p15, %r2, 0f40000000;
+	shl.b64 	%rd4, %rd1, 1;
+	setp.eq.b64 	%p16, %rd2, %rd4;
+	and.pred 	%p17, %p3, %p15;
+	and.pred 	%p18, %p2, %p16;
+	or.pred 	%p19, %p17, %p18;
+	not.pred 	%p20, %p19;
+	@%p20 bra 	$L__BB0_5;
+	setp.gt.f32 	%p46, %r18, 0f00000000;
+	setp.eq.b64 	%p47, %rd9, 0;
+	setp.ne.b64 	%p48, %rd9, 0;
+	setp.gt.s64 	%p49, %rd8, 0;
+	and.pred 	%p50, %p48, %p49;
+	and.pred 	%p51, %p47, %p46;
+	or.pred 	%p52, %p51, %p50;
+	selp.f32 	%r18, %r18, 0f00000000, %p52;
+	selp.b64 	%rd8, %rd8, 0, %p52;
+	selp.b64 	%rd9, %rd9, 1, %p52;
+	bra.uni 	$L__BB0_12;
+$L__BB0_5:
+	setp.eq.f32 	%p21, %r2, 0f40400000;
+	mul.lo.s64 	%rd5, %rd1, 3;
+	setp.eq.b64 	%p22, %rd2, %rd5;
+	and.pred 	%p23, %p3, %p21;
+	and.pred 	%p24, %p2, %p22;
+	or.pred 	%p25, %p23, %p24;
+	not.pred 	%p26, %p25;
+	@%p26 bra 	$L__BB0_7;
+	setp.gt.f32 	%p39, %r18, 0f00000000;
+	setp.eq.b64 	%p40, %rd9, 0;
+	setp.ne.b64 	%p41, %rd9, 0;
+	setp.gt.s64 	%p42, %rd8, 0;
+	and.pred 	%p43, %p41, %p42;
+	and.pred 	%p44, %p40, %p39;
+	or.pred 	%p45, %p44, %p43;
+	mul.rn.f32 	%r11, %r18, 0f3C23D70A;
+	selp.f32 	%r18, %r18, %r11, %p45;
+	selp.b64 	%rd8, %rd8, 0, %p45;
+	selp.b64 	%rd9, %rd9, 0, %p45;
+	bra.uni 	$L__BB0_12;
+$L__BB0_7:
+	setp.eq.f32 	%p27, %r2, 0f40800000;
+	shl.b64 	%rd6, %rd1, 2;
+	setp.eq.b64 	%p28, %rd2, %rd6;
+	and.pred 	%p29, %p3, %p27;
+	and.pred 	%p30, %p2, %p28;
+	or.pred 	%p31, %p29, %p30;
+	not.pred 	%p32, %p31;
+	@%p32 bra 	$L__BB0_9;
+	mul.rn.f32 	%r7, %r18, 0f3FB8AA3B;
+	ex2.approx.f32 	%r8, %r7;
+	add.rn.f32 	%r9, %r8, 0f3F800000;
+	lg2.approx.f32 	%r10, %r9;
+	mul.rn.f32 	%r18, %r10, 0f3F317218;
+	mov.b64 	%rd8, 0;
+	mov.b64 	%rd9, %rd8;
+	bra.uni 	$L__BB0_12;
+$L__BB0_9:
+	setp.eq.f32 	%p33, %r2, 0f40A00000;
+	mul.lo.s64 	%rd7, %rd1, 5;
+	setp.eq.b64 	%p34, %rd2, %rd7;
+	and.pred 	%p35, %p3, %p33;
+	and.pred 	%p36, %p2, %p34;
+	or.pred 	%p37, %p35, %p36;
+	mov.b32 	%r3, 0f00000000;
+	sub.rn.f32 	%r4, %r3, %r18;
+	mul.rn.f32 	%r5, %r4, 0f3FB8AA3B;
+	ex2.approx.f32 	%r6, %r5;
+	add.rn.f32 	%r1, %r6, 0f3F800000;
+	not.pred 	%p38, %p37;
+	@%p38 bra 	$L__BB0_11;
+	div.rn.f32 	%r18, %r18, %r1;
+	mov.b64 	%rd8, 0;
+	mov.b64 	%rd9, %rd8;
+	bra.uni 	$L__BB0_12;
+$L__BB0_11:
+	rcp.rn.f32 	%r18, %r1;
+	mov.b64 	%rd8, 0;
+	mov.b64 	%rd9, %rd8;
+$L__BB0_12:
+	st.param.b64 	[func_retval0+16], %rd9;
+	st.param.b64 	[func_retval0+8], %rd8;
+	st.param.b32 	[func_retval0], %r18;
+	ret;
+}

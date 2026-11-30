@@ -1,0 +1,1106 @@
+// strict library ptx/sm_80/H3ImageJob needs ptx/sm_80/Strict,
+// strict definitions
+.visible .entry H3ImageJob_Pictured_0_gpu16(
+	.param .u64 H3ImageJob_Pictured_0_gpu16_param_0,
+	.param .u64 .ptr .align 1 H3ImageJob_Pictured_0_gpu16_param_1,
+	.param .u64 .ptr .align 1 H3ImageJob_Pictured_0_gpu16_param_2,
+	.param .u64 .ptr .align 1 H3ImageJob_Pictured_0_gpu16_param_3,
+	.param .u64 H3ImageJob_Pictured_0_gpu16_param_4,
+	.param .u64 H3ImageJob_Pictured_0_gpu16_param_5,
+	.param .u64 H3ImageJob_Pictured_0_gpu16_param_6
+)
+{
+	.reg .pred 	%p<5>;
+	.reg .b16 	%rs<5>;
+	.reg .b32 	%r<12>;
+	.reg .b64 	%rd<35>;
+	ld.param.b64 	%rd6, [H3ImageJob_Pictured_0_gpu16_param_3];
+	ld.param.b64 	%rd5, [H3ImageJob_Pictured_0_gpu16_param_0];
+	cvta.to.global.u64 	%rd1, %rd6;
+	ld.param.b64 	%rd9, [H3ImageJob_Pictured_0_gpu16_param_1];
+	cvta.to.global.u64 	%rd2, %rd9;
+	mov.u32 	%r2, %tid.x;
+	mov.u32 	%r3, %ctaid.x;
+	mov.u32 	%r4, %ntid.x;
+	mad.lo.s32 	%r5, %r3, %r4, %r2;
+	cvt.u64.u32 	%rd3, %r5;
+	setp.le.s64 	%p1, %rd5, %rd3;
+	@%p1 bra 	$L__BB0_15;
+	ld.param.b64 	%rd8, [H3ImageJob_Pictured_0_gpu16_param_6];
+	ld.param.b64 	%rd7, [H3ImageJob_Pictured_0_gpu16_param_5];
+	add.s64 	%rd10, %rd7, -7;
+	setp.gt.u64 	%p2, %rd10, 25;
+	@%p2 bra 	$L__BB0_9;
+	cvt.u32.u64 	%r6, %rd10;
+	$L_brx_0: .branchtargets
+		$L__BB0_7,
+		$L__BB0_8,
+		$L__BB0_6,
+		$L__BB0_9,
+		$L__BB0_9,
+		$L__BB0_9,
+		$L__BB0_9,
+		$L__BB0_9,
+		$L__BB0_9,
+		$L__BB0_4,
+		$L__BB0_3,
+		$L__BB0_9,
+		$L__BB0_9,
+		$L__BB0_9,
+		$L__BB0_9,
+		$L__BB0_9,
+		$L__BB0_9,
+		$L__BB0_9,
+		$L__BB0_9,
+		$L__BB0_9,
+		$L__BB0_9,
+		$L__BB0_9,
+		$L__BB0_9,
+		$L__BB0_9,
+		$L__BB0_9,
+		$L__BB0_5;
+	brx.idx 	%r6, $L_brx_0;
+$L__BB0_7:
+	{
+	.param .b64 	param0;
+	.param .b64 	param1;
+	.param .b32 	retval0;
+	st.param.b64 	[param1], %rd3;
+	st.param.b64 	[param0], %rd6;
+	call.uni (retval0), strict_device_float8_read, (param0, param1);
+	ld.param.b32 	%r8, [retval0];
+	}
+	cvt.f64.f32 	%rd34, %r8;
+	bra.uni 	$L__BB0_10;
+$L__BB0_6:
+	{
+	.param .b64 	param0;
+	.param .b64 	param1;
+	.param .b32 	retval0;
+	st.param.b64 	[param1], %rd3;
+	st.param.b64 	[param0], %rd6;
+	call.uni (retval0), strict_device_byte_read, (param0, param1);
+	ld.param.b32 	%r7, [retval0];
+	}
+	cvt.f64.f32 	%rd34, %r7;
+	bra.uni 	$L__BB0_10;
+$L__BB0_5:
+	shl.b64 	%rd20, %rd3, 2;
+	add.s64 	%rd21, %rd1, %rd20;
+	ld.global.b32 	%r10, [%rd21];
+	cvt.f64.f32 	%rd34, %r10;
+	bra.uni 	$L__BB0_10;
+$L__BB0_9:
+	shl.b64 	%rd26, %rd3, 3;
+	add.s64 	%rd27, %rd1, %rd26;
+	ld.global.b64 	%rd34, [%rd27];
+	bra.uni 	$L__BB0_10;
+$L__BB0_8:
+	add.s64 	%rd11, %rd1, %rd3;
+	ld.global.s8 	%rs1, [%rd11];
+	cvt.rn.f64.s16 	%rd12, %rs1;
+	add.s64 	%rd13, %rd5, 3;
+	and.b64 	%rd14, %rd13, -4;
+	add.s64 	%rd15, %rd1, %rd14;
+	shr.u64 	%rd16, %rd3, 3;
+	and.b64 	%rd17, %rd16, 536870908;
+	add.s64 	%rd18, %rd15, %rd17;
+	ld.global.b32 	%r9, [%rd18];
+	cvt.f64.f32 	%rd19, %r9;
+	mul.rn.f64 	%rd34, %rd12, %rd19;
+	bra.uni 	$L__BB0_10;
+$L__BB0_4:
+	shl.b64 	%rd22, %rd3, 1;
+	add.s64 	%rd23, %rd1, %rd22;
+	ld.global.b16 	%rs2, [%rd23];
+	cvt.f64.f16 	%rd34, %rs2;
+	bra.uni 	$L__BB0_10;
+$L__BB0_3:
+	shl.b64 	%rd24, %rd3, 1;
+	add.s64 	%rd25, %rd1, %rd24;
+	ld.global.b16 	%rs3, [%rd25];
+	cvt.f32.bf16 	%r11, %rs3;
+	cvt.f64.f32 	%rd34, %r11;
+$L__BB0_10:
+	mul.rn.f64 	%rd4, %rd34, 0d3FB0000000000000;
+	setp.ne.b64 	%p3, %rd8, 64;
+	@%p3 bra 	$L__BB0_12;
+	shl.b64 	%rd32, %rd3, 3;
+	add.s64 	%rd33, %rd2, %rd32;
+	st.global.b64 	[%rd33], %rd4;
+	bra.uni 	$L__BB0_15;
+$L__BB0_12:
+	cvt.rn.f32.f64 	%r1, %rd4;
+	setp.ne.b64 	%p4, %rd8, 17;
+	@%p4 bra 	$L__BB0_14;
+	cvt.rn.bf16.f32 	%rs4, %r1;
+	shl.b64 	%rd30, %rd3, 1;
+	add.s64 	%rd31, %rd2, %rd30;
+	st.global.b16 	[%rd31], %rs4;
+	bra.uni 	$L__BB0_15;
+$L__BB0_14:
+	shl.b64 	%rd28, %rd3, 2;
+	add.s64 	%rd29, %rd2, %rd28;
+	st.global.b32 	[%rd29], %r1;
+$L__BB0_15:
+	ret;
+}
+.visible .entry H3ImageJob_Pictured_0_gpu16s(
+	.param .u64 H3ImageJob_Pictured_0_gpu16s_param_0,
+	.param .u64 .ptr .align 1 H3ImageJob_Pictured_0_gpu16s_param_1,
+	.param .u64 .ptr .align 1 H3ImageJob_Pictured_0_gpu16s_param_2,
+	.param .u64 .ptr .align 1 H3ImageJob_Pictured_0_gpu16s_param_3,
+	.param .u64 H3ImageJob_Pictured_0_gpu16s_param_4,
+	.param .u64 H3ImageJob_Pictured_0_gpu16s_param_5,
+	.param .u64 H3ImageJob_Pictured_0_gpu16s_param_6
+)
+{
+	.reg .pred 	%p<17>;
+	.reg .b16 	%rs<12>;
+	.reg .b32 	%r<69>;
+	.reg .b64 	%rd<90>;
+	ld.param.b64 	%rd9, [H3ImageJob_Pictured_0_gpu16s_param_3];
+	ld.param.b64 	%rd8, [H3ImageJob_Pictured_0_gpu16s_param_0];
+	cvta.to.global.u64 	%rd1, %rd9;
+	ld.param.b64 	%rd12, [H3ImageJob_Pictured_0_gpu16s_param_1];
+	cvta.to.global.u64 	%rd2, %rd12;
+	mov.u32 	%r2, %tid.x;
+	mov.u32 	%r3, %ctaid.x;
+	mov.u32 	%r4, %ntid.x;
+	mad.lo.s32 	%r5, %r3, %r4, %r2;
+	cvt.u64.u32 	%rd3, %r5;
+	setp.le.s64 	%p1, %rd8, %rd3;
+	@%p1 bra 	$L__BB0_19;
+	ld.param.b64 	%rd11, [H3ImageJob_Pictured_0_gpu16s_param_6];
+	ld.param.b64 	%rd10, [H3ImageJob_Pictured_0_gpu16s_param_5];
+	setp.eq.b64 	%p2, %rd10, 16;
+	@%p2 bra 	$L__BB0_6;
+	setp.eq.b64 	%p3, %rd10, 17;
+	@%p3 bra 	$L__BB0_5;
+	setp.ne.b64 	%p4, %rd10, 32;
+	@%p4 bra 	$L__BB0_7;
+	shl.b64 	%rd17, %rd3, 2;
+	add.s64 	%rd18, %rd1, %rd17;
+	ld.global.b32 	%r68, [%rd18];
+	bra.uni 	$L__BB0_16;
+$L__BB0_5:
+	shl.b64 	%rd15, %rd3, 1;
+	add.s64 	%rd16, %rd1, %rd15;
+	ld.global.b16 	%rs2, [%rd16];
+	cvt.f32.bf16 	%r68, %rs2;
+	bra.uni 	$L__BB0_16;
+$L__BB0_6:
+	shl.b64 	%rd13, %rd3, 1;
+	add.s64 	%rd14, %rd1, %rd13;
+	ld.global.b16 	%rs1, [%rd14];
+	cvt.f32.f16 	%r68, %rs1;
+$L__BB0_16:
+	mul.rn.f32 	%r1, %r68, 0f3D800000;
+	setp.ne.b64 	%p16, %rd11, 17;
+	@%p16 bra 	$L__BB0_18;
+	cvt.rn.bf16.f32 	%rs11, %r1;
+	shl.b64 	%rd88, %rd3, 1;
+	add.s64 	%rd89, %rd2, %rd88;
+	st.global.b16 	[%rd89], %rs11;
+	bra.uni 	$L__BB0_19;
+$L__BB0_18:
+	shl.b64 	%rd86, %rd3, 2;
+	add.s64 	%rd87, %rd2, %rd86;
+	st.global.b32 	[%rd87], %r1;
+$L__BB0_19:
+	ret;
+$L__BB0_7:
+	add.s64 	%rd31, %rd10, -3;
+	setp.gt.u64 	%p8, %rd31, 6;
+	@%p8 bra 	$L__BB0_15;
+	setp.eq.b64 	%p5, %rd10, 4;
+	setp.eq.b64 	%p6, %rd10, 6;
+	add.s64 	%rd19, %rd8, 255;
+	shr.u64 	%rd20, %rd19, 8;
+	mul.lo.s64 	%rd21, %rd20, 144;
+	mul.lo.s64 	%rd22, %rd20, 208;
+	add.s64 	%rd23, %rd8, 127;
+	shr.u64 	%rd24, %rd23, 7;
+	setp.eq.b64 	%p7, %rd10, 3;
+	mul.lo.s64 	%rd25, %rd24, 28;
+	add.s64 	%rd26, %rd8, 3;
+	and.b64 	%rd27, %rd26, -4;
+	selp.b64 	%rd28, %rd25, %rd27, %p7;
+	selp.b64 	%rd29, %rd22, %rd28, %p6;
+	selp.b64 	%rd30, %rd21, %rd29, %p5;
+	add.s64 	%rd4, %rd1, %rd30;
+	shr.u64 	%rd5, %rd3, 8;
+	and.b64 	%rd6, %rd3, 255;
+	and.b64 	%rd7, %rd3, 31;
+	cvt.u32.u64 	%r6, %rd31;
+	$L_brx_0: .branchtargets
+		$L__BB0_10,
+		$L__BB0_13,
+		$L__BB0_15,
+		$L__BB0_14,
+		$L__BB0_12,
+		$L__BB0_9,
+		$L__BB0_11;
+	brx.idx 	%r6, $L_brx_0;
+$L__BB0_10:
+	shr.u64 	%rd32, %rd3, 7;
+	and.b64 	%rd33, %rd3, 127;
+	mad.lo.s64 	%rd34, %rd32, 28, %rd1;
+	setp.lt.u64 	%p9, %rd33, 80;
+	setp.gt.u64 	%p10, %rd33, 119;
+	and.b64 	%rd35, %rd3, 15;
+	bfe.u64 	%rd36, %rd3, 4, 3;
+	and.b64 	%rd37, %rd3, 7;
+	or.b64 	%rd38, %rd37, 16;
+	bfe.u64 	%rd39, %rd3, 3, 4;
+	add.s64 	%rd40, %rd39, 4294967286;
+	and.b64 	%rd41, %rd3, 1;
+	or.b64 	%rd42, %rd41, 24;
+	bfe.u64 	%rd43, %rd3, 1, 6;
+	add.s64 	%rd44, %rd43, 4294967236;
+	selp.b64 	%rd45, %rd42, %rd38, %p10;
+	selp.b64 	%rd46, %rd44, %rd40, %p10;
+	selp.b64 	%rd47, %rd35, %rd45, %p9;
+	selp.b64 	%rd48, %rd36, %rd46, %p9;
+	cvt.u32.u64 	%r7, %rd48;
+	add.s64 	%rd49, %rd34, %rd47;
+	setp.eq.b32 	%p11, %r7, 1;
+	setp.eq.b32 	%p12, %r7, 2;
+	setp.eq.b32 	%p13, %r7, 3;
+	setp.eq.b32 	%p14, %r7, 0;
+	selp.b32 	%r8, 27, 81, %p13;
+	selp.b32 	%r9, 9, %r8, %p12;
+	selp.b32 	%r10, 3, %r9, %p11;
+	selp.b32 	%r11, 1, %r10, %p14;
+	ld.global.b8 	%r12, [%rd49];
+	mul.lo.s32 	%r13, %r11, %r12;
+	and.b32 	%r14, %r13, 255;
+	mul.lo.s32 	%r15, %r14, 3;
+	shr.u32 	%r16, %r15, 8;
+	cvt.u16.u32 	%rs3, %r16;
+	add.s16 	%rs4, %rs3, -1;
+	cvt.rn.f32.s16 	%r17, %rs4;
+	ld.global.b16 	%rs5, [%rd34+26];
+	cvt.f32.f16 	%r18, %rs5;
+	mul.rn.f32 	%r68, %r18, %r17;
+	bra.uni 	$L__BB0_16;
+$L__BB0_14:
+	mad.lo.s64 	%rd50, %rd5, 208, %rd1;
+	shr.u64 	%rd51, %rd6, 7;
+	and.b64 	%rd52, %rd3, 32;
+	shl.b64 	%rd53, %rd51, 6;
+	add.s64 	%rd54, %rd50, %rd53;
+	add.s64 	%rd55, %rd54, %rd52;
+	add.s64 	%rd56, %rd55, %rd7;
+	ld.global.b8 	%r19, [%rd56];
+	shr.u64 	%rd57, %rd3, 4;
+	cvt.u32.u64 	%r20, %rd57;
+	and.b32 	%r21, %r20, 4;
+	shr.u32 	%r22, %r19, %r21;
+	and.b32 	%r23, %r22, 15;
+	shl.b64 	%rd58, %rd51, 5;
+	add.s64 	%rd59, %rd50, %rd58;
+	add.s64 	%rd60, %rd59, %rd7;
+	ld.global.b8 	%r24, [%rd60+128];
+	and.b64 	%rd61, %rd57, 6;
+	cvt.u32.u64 	%r25, %rd61;
+	shr.u32 	%r26, %r24, %r25;
+	shl.b32 	%r27, %r26, 4;
+	and.b32 	%r28, %r27, 48;
+	or.b32 	%r29, %r28, %r23;
+	add.s32 	%r30, %r29, -32;
+	cvt.rn.f32.s32 	%r31, %r30;
+	shl.b64 	%rd62, %rd51, 3;
+	shr.u64 	%rd63, %rd7, 4;
+	add.s64 	%rd64, %rd50, %rd62;
+	add.s64 	%rd65, %rd64, %rd63;
+	add.s64 	%rd66, %rd65, %rd61;
+	ld.global.s8 	%rs6, [%rd66+192];
+	cvt.rn.f32.s16 	%r32, %rs6;
+	shl.b64 	%rd67, %rd5, 1;
+	add.s64 	%rd68, %rd4, %rd67;
+	ld.global.b16 	%rs7, [%rd68];
+	cvt.f32.f16 	%r33, %rs7;
+	mul.rn.f32 	%r34, %r32, %r33;
+	mul.rn.f32 	%r68, %r34, %r31;
+	bra.uni 	$L__BB0_16;
+$L__BB0_11:
+	{
+	.param .b64 	param0;
+	.param .b64 	param1;
+	.param .b32 	retval0;
+	st.param.b64 	[param1], %rd3;
+	st.param.b64 	[param0], %rd9;
+	call.uni (retval0), strict_device_byte_read, (param0, param1);
+	ld.param.b32 	%r68, [retval0];
+	}
+	bra.uni 	$L__BB0_16;
+$L__BB0_15:
+	shl.b64 	%rd83, %rd3, 3;
+	add.s64 	%rd84, %rd1, %rd83;
+	ld.global.b64 	%rd85, [%rd84];
+	cvt.rn.f32.f64 	%r68, %rd85;
+	bra.uni 	$L__BB0_16;
+$L__BB0_13:
+	mad.lo.s64 	%rd69, %rd5, 144, %rd1;
+	ld.global.v2.b16 	{%rs8, %rs9}, [%rd69];
+	cvt.f32.f16 	%r35, %rs8;
+	cvt.f32.f16 	%r36, %rs9;
+	shr.u64 	%rd70, %rd6, 5;
+	setp.lt.u64 	%p15, %rd6, 128;
+	add.s64 	%rd71, %rd70, -4;
+	selp.b64 	%rd72, %rd70, %rd71, %p15;
+	add.s64 	%rd73, %rd69, %rd70;
+	ld.global.b8 	%r37, [%rd73+4];
+	ld.global.b8 	%r38, [%rd73+8];
+	add.s64 	%rd74, %rd69, %rd72;
+	ld.global.b8 	%r39, [%rd74+4];
+	and.b32 	%r40, %r37, 63;
+	and.b32 	%r41, %r38, 63;
+	and.b32 	%r42, %r38, 15;
+	shr.u32 	%r43, %r39, 2;
+	and.b32 	%r44, %r43, 48;
+	or.b32 	%r45, %r42, %r44;
+	shr.u32 	%r46, %r38, 4;
+	shr.u32 	%r47, %r37, 2;
+	and.b32 	%r48, %r47, 48;
+	or.b32 	%r49, %r46, %r48;
+	selp.b32 	%r50, %r40, %r45, %p15;
+	selp.b32 	%r51, %r41, %r49, %p15;
+	or.b32 	%r52, %r50, 1258291200;
+	add.rn.f32 	%r53, %r52, 0fCB000000;
+	or.b32 	%r54, %r51, 1258291200;
+	add.rn.f32 	%r55, %r54, 0fCB000000;
+	shr.u64 	%rd75, %rd3, 1;
+	and.b64 	%rd76, %rd75, 96;
+	add.s64 	%rd77, %rd69, %rd76;
+	add.s64 	%rd78, %rd77, %rd7;
+	ld.global.b8 	%r56, [%rd78+16];
+	cvt.u32.u64 	%r57, %rd6;
+	shr.u32 	%r58, %r57, 3;
+	and.b32 	%r59, %r58, 4;
+	shr.u32 	%r60, %r56, %r59;
+	and.b32 	%r61, %r60, 15;
+	cvt.rn.f32.u32 	%r62, %r61;
+	mul.rn.f32 	%r63, %r53, %r35;
+	mul.rn.f32 	%r64, %r55, %r36;
+	mul.rn.f32 	%r65, %r63, %r62;
+	sub.rn.f32 	%r68, %r65, %r64;
+	bra.uni 	$L__BB0_16;
+$L__BB0_12:
+	{
+	.param .b64 	param0;
+	.param .b64 	param1;
+	.param .b32 	retval0;
+	st.param.b64 	[param1], %rd3;
+	st.param.b64 	[param0], %rd9;
+	call.uni (retval0), strict_device_float8_read, (param0, param1);
+	ld.param.b32 	%r68, [retval0];
+	}
+	bra.uni 	$L__BB0_16;
+$L__BB0_9:
+	add.s64 	%rd79, %rd1, %rd3;
+	ld.global.s8 	%rs10, [%rd79];
+	cvt.rn.f32.s16 	%r66, %rs10;
+	shr.u64 	%rd80, %rd3, 3;
+	and.b64 	%rd81, %rd80, 536870908;
+	add.s64 	%rd82, %rd4, %rd81;
+	ld.global.b32 	%r67, [%rd82];
+	mul.rn.f32 	%r68, %r67, %r66;
+	bra.uni 	$L__BB0_16;
+}
+.visible .entry H3ImageJob_Interleave_2_gpu4(
+	.param .u64 H3ImageJob_Interleave_2_gpu4_param_0,
+	.param .u64 .ptr .align 1 H3ImageJob_Interleave_2_gpu4_param_1,
+	.param .u64 .ptr .align 1 H3ImageJob_Interleave_2_gpu4_param_2,
+	.param .u64 .ptr .align 1 H3ImageJob_Interleave_2_gpu4_param_3,
+	.param .u64 H3ImageJob_Interleave_2_gpu4_param_4,
+	.param .u64 H3ImageJob_Interleave_2_gpu4_param_5,
+	.param .f64 H3ImageJob_Interleave_2_gpu4_param_6,
+	.param .u64 .ptr .align 1 H3ImageJob_Interleave_2_gpu4_param_7,
+	.param .u64 H3ImageJob_Interleave_2_gpu4_param_8,
+	.param .u64 H3ImageJob_Interleave_2_gpu4_param_9,
+	.param .u64 H3ImageJob_Interleave_2_gpu4_param_10
+)
+{
+	.reg .pred 	%p<6>;
+	.reg .b16 	%rs<5>;
+	.reg .b32 	%r<13>;
+	.reg .b64 	%rd<46>;
+	ld.param.b64 	%rd7, [H3ImageJob_Interleave_2_gpu4_param_7];
+	ld.param.b64 	%rd11, [H3ImageJob_Interleave_2_gpu4_param_0];
+	ld.param.b64 	%rd12, [H3ImageJob_Interleave_2_gpu4_param_2];
+	cvta.to.global.u64 	%rd1, %rd12;
+	ld.param.b64 	%rd13, [H3ImageJob_Interleave_2_gpu4_param_1];
+	cvta.to.global.u64 	%rd2, %rd7;
+	cvta.to.global.u64 	%rd3, %rd13;
+	mov.u32 	%r2, %tid.x;
+	mov.u32 	%r3, %ctaid.x;
+	mov.u32 	%r4, %ntid.x;
+	mad.lo.s32 	%r5, %r3, %r4, %r2;
+	cvt.u64.u32 	%rd4, %r5;
+	setp.le.s64 	%p1, %rd11, %rd4;
+	@%p1 bra 	$L__BB0_17;
+	ld.param.b64 	%rd10, [H3ImageJob_Interleave_2_gpu4_param_10];
+	ld.param.b64 	%rd8, [H3ImageJob_Interleave_2_gpu4_param_8];
+	ld.param.b64 	%rd6, [H3ImageJob_Interleave_2_gpu4_param_6];
+	cvt.u32.u64 	%r6, %rd4;
+	cvt.rn.f64.s32 	%rd14, %r6;
+	div.rn.f64 	%rd15, %rd14, 0d4008000000000000;
+	cvt.rzi.f64.f64 	%rd16, %rd15;
+	fma.rn.f64 	%rd17, %rd16, 0dC008000000000000, %rd14;
+	mul.rn.f64 	%rd18, %rd17, %rd6;
+	cvt.rmi.f64.f64 	%rd19, %rd15;
+	add.rn.f64 	%rd20, %rd19, %rd18;
+	cvt.rzi.s64.f64 	%rd5, %rd20;
+	setp.gt.u64 	%p2, %rd8, %rd5;
+	@!%p2 bra 	$L__BB0_2;
+	ld.param.b64 	%rd9, [H3ImageJob_Interleave_2_gpu4_param_9];
+	add.s64 	%rd21, %rd9, -7;
+	setp.gt.u64 	%p3, %rd21, 25;
+	@%p3 bra 	$L__BB0_11;
+	cvt.u32.u64 	%r7, %rd21;
+	$L_brx_0: .branchtargets
+		$L__BB0_9,
+		$L__BB0_10,
+		$L__BB0_8,
+		$L__BB0_11,
+		$L__BB0_11,
+		$L__BB0_11,
+		$L__BB0_11,
+		$L__BB0_11,
+		$L__BB0_11,
+		$L__BB0_6,
+		$L__BB0_5,
+		$L__BB0_11,
+		$L__BB0_11,
+		$L__BB0_11,
+		$L__BB0_11,
+		$L__BB0_11,
+		$L__BB0_11,
+		$L__BB0_11,
+		$L__BB0_11,
+		$L__BB0_11,
+		$L__BB0_11,
+		$L__BB0_11,
+		$L__BB0_11,
+		$L__BB0_11,
+		$L__BB0_11,
+		$L__BB0_7;
+	brx.idx 	%r7, $L_brx_0;
+$L__BB0_9:
+	{
+	.param .b64 	param0;
+	.param .b64 	param1;
+	.param .b32 	retval0;
+	st.param.b64 	[param1], %rd5;
+	st.param.b64 	[param0], %rd7;
+	call.uni (retval0), strict_device_float8_read, (param0, param1);
+	ld.param.b32 	%r9, [retval0];
+	}
+	cvt.f64.f32 	%rd45, %r9;
+	bra.uni 	$L__BB0_12;
+$L__BB0_2:
+	st.global.b32 	[%rd1+4], 0;
+	st.global.b32 	[%rd1], 1;
+	mov.b64 	%rd45, 0d0000000000000000;
+$L__BB0_12:
+	setp.ne.b64 	%p4, %rd10, 64;
+	@%p4 bra 	$L__BB0_14;
+	shl.b64 	%rd43, %rd4, 3;
+	add.s64 	%rd44, %rd3, %rd43;
+	st.global.b64 	[%rd44], %rd45;
+	bra.uni 	$L__BB0_17;
+$L__BB0_14:
+	cvt.rn.f32.f64 	%r1, %rd45;
+	setp.ne.b64 	%p5, %rd10, 17;
+	@%p5 bra 	$L__BB0_16;
+	cvt.rn.bf16.f32 	%rs4, %r1;
+	shl.b64 	%rd41, %rd4, 1;
+	add.s64 	%rd42, %rd3, %rd41;
+	st.global.b16 	[%rd42], %rs4;
+	bra.uni 	$L__BB0_17;
+$L__BB0_16:
+	shl.b64 	%rd39, %rd4, 2;
+	add.s64 	%rd40, %rd3, %rd39;
+	st.global.b32 	[%rd40], %r1;
+$L__BB0_17:
+	ret;
+$L__BB0_8:
+	{
+	.param .b64 	param0;
+	.param .b64 	param1;
+	.param .b32 	retval0;
+	st.param.b64 	[param1], %rd5;
+	st.param.b64 	[param0], %rd7;
+	call.uni (retval0), strict_device_byte_read, (param0, param1);
+	ld.param.b32 	%r8, [retval0];
+	}
+	cvt.f64.f32 	%rd45, %r8;
+	bra.uni 	$L__BB0_12;
+$L__BB0_7:
+	shl.b64 	%rd31, %rd5, 2;
+	add.s64 	%rd32, %rd2, %rd31;
+	ld.global.b32 	%r11, [%rd32];
+	cvt.f64.f32 	%rd45, %r11;
+	bra.uni 	$L__BB0_12;
+$L__BB0_11:
+	shl.b64 	%rd37, %rd5, 3;
+	add.s64 	%rd38, %rd2, %rd37;
+	ld.global.b64 	%rd45, [%rd38];
+	bra.uni 	$L__BB0_12;
+$L__BB0_10:
+	add.s64 	%rd22, %rd2, %rd5;
+	ld.global.s8 	%rs1, [%rd22];
+	cvt.rn.f64.s16 	%rd23, %rs1;
+	add.s64 	%rd24, %rd8, 3;
+	and.b64 	%rd25, %rd24, -4;
+	add.s64 	%rd26, %rd2, %rd25;
+	shr.u64 	%rd27, %rd5, 3;
+	and.b64 	%rd28, %rd27, 2305843009213693948;
+	add.s64 	%rd29, %rd26, %rd28;
+	ld.global.b32 	%r10, [%rd29];
+	cvt.f64.f32 	%rd30, %r10;
+	mul.rn.f64 	%rd45, %rd23, %rd30;
+	bra.uni 	$L__BB0_12;
+$L__BB0_6:
+	shl.b64 	%rd33, %rd5, 1;
+	add.s64 	%rd34, %rd2, %rd33;
+	ld.global.b16 	%rs2, [%rd34];
+	cvt.f64.f16 	%rd45, %rs2;
+	bra.uni 	$L__BB0_12;
+$L__BB0_5:
+	shl.b64 	%rd35, %rd5, 1;
+	add.s64 	%rd36, %rd2, %rd35;
+	ld.global.b16 	%rs3, [%rd36];
+	cvt.f32.bf16 	%r12, %rs3;
+	cvt.f64.f32 	%rd45, %r12;
+	bra.uni 	$L__BB0_12;
+}
+.visible .entry H3ImageJob_Interleave_2_gpu4s(
+	.param .u64 H3ImageJob_Interleave_2_gpu4s_param_0,
+	.param .u64 .ptr .align 1 H3ImageJob_Interleave_2_gpu4s_param_1,
+	.param .u64 .ptr .align 1 H3ImageJob_Interleave_2_gpu4s_param_2,
+	.param .u64 .ptr .align 1 H3ImageJob_Interleave_2_gpu4s_param_3,
+	.param .u64 H3ImageJob_Interleave_2_gpu4s_param_4,
+	.param .u64 H3ImageJob_Interleave_2_gpu4s_param_5,
+	.param .f64 H3ImageJob_Interleave_2_gpu4s_param_6,
+	.param .u64 .ptr .align 1 H3ImageJob_Interleave_2_gpu4s_param_7,
+	.param .u64 H3ImageJob_Interleave_2_gpu4s_param_8,
+	.param .u64 H3ImageJob_Interleave_2_gpu4s_param_9,
+	.param .u64 H3ImageJob_Interleave_2_gpu4s_param_10,
+	.param .u64 H3ImageJob_Interleave_2_gpu4s_param_11,
+	.param .u64 H3ImageJob_Interleave_2_gpu4s_param_12
+)
+{
+	.reg .pred 	%p<20>;
+	.reg .b16 	%rs<12>;
+	.reg .b32 	%r<80>;
+	.reg .b64 	%rd<101>;
+	ld.param.b64 	%rd11, [H3ImageJob_Interleave_2_gpu4s_param_7];
+	ld.param.b64 	%rd16, [H3ImageJob_Interleave_2_gpu4s_param_0];
+	ld.param.b64 	%rd17, [H3ImageJob_Interleave_2_gpu4s_param_2];
+	cvta.to.global.u64 	%rd1, %rd17;
+	ld.param.b64 	%rd18, [H3ImageJob_Interleave_2_gpu4s_param_1];
+	cvta.to.global.u64 	%rd2, %rd11;
+	cvta.to.global.u64 	%rd3, %rd18;
+	mov.u32 	%r1, %tid.x;
+	mov.u32 	%r2, %ctaid.x;
+	mov.u32 	%r3, %ntid.x;
+	mad.lo.s32 	%r4, %r2, %r3, %r1;
+	cvt.u64.u32 	%rd4, %r4;
+	setp.le.s64 	%p1, %rd16, %rd4;
+	@%p1 bra 	$L__BB0_23;
+	ld.param.b64 	%rd15, [H3ImageJob_Interleave_2_gpu4s_param_11];
+	ld.param.b64 	%rd12, [H3ImageJob_Interleave_2_gpu4s_param_8];
+	cvt.u32.u64 	%r5, %rd4;
+	setp.ne.b64 	%p2, %rd15, -9223372036854775808;
+	setp.eq.b64 	%p3, %rd15, -9223372036854775808;
+	mul.hi.u32 	%r6, %r5, -1431655765;
+	shr.u32 	%r7, %r6, 1;
+	cvt.u64.u32 	%rd19, %r7;
+	mad.lo.s64 	%rd20, %rd19, -3, %rd4;
+	shr.s64 	%rd21, %rd20, 63;
+	add.s64 	%rd22, %rd21, %rd19;
+	selp.b64 	%rd23, 0, %rd22, %p3;
+	mad.lo.s64 	%rd5, %rd15, %rd20, %rd23;
+	@%p2 bra 	$L__BB0_3;
+	ld.param.b64 	%rd10, [H3ImageJob_Interleave_2_gpu4s_param_6];
+	cvt.rn.f32.s32 	%r8, %r5;
+	div.rn.f32 	%r9, %r8, 0f40400000;
+	cvt.rzi.f32.f32 	%r10, %r9;
+	fma.rn.f32 	%r11, %r10, 0fC0400000, %r8;
+	cvt.rn.f32.f64 	%r12, %rd10;
+	mul.rn.f32 	%r13, %r11, %r12;
+	cvt.rmi.f32.f32 	%r14, %r9;
+	add.rn.f32 	%r15, %r14, %r13;
+	cvt.rzi.s32.f32 	%r16, %r15;
+	cvt.s64.s32 	%rd5, %r16;
+$L__BB0_3:
+	ld.param.b64 	%rd14, [H3ImageJob_Interleave_2_gpu4s_param_10];
+	setp.lt.u64 	%p4, %rd5, %rd12;
+	@!%p4 bra 	$L__BB0_4;
+	ld.param.b64 	%rd13, [H3ImageJob_Interleave_2_gpu4s_param_9];
+	setp.eq.b64 	%p5, %rd13, 16;
+	@%p5 bra 	$L__BB0_10;
+	setp.eq.b64 	%p6, %rd13, 17;
+	@%p6 bra 	$L__BB0_9;
+	setp.ne.b64 	%p7, %rd13, 32;
+	@%p7 bra 	$L__BB0_11;
+	shl.b64 	%rd28, %rd5, 2;
+	add.s64 	%rd29, %rd2, %rd28;
+	ld.global.b32 	%r79, [%rd29];
+	bra.uni 	$L__BB0_20;
+$L__BB0_4:
+	st.global.b32 	[%rd1+4], 0;
+	st.global.b32 	[%rd1], 1;
+	mov.b32 	%r79, 0f00000000;
+$L__BB0_20:
+	setp.ne.b64 	%p19, %rd14, 17;
+	@%p19 bra 	$L__BB0_22;
+	cvt.rn.bf16.f32 	%rs11, %r79;
+	shl.b64 	%rd99, %rd4, 1;
+	add.s64 	%rd100, %rd3, %rd99;
+	st.global.b16 	[%rd100], %rs11;
+	bra.uni 	$L__BB0_23;
+$L__BB0_22:
+	shl.b64 	%rd97, %rd4, 2;
+	add.s64 	%rd98, %rd3, %rd97;
+	st.global.b32 	[%rd98], %r79;
+$L__BB0_23:
+	ret;
+$L__BB0_9:
+	shl.b64 	%rd26, %rd5, 1;
+	add.s64 	%rd27, %rd2, %rd26;
+	ld.global.b16 	%rs2, [%rd27];
+	cvt.f32.bf16 	%r79, %rs2;
+	bra.uni 	$L__BB0_20;
+$L__BB0_10:
+	shl.b64 	%rd24, %rd5, 1;
+	add.s64 	%rd25, %rd2, %rd24;
+	ld.global.b16 	%rs1, [%rd25];
+	cvt.f32.f16 	%r79, %rs1;
+	bra.uni 	$L__BB0_20;
+$L__BB0_11:
+	add.s64 	%rd42, %rd13, -3;
+	setp.gt.u64 	%p11, %rd42, 6;
+	@%p11 bra 	$L__BB0_19;
+	setp.eq.b64 	%p8, %rd13, 4;
+	setp.eq.b64 	%p9, %rd13, 6;
+	add.s64 	%rd30, %rd12, 255;
+	shr.u64 	%rd31, %rd30, 8;
+	mul.lo.s64 	%rd32, %rd31, 144;
+	mul.lo.s64 	%rd33, %rd31, 208;
+	add.s64 	%rd34, %rd12, 127;
+	shr.u64 	%rd35, %rd34, 7;
+	setp.eq.b64 	%p10, %rd13, 3;
+	mul.lo.s64 	%rd36, %rd35, 28;
+	add.s64 	%rd37, %rd12, 3;
+	and.b64 	%rd38, %rd37, -4;
+	selp.b64 	%rd39, %rd36, %rd38, %p10;
+	selp.b64 	%rd40, %rd33, %rd39, %p9;
+	selp.b64 	%rd41, %rd32, %rd40, %p8;
+	add.s64 	%rd6, %rd2, %rd41;
+	shr.u64 	%rd7, %rd5, 8;
+	and.b64 	%rd8, %rd5, 255;
+	and.b64 	%rd9, %rd5, 31;
+	cvt.u32.u64 	%r17, %rd42;
+	$L_brx_0: .branchtargets
+		$L__BB0_14,
+		$L__BB0_17,
+		$L__BB0_19,
+		$L__BB0_18,
+		$L__BB0_16,
+		$L__BB0_13,
+		$L__BB0_15;
+	brx.idx 	%r17, $L_brx_0;
+$L__BB0_14:
+	shr.u64 	%rd43, %rd5, 7;
+	and.b64 	%rd44, %rd5, 127;
+	mad.lo.s64 	%rd45, %rd43, 28, %rd2;
+	setp.lt.u64 	%p12, %rd44, 80;
+	setp.gt.u64 	%p13, %rd44, 119;
+	and.b64 	%rd46, %rd5, 15;
+	bfe.u64 	%rd47, %rd5, 4, 3;
+	and.b64 	%rd48, %rd5, 7;
+	or.b64 	%rd49, %rd48, 16;
+	bfe.u64 	%rd50, %rd5, 3, 4;
+	add.s64 	%rd51, %rd50, 4294967286;
+	and.b64 	%rd52, %rd5, 1;
+	or.b64 	%rd53, %rd52, 24;
+	bfe.u64 	%rd54, %rd5, 1, 6;
+	add.s64 	%rd55, %rd54, 4294967236;
+	selp.b64 	%rd56, %rd53, %rd49, %p13;
+	selp.b64 	%rd57, %rd55, %rd51, %p13;
+	selp.b64 	%rd58, %rd46, %rd56, %p12;
+	selp.b64 	%rd59, %rd47, %rd57, %p12;
+	cvt.u32.u64 	%r18, %rd59;
+	add.s64 	%rd60, %rd45, %rd58;
+	setp.eq.b32 	%p14, %r18, 1;
+	setp.eq.b32 	%p15, %r18, 2;
+	setp.eq.b32 	%p16, %r18, 3;
+	setp.eq.b32 	%p17, %r18, 0;
+	selp.b32 	%r19, 27, 81, %p16;
+	selp.b32 	%r20, 9, %r19, %p15;
+	selp.b32 	%r21, 3, %r20, %p14;
+	selp.b32 	%r22, 1, %r21, %p17;
+	ld.global.b8 	%r23, [%rd60];
+	mul.lo.s32 	%r24, %r22, %r23;
+	and.b32 	%r25, %r24, 255;
+	mul.lo.s32 	%r26, %r25, 3;
+	shr.u32 	%r27, %r26, 8;
+	cvt.u16.u32 	%rs3, %r27;
+	add.s16 	%rs4, %rs3, -1;
+	cvt.rn.f32.s16 	%r28, %rs4;
+	ld.global.b16 	%rs5, [%rd45+26];
+	cvt.f32.f16 	%r29, %rs5;
+	mul.rn.f32 	%r79, %r29, %r28;
+	bra.uni 	$L__BB0_20;
+$L__BB0_18:
+	mad.lo.s64 	%rd61, %rd7, 208, %rd2;
+	shr.u64 	%rd62, %rd8, 7;
+	and.b64 	%rd63, %rd5, 32;
+	shl.b64 	%rd64, %rd62, 6;
+	add.s64 	%rd65, %rd61, %rd64;
+	add.s64 	%rd66, %rd65, %rd63;
+	add.s64 	%rd67, %rd66, %rd9;
+	ld.global.b8 	%r30, [%rd67];
+	shr.u64 	%rd68, %rd5, 4;
+	cvt.u32.u64 	%r31, %rd68;
+	and.b32 	%r32, %r31, 4;
+	shr.u32 	%r33, %r30, %r32;
+	and.b32 	%r34, %r33, 15;
+	shl.b64 	%rd69, %rd62, 5;
+	add.s64 	%rd70, %rd61, %rd69;
+	add.s64 	%rd71, %rd70, %rd9;
+	ld.global.b8 	%r35, [%rd71+128];
+	and.b64 	%rd72, %rd68, 6;
+	cvt.u32.u64 	%r36, %rd72;
+	shr.u32 	%r37, %r35, %r36;
+	shl.b32 	%r38, %r37, 4;
+	and.b32 	%r39, %r38, 48;
+	or.b32 	%r40, %r39, %r34;
+	add.s32 	%r41, %r40, -32;
+	cvt.rn.f32.s32 	%r42, %r41;
+	shl.b64 	%rd73, %rd62, 3;
+	shr.u64 	%rd74, %rd9, 4;
+	add.s64 	%rd75, %rd61, %rd73;
+	add.s64 	%rd76, %rd75, %rd74;
+	add.s64 	%rd77, %rd76, %rd72;
+	ld.global.s8 	%rs6, [%rd77+192];
+	cvt.rn.f32.s16 	%r43, %rs6;
+	shl.b64 	%rd78, %rd7, 1;
+	add.s64 	%rd79, %rd6, %rd78;
+	ld.global.b16 	%rs7, [%rd79];
+	cvt.f32.f16 	%r44, %rs7;
+	mul.rn.f32 	%r45, %r43, %r44;
+	mul.rn.f32 	%r79, %r45, %r42;
+	bra.uni 	$L__BB0_20;
+$L__BB0_15:
+	{
+	.param .b64 	param0;
+	.param .b64 	param1;
+	.param .b32 	retval0;
+	st.param.b64 	[param1], %rd5;
+	st.param.b64 	[param0], %rd11;
+	call.uni (retval0), strict_device_byte_read, (param0, param1);
+	ld.param.b32 	%r79, [retval0];
+	}
+	bra.uni 	$L__BB0_20;
+$L__BB0_19:
+	shl.b64 	%rd94, %rd5, 3;
+	add.s64 	%rd95, %rd2, %rd94;
+	ld.global.b64 	%rd96, [%rd95];
+	cvt.rn.f32.f64 	%r79, %rd96;
+	bra.uni 	$L__BB0_20;
+$L__BB0_17:
+	mad.lo.s64 	%rd80, %rd7, 144, %rd2;
+	ld.global.v2.b16 	{%rs8, %rs9}, [%rd80];
+	cvt.f32.f16 	%r46, %rs8;
+	cvt.f32.f16 	%r47, %rs9;
+	shr.u64 	%rd81, %rd8, 5;
+	setp.lt.u64 	%p18, %rd8, 128;
+	add.s64 	%rd82, %rd81, -4;
+	selp.b64 	%rd83, %rd81, %rd82, %p18;
+	add.s64 	%rd84, %rd80, %rd81;
+	ld.global.b8 	%r48, [%rd84+4];
+	ld.global.b8 	%r49, [%rd84+8];
+	add.s64 	%rd85, %rd80, %rd83;
+	ld.global.b8 	%r50, [%rd85+4];
+	and.b32 	%r51, %r48, 63;
+	and.b32 	%r52, %r49, 63;
+	and.b32 	%r53, %r49, 15;
+	shr.u32 	%r54, %r50, 2;
+	and.b32 	%r55, %r54, 48;
+	or.b32 	%r56, %r53, %r55;
+	shr.u32 	%r57, %r49, 4;
+	shr.u32 	%r58, %r48, 2;
+	and.b32 	%r59, %r58, 48;
+	or.b32 	%r60, %r57, %r59;
+	selp.b32 	%r61, %r51, %r56, %p18;
+	selp.b32 	%r62, %r52, %r60, %p18;
+	or.b32 	%r63, %r61, 1258291200;
+	add.rn.f32 	%r64, %r63, 0fCB000000;
+	or.b32 	%r65, %r62, 1258291200;
+	add.rn.f32 	%r66, %r65, 0fCB000000;
+	shr.u64 	%rd86, %rd5, 1;
+	and.b64 	%rd87, %rd86, 96;
+	add.s64 	%rd88, %rd80, %rd87;
+	add.s64 	%rd89, %rd88, %rd9;
+	ld.global.b8 	%r67, [%rd89+16];
+	cvt.u32.u64 	%r68, %rd8;
+	shr.u32 	%r69, %r68, 3;
+	and.b32 	%r70, %r69, 4;
+	shr.u32 	%r71, %r67, %r70;
+	and.b32 	%r72, %r71, 15;
+	cvt.rn.f32.u32 	%r73, %r72;
+	mul.rn.f32 	%r74, %r64, %r46;
+	mul.rn.f32 	%r75, %r66, %r47;
+	mul.rn.f32 	%r76, %r74, %r73;
+	sub.rn.f32 	%r79, %r76, %r75;
+	bra.uni 	$L__BB0_20;
+$L__BB0_16:
+	{
+	.param .b64 	param0;
+	.param .b64 	param1;
+	.param .b32 	retval0;
+	st.param.b64 	[param1], %rd5;
+	st.param.b64 	[param0], %rd11;
+	call.uni (retval0), strict_device_float8_read, (param0, param1);
+	ld.param.b32 	%r79, [retval0];
+	}
+	bra.uni 	$L__BB0_20;
+$L__BB0_13:
+	add.s64 	%rd90, %rd2, %rd5;
+	ld.global.s8 	%rs10, [%rd90];
+	cvt.rn.f32.s16 	%r77, %rs10;
+	shr.u64 	%rd91, %rd5, 3;
+	and.b64 	%rd92, %rd91, 2305843009213693948;
+	add.s64 	%rd93, %rd6, %rd92;
+	ld.global.b32 	%r78, [%rd93];
+	mul.rn.f32 	%r79, %r78, %r77;
+	bra.uni 	$L__BB0_20;
+}
+.visible .entry H3ImageJob_Interleave_2_gpu4sx(
+	.param .u64 H3ImageJob_Interleave_2_gpu4sx_param_0,
+	.param .u64 .ptr .align 1 H3ImageJob_Interleave_2_gpu4sx_param_1,
+	.param .u64 .ptr .align 1 H3ImageJob_Interleave_2_gpu4sx_param_2,
+	.param .u64 .ptr .align 1 H3ImageJob_Interleave_2_gpu4sx_param_3,
+	.param .u64 H3ImageJob_Interleave_2_gpu4sx_param_4,
+	.param .u64 H3ImageJob_Interleave_2_gpu4sx_param_5,
+	.param .f64 H3ImageJob_Interleave_2_gpu4sx_param_6,
+	.param .u64 .ptr .align 1 H3ImageJob_Interleave_2_gpu4sx_param_7,
+	.param .u64 H3ImageJob_Interleave_2_gpu4sx_param_8,
+	.param .u64 H3ImageJob_Interleave_2_gpu4sx_param_9,
+	.param .u64 H3ImageJob_Interleave_2_gpu4sx_param_10,
+	.param .u64 H3ImageJob_Interleave_2_gpu4sx_param_11,
+	.param .u64 H3ImageJob_Interleave_2_gpu4sx_param_12
+)
+{
+	.reg .pred 	%p<6>;
+	.reg .b16 	%rs<3>;
+	.reg .b32 	%r<11>;
+	.reg .b64 	%rd<26>;
+	ld.param.b64 	%rd10, [H3ImageJob_Interleave_2_gpu4sx_param_0];
+	ld.param.b64 	%rd11, [H3ImageJob_Interleave_2_gpu4sx_param_2];
+	cvta.to.global.u64 	%rd1, %rd11;
+	ld.param.b64 	%rd12, [H3ImageJob_Interleave_2_gpu4sx_param_1];
+	ld.param.b64 	%rd13, [H3ImageJob_Interleave_2_gpu4sx_param_7];
+	cvta.to.global.u64 	%rd2, %rd13;
+	cvta.to.global.u64 	%rd3, %rd12;
+	mov.u32 	%r1, %tid.x;
+	mov.u32 	%r2, %ctaid.x;
+	mov.u32 	%r3, %ntid.x;
+	mad.lo.s32 	%r4, %r2, %r3, %r1;
+	cvt.u64.u32 	%rd4, %r4;
+	setp.le.s64 	%p1, %rd10, %rd4;
+	@%p1 bra 	$L__BB0_9;
+	ld.param.b64 	%rd9, [H3ImageJob_Interleave_2_gpu4sx_param_11];
+	ld.param.b64 	%rd8, [H3ImageJob_Interleave_2_gpu4sx_param_10];
+	ld.param.b64 	%rd6, [H3ImageJob_Interleave_2_gpu4sx_param_8];
+	cvt.u32.u64 	%r5, %rd4;
+	mul.hi.u32 	%r6, %r5, -1431655765;
+	shr.u32 	%r7, %r6, 1;
+	cvt.u64.u32 	%rd14, %r7;
+	mad.lo.s64 	%rd15, %rd14, -3, %rd4;
+	shr.s64 	%rd16, %rd15, 63;
+	add.s64 	%rd17, %rd16, %rd14;
+	mad.lo.s64 	%rd5, %rd9, %rd15, %rd17;
+	setp.lt.u64 	%p2, %rd5, %rd6;
+	@!%p2 bra 	$L__BB0_2;
+	ld.param.b64 	%rd7, [H3ImageJob_Interleave_2_gpu4sx_param_9];
+	setp.ne.b64 	%p3, %rd7, 32;
+	@%p3 bra 	$L__BB0_5;
+	shl.b64 	%rd20, %rd5, 2;
+	add.s64 	%rd21, %rd2, %rd20;
+	ld.global.b32 	%r10, [%rd21];
+	bra.uni 	$L__BB0_6;
+$L__BB0_2:
+	st.global.b32 	[%rd1+4], 0;
+	st.global.b32 	[%rd1], 1;
+	mov.b32 	%r10, 0f00000000;
+	bra.uni 	$L__BB0_6;
+$L__BB0_5:
+	setp.eq.b64 	%p4, %rd7, 17;
+	shl.b64 	%rd18, %rd5, 1;
+	add.s64 	%rd19, %rd2, %rd18;
+	ld.global.b16 	%rs1, [%rd19];
+	cvt.f32.bf16 	%r8, %rs1;
+	cvt.f32.f16 	%r9, %rs1;
+	selp.f32 	%r10, %r8, %r9, %p4;
+$L__BB0_6:
+	setp.ne.b64 	%p5, %rd8, 17;
+	@%p5 bra 	$L__BB0_8;
+	cvt.rn.bf16.f32 	%rs2, %r10;
+	shl.b64 	%rd24, %rd4, 1;
+	add.s64 	%rd25, %rd3, %rd24;
+	st.global.b16 	[%rd25], %rs2;
+	bra.uni 	$L__BB0_9;
+$L__BB0_8:
+	shl.b64 	%rd22, %rd4, 2;
+	add.s64 	%rd23, %rd3, %rd22;
+	st.global.b32 	[%rd23], %r10;
+$L__BB0_9:
+	ret;
+}
+.visible .entry H3ImageJob_Interleave_2_gpu4sxf0(
+	.param .u64 H3ImageJob_Interleave_2_gpu4sxf0_param_0,
+	.param .u64 .ptr .align 1 H3ImageJob_Interleave_2_gpu4sxf0_param_1,
+	.param .u64 .ptr .align 1 H3ImageJob_Interleave_2_gpu4sxf0_param_2,
+	.param .u64 .ptr .align 1 H3ImageJob_Interleave_2_gpu4sxf0_param_3,
+	.param .u64 H3ImageJob_Interleave_2_gpu4sxf0_param_4,
+	.param .u64 H3ImageJob_Interleave_2_gpu4sxf0_param_5,
+	.param .f64 H3ImageJob_Interleave_2_gpu4sxf0_param_6,
+	.param .u64 .ptr .align 1 H3ImageJob_Interleave_2_gpu4sxf0_param_7,
+	.param .u64 H3ImageJob_Interleave_2_gpu4sxf0_param_8,
+	.param .u64 H3ImageJob_Interleave_2_gpu4sxf0_param_9,
+	.param .u64 H3ImageJob_Interleave_2_gpu4sxf0_param_10,
+	.param .u64 H3ImageJob_Interleave_2_gpu4sxf0_param_11,
+	.param .u64 H3ImageJob_Interleave_2_gpu4sxf0_param_12
+)
+{
+	.reg .pred 	%p<4>;
+	.reg .b16 	%rs<2>;
+	.reg .b32 	%r<9>;
+	.reg .b64 	%rd<23>;
+	ld.param.b64 	%rd9, [H3ImageJob_Interleave_2_gpu4sxf0_param_0];
+	ld.param.b64 	%rd10, [H3ImageJob_Interleave_2_gpu4sxf0_param_2];
+	cvta.to.global.u64 	%rd1, %rd10;
+	ld.param.b64 	%rd11, [H3ImageJob_Interleave_2_gpu4sxf0_param_1];
+	ld.param.b64 	%rd12, [H3ImageJob_Interleave_2_gpu4sxf0_param_7];
+	cvta.to.global.u64 	%rd2, %rd12;
+	cvta.to.global.u64 	%rd3, %rd11;
+	mov.u32 	%r1, %tid.x;
+	mov.u32 	%r2, %ctaid.x;
+	mov.u32 	%r3, %ntid.x;
+	mad.lo.s32 	%r4, %r2, %r3, %r1;
+	cvt.u64.u32 	%rd4, %r4;
+	setp.le.s64 	%p1, %rd9, %rd4;
+	@%p1 bra 	$L__BB0_7;
+	ld.param.b64 	%rd8, [H3ImageJob_Interleave_2_gpu4sxf0_param_11];
+	ld.param.b64 	%rd7, [H3ImageJob_Interleave_2_gpu4sxf0_param_10];
+	ld.param.b64 	%rd6, [H3ImageJob_Interleave_2_gpu4sxf0_param_8];
+	cvt.u32.u64 	%r5, %rd4;
+	mul.hi.u32 	%r6, %r5, -1431655765;
+	shr.u32 	%r7, %r6, 1;
+	cvt.u64.u32 	%rd13, %r7;
+	mad.lo.s64 	%rd14, %rd13, -3, %rd4;
+	shr.s64 	%rd15, %rd14, 63;
+	add.s64 	%rd16, %rd15, %rd13;
+	mad.lo.s64 	%rd5, %rd8, %rd14, %rd16;
+	setp.lt.u64 	%p2, %rd5, %rd6;
+	@!%p2 bra 	$L__BB0_2;
+	shl.b64 	%rd17, %rd5, 2;
+	add.s64 	%rd18, %rd2, %rd17;
+	ld.global.b32 	%r8, [%rd18];
+	bra.uni 	$L__BB0_4;
+$L__BB0_2:
+	st.global.b32 	[%rd1+4], 0;
+	st.global.b32 	[%rd1], 1;
+	mov.b32 	%r8, 0f00000000;
+$L__BB0_4:
+	setp.ne.b64 	%p3, %rd7, 17;
+	@%p3 bra 	$L__BB0_6;
+	cvt.rn.bf16.f32 	%rs1, %r8;
+	shl.b64 	%rd21, %rd4, 1;
+	add.s64 	%rd22, %rd3, %rd21;
+	st.global.b16 	[%rd22], %rs1;
+	bra.uni 	$L__BB0_7;
+$L__BB0_6:
+	shl.b64 	%rd19, %rd4, 2;
+	add.s64 	%rd20, %rd3, %rd19;
+	st.global.b32 	[%rd20], %r8;
+$L__BB0_7:
+	ret;
+}
+.visible .entry H3ImageJob_Interleave_2_gpu4sxf1(
+	.param .u64 H3ImageJob_Interleave_2_gpu4sxf1_param_0,
+	.param .u64 .ptr .align 1 H3ImageJob_Interleave_2_gpu4sxf1_param_1,
+	.param .u64 .ptr .align 1 H3ImageJob_Interleave_2_gpu4sxf1_param_2,
+	.param .u64 .ptr .align 1 H3ImageJob_Interleave_2_gpu4sxf1_param_3,
+	.param .u64 H3ImageJob_Interleave_2_gpu4sxf1_param_4,
+	.param .u64 H3ImageJob_Interleave_2_gpu4sxf1_param_5,
+	.param .f64 H3ImageJob_Interleave_2_gpu4sxf1_param_6,
+	.param .u64 .ptr .align 1 H3ImageJob_Interleave_2_gpu4sxf1_param_7,
+	.param .u64 H3ImageJob_Interleave_2_gpu4sxf1_param_8,
+	.param .u64 H3ImageJob_Interleave_2_gpu4sxf1_param_9,
+	.param .u64 H3ImageJob_Interleave_2_gpu4sxf1_param_10,
+	.param .u64 H3ImageJob_Interleave_2_gpu4sxf1_param_11,
+	.param .u64 H3ImageJob_Interleave_2_gpu4sxf1_param_12
+)
+{
+	.reg .pred 	%p<4>;
+	.reg .b16 	%rs<3>;
+	.reg .b32 	%r<9>;
+	.reg .b64 	%rd<23>;
+	ld.param.b64 	%rd9, [H3ImageJob_Interleave_2_gpu4sxf1_param_0];
+	ld.param.b64 	%rd10, [H3ImageJob_Interleave_2_gpu4sxf1_param_2];
+	cvta.to.global.u64 	%rd1, %rd10;
+	ld.param.b64 	%rd11, [H3ImageJob_Interleave_2_gpu4sxf1_param_1];
+	ld.param.b64 	%rd12, [H3ImageJob_Interleave_2_gpu4sxf1_param_7];
+	cvta.to.global.u64 	%rd2, %rd12;
+	cvta.to.global.u64 	%rd3, %rd11;
+	mov.u32 	%r1, %tid.x;
+	mov.u32 	%r2, %ctaid.x;
+	mov.u32 	%r3, %ntid.x;
+	mad.lo.s32 	%r4, %r2, %r3, %r1;
+	cvt.u64.u32 	%rd4, %r4;
+	setp.le.s64 	%p1, %rd9, %rd4;
+	@%p1 bra 	$L__BB0_7;
+	ld.param.b64 	%rd8, [H3ImageJob_Interleave_2_gpu4sxf1_param_11];
+	ld.param.b64 	%rd7, [H3ImageJob_Interleave_2_gpu4sxf1_param_10];
+	ld.param.b64 	%rd6, [H3ImageJob_Interleave_2_gpu4sxf1_param_8];
+	cvt.u32.u64 	%r5, %rd4;
+	mul.hi.u32 	%r6, %r5, -1431655765;
+	shr.u32 	%r7, %r6, 1;
+	cvt.u64.u32 	%rd13, %r7;
+	mad.lo.s64 	%rd14, %rd13, -3, %rd4;
+	shr.s64 	%rd15, %rd14, 63;
+	add.s64 	%rd16, %rd15, %rd13;
+	mad.lo.s64 	%rd5, %rd8, %rd14, %rd16;
+	setp.lt.u64 	%p2, %rd5, %rd6;
+	@!%p2 bra 	$L__BB0_2;
+	shl.b64 	%rd17, %rd5, 1;
+	add.s64 	%rd18, %rd2, %rd17;
+	ld.global.b16 	%rs1, [%rd18];
+	cvt.f32.bf16 	%r8, %rs1;
+	bra.uni 	$L__BB0_4;
+$L__BB0_2:
+	st.global.b32 	[%rd1+4], 0;
+	st.global.b32 	[%rd1], 1;
+	mov.b32 	%r8, 0f00000000;
+$L__BB0_4:
+	setp.ne.b64 	%p3, %rd7, 17;
+	@%p3 bra 	$L__BB0_6;
+	cvt.rn.bf16.f32 	%rs2, %r8;
+	shl.b64 	%rd21, %rd4, 1;
+	add.s64 	%rd22, %rd3, %rd21;
+	st.global.b16 	[%rd22], %rs2;
+	bra.uni 	$L__BB0_7;
+$L__BB0_6:
+	shl.b64 	%rd19, %rd4, 2;
+	add.s64 	%rd20, %rd3, %rd19;
+	st.global.b32 	[%rd20], %r8;
+$L__BB0_7:
+	ret;
+}

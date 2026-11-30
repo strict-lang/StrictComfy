@@ -1,0 +1,688 @@
+// strict library ptx/sm_75/MossBatch needs ptx/sm_75/Strict,
+// strict definitions
+.visible .entry MossBatch_Rgba_1_gpu8(
+	.param .u64 MossBatch_Rgba_1_gpu8_param_0,
+	.param .u64 .ptr .align 1 MossBatch_Rgba_1_gpu8_param_1,
+	.param .u64 .ptr .align 1 MossBatch_Rgba_1_gpu8_param_2,
+	.param .u64 .ptr .align 1 MossBatch_Rgba_1_gpu8_param_3,
+	.param .u64 MossBatch_Rgba_1_gpu8_param_4,
+	.param .u64 MossBatch_Rgba_1_gpu8_param_5,
+	.param .u64 .ptr .align 1 MossBatch_Rgba_1_gpu8_param_6,
+	.param .u64 MossBatch_Rgba_1_gpu8_param_7,
+	.param .u64 MossBatch_Rgba_1_gpu8_param_8,
+	.param .u64 MossBatch_Rgba_1_gpu8_param_9
+)
+{
+	.reg .pred 	%p<8>;
+	.reg .b16 	%rs<3>;
+	.reg .b32 	%r<20>;
+	.reg .b64 	%rd<46>;
+	ld.param.b64 	%rd8, [MossBatch_Rgba_1_gpu8_param_6];
+	ld.param.b64 	%rd12, [MossBatch_Rgba_1_gpu8_param_0];
+	ld.param.b64 	%rd13, [MossBatch_Rgba_1_gpu8_param_2];
+	cvta.to.global.u64 	%rd1, %rd13;
+	ld.param.b64 	%rd14, [MossBatch_Rgba_1_gpu8_param_1];
+	cvta.to.global.u64 	%rd2, %rd8;
+	cvta.to.global.u64 	%rd3, %rd14;
+	mov.u32 	%r2, %tid.x;
+	mov.u32 	%r3, %ctaid.x;
+	mov.u32 	%r4, %ntid.x;
+	mad.lo.s32 	%r5, %r3, %r4, %r2;
+	cvt.u64.u32 	%rd4, %r5;
+	setp.le.s64 	%p1, %rd12, %rd4;
+	@%p1 bra 	$L__BB0_18;
+	ld.param.b64 	%rd11, [MossBatch_Rgba_1_gpu8_param_9];
+	cvt.u32.u64 	%r6, %rd4;
+	cvt.rn.f64.s32 	%rd5, %r6;
+	mul.rn.f64 	%rd15, %rd5, 0d3FD0000000000000;
+	cvt.rzi.f64.f64 	%rd16, %rd15;
+	fma.rn.f64 	%rd17, %rd16, 0dC010000000000000, %rd5;
+	copysign.f64 	%rd6, %rd5, %rd17;
+	setp.eq.f64 	%p2, %rd6, 0d4008000000000000;
+	mov.b64 	%rd45, 0d3FF0000000000000;
+	@%p2 bra 	$L__BB0_13;
+	ld.param.b64 	%rd9, [MossBatch_Rgba_1_gpu8_param_7];
+	cvt.rmi.f64.f64 	%rd18, %rd15;
+	mul.rn.f64 	%rd19, %rd18, 0d4008000000000000;
+	add.rn.f64 	%rd20, %rd6, %rd19;
+	cvt.rzi.s64.f64 	%rd7, %rd20;
+	setp.gt.u64 	%p3, %rd9, %rd7;
+	@!%p3 bra 	$L__BB0_3;
+	ld.param.b64 	%rd10, [MossBatch_Rgba_1_gpu8_param_8];
+	add.s64 	%rd21, %rd10, -7;
+	setp.gt.u64 	%p4, %rd21, 25;
+	@%p4 bra 	$L__BB0_12;
+	cvt.u32.u64 	%r7, %rd21;
+	$L_brx_0: .branchtargets
+		$L__BB0_10,
+		$L__BB0_11,
+		$L__BB0_9,
+		$L__BB0_12,
+		$L__BB0_12,
+		$L__BB0_12,
+		$L__BB0_12,
+		$L__BB0_12,
+		$L__BB0_12,
+		$L__BB0_7,
+		$L__BB0_6,
+		$L__BB0_12,
+		$L__BB0_12,
+		$L__BB0_12,
+		$L__BB0_12,
+		$L__BB0_12,
+		$L__BB0_12,
+		$L__BB0_12,
+		$L__BB0_12,
+		$L__BB0_12,
+		$L__BB0_12,
+		$L__BB0_12,
+		$L__BB0_12,
+		$L__BB0_12,
+		$L__BB0_12,
+		$L__BB0_8;
+	brx.idx 	%r7, $L_brx_0;
+$L__BB0_10:
+	{
+	.param .b64 	param0;
+	.param .b64 	param1;
+	.param .b32 	retval0;
+	st.param.b64 	[param1], %rd7;
+	st.param.b64 	[param0], %rd8;
+	call.uni (retval0), strict_device_float8_read, (param0, param1);
+	ld.param.b32 	%r9, [retval0];
+	}
+	cvt.f64.f32 	%rd45, %r9;
+	bra.uni 	$L__BB0_13;
+$L__BB0_3:
+	st.global.b32 	[%rd1+4], 0;
+	st.global.b32 	[%rd1], 1;
+	mov.b64 	%rd45, 0d0000000000000000;
+$L__BB0_13:
+	setp.ne.b64 	%p5, %rd11, 64;
+	@%p5 bra 	$L__BB0_15;
+	shl.b64 	%rd43, %rd4, 3;
+	add.s64 	%rd44, %rd3, %rd43;
+	st.global.b64 	[%rd44], %rd45;
+	bra.uni 	$L__BB0_18;
+$L__BB0_15:
+	cvt.rn.f32.f64 	%r1, %rd45;
+	setp.ne.b64 	%p6, %rd11, 17;
+	@%p6 bra 	$L__BB0_17;
+	bfe.u32 	%r14, %r1, 16, 1;
+	add.s32 	%r15, %r14, %r1;
+	add.s32 	%r16, %r15, 32767;
+	setp.nan.f32 	%p7, %r1, %r1;
+	or.b32 	%r17, %r1, 4194304;
+	selp.b32 	%r18, %r17, %r16, %p7;
+	shr.u32 	%r19, %r18, 16;
+	shl.b64 	%rd41, %rd4, 1;
+	add.s64 	%rd42, %rd3, %rd41;
+	st.global.b16 	[%rd42], %r19;
+	bra.uni 	$L__BB0_18;
+$L__BB0_17:
+	shl.b64 	%rd39, %rd4, 2;
+	add.s64 	%rd40, %rd3, %rd39;
+	st.global.b32 	[%rd40], %r1;
+$L__BB0_18:
+	ret;
+$L__BB0_9:
+	{
+	.param .b64 	param0;
+	.param .b64 	param1;
+	.param .b32 	retval0;
+	st.param.b64 	[param1], %rd7;
+	st.param.b64 	[param0], %rd8;
+	call.uni (retval0), strict_device_byte_read, (param0, param1);
+	ld.param.b32 	%r8, [retval0];
+	}
+	cvt.f64.f32 	%rd45, %r8;
+	bra.uni 	$L__BB0_13;
+$L__BB0_8:
+	shl.b64 	%rd31, %rd7, 2;
+	add.s64 	%rd32, %rd2, %rd31;
+	ld.global.b32 	%r11, [%rd32];
+	cvt.f64.f32 	%rd45, %r11;
+	bra.uni 	$L__BB0_13;
+$L__BB0_12:
+	shl.b64 	%rd37, %rd7, 3;
+	add.s64 	%rd38, %rd2, %rd37;
+	ld.global.b64 	%rd45, [%rd38];
+	bra.uni 	$L__BB0_13;
+$L__BB0_11:
+	add.s64 	%rd22, %rd2, %rd7;
+	ld.global.s8 	%rs1, [%rd22];
+	cvt.rn.f64.s16 	%rd23, %rs1;
+	add.s64 	%rd24, %rd9, 3;
+	and.b64 	%rd25, %rd24, -4;
+	add.s64 	%rd26, %rd2, %rd25;
+	shr.u64 	%rd27, %rd7, 3;
+	and.b64 	%rd28, %rd27, 2305843009213693948;
+	add.s64 	%rd29, %rd26, %rd28;
+	ld.global.b32 	%r10, [%rd29];
+	cvt.f64.f32 	%rd30, %r10;
+	mul.rn.f64 	%rd45, %rd23, %rd30;
+	bra.uni 	$L__BB0_13;
+$L__BB0_7:
+	shl.b64 	%rd33, %rd7, 1;
+	add.s64 	%rd34, %rd2, %rd33;
+	ld.global.b16 	%rs2, [%rd34];
+	cvt.f64.f16 	%rd45, %rs2;
+	bra.uni 	$L__BB0_13;
+$L__BB0_6:
+	shl.b64 	%rd35, %rd7, 1;
+	add.s64 	%rd36, %rd2, %rd35;
+	ld.global.b16 	%r12, [%rd36];
+	shl.b32 	%r13, %r12, 16;
+	cvt.f64.f32 	%rd45, %r13;
+	bra.uni 	$L__BB0_13;
+}
+.visible .entry MossBatch_Rgba_1_gpu8s(
+	.param .u64 MossBatch_Rgba_1_gpu8s_param_0,
+	.param .u64 .ptr .align 1 MossBatch_Rgba_1_gpu8s_param_1,
+	.param .u64 .ptr .align 1 MossBatch_Rgba_1_gpu8s_param_2,
+	.param .u64 .ptr .align 1 MossBatch_Rgba_1_gpu8s_param_3,
+	.param .u64 MossBatch_Rgba_1_gpu8s_param_4,
+	.param .u64 MossBatch_Rgba_1_gpu8s_param_5,
+	.param .u64 .ptr .align 1 MossBatch_Rgba_1_gpu8s_param_6,
+	.param .u64 MossBatch_Rgba_1_gpu8s_param_7,
+	.param .u64 MossBatch_Rgba_1_gpu8s_param_8,
+	.param .u64 MossBatch_Rgba_1_gpu8s_param_9
+)
+{
+	.reg .pred 	%p<20>;
+	.reg .b16 	%rs<10>;
+	.reg .b32 	%r<75>;
+	.reg .b64 	%rd<96>;
+	ld.param.b64 	%rd11, [MossBatch_Rgba_1_gpu8s_param_6];
+	ld.param.b64 	%rd15, [MossBatch_Rgba_1_gpu8s_param_0];
+	ld.param.b64 	%rd16, [MossBatch_Rgba_1_gpu8s_param_2];
+	cvta.to.global.u64 	%rd1, %rd16;
+	ld.param.b64 	%rd17, [MossBatch_Rgba_1_gpu8s_param_1];
+	cvta.to.global.u64 	%rd2, %rd11;
+	cvta.to.global.u64 	%rd3, %rd17;
+	mov.u32 	%r1, %tid.x;
+	mov.u32 	%r2, %ctaid.x;
+	mov.u32 	%r3, %ntid.x;
+	mad.lo.s32 	%r4, %r2, %r3, %r1;
+	cvt.u64.u32 	%rd4, %r4;
+	setp.le.s64 	%p1, %rd15, %rd4;
+	@%p1 bra 	$L__BB0_22;
+	ld.param.b64 	%rd14, [MossBatch_Rgba_1_gpu8s_param_9];
+	and.b64 	%rd5, %rd4, 3;
+	setp.eq.b64 	%p2, %rd5, 3;
+	mov.b32 	%r74, 0f3F800000;
+	@%p2 bra 	$L__BB0_19;
+	ld.param.b64 	%rd12, [MossBatch_Rgba_1_gpu8s_param_7];
+	shr.u64 	%rd18, %rd4, 2;
+	mad.lo.s64 	%rd6, %rd18, 3, %rd5;
+	setp.lt.u64 	%p3, %rd6, %rd12;
+	@!%p3 bra 	$L__BB0_3;
+	ld.param.b64 	%rd13, [MossBatch_Rgba_1_gpu8s_param_8];
+	setp.eq.b64 	%p4, %rd13, 16;
+	@%p4 bra 	$L__BB0_9;
+	setp.eq.b64 	%p5, %rd13, 17;
+	@%p5 bra 	$L__BB0_8;
+	setp.ne.b64 	%p6, %rd13, 32;
+	@%p6 bra 	$L__BB0_10;
+	shl.b64 	%rd23, %rd6, 2;
+	add.s64 	%rd24, %rd2, %rd23;
+	ld.global.b32 	%r74, [%rd24];
+	bra.uni 	$L__BB0_19;
+$L__BB0_3:
+	st.global.b32 	[%rd1+4], 0;
+	st.global.b32 	[%rd1], 1;
+	mov.b32 	%r74, 0f00000000;
+$L__BB0_19:
+	setp.ne.b64 	%p18, %rd14, 17;
+	@%p18 bra 	$L__BB0_21;
+	bfe.u32 	%r68, %r74, 16, 1;
+	add.s32 	%r69, %r68, %r74;
+	add.s32 	%r70, %r69, 32767;
+	setp.nan.f32 	%p19, %r74, %r74;
+	or.b32 	%r71, %r74, 4194304;
+	selp.b32 	%r72, %r71, %r70, %p19;
+	shr.u32 	%r73, %r72, 16;
+	shl.b64 	%rd94, %rd4, 1;
+	add.s64 	%rd95, %rd3, %rd94;
+	st.global.b16 	[%rd95], %r73;
+	bra.uni 	$L__BB0_22;
+$L__BB0_21:
+	shl.b64 	%rd92, %rd4, 2;
+	add.s64 	%rd93, %rd3, %rd92;
+	st.global.b32 	[%rd93], %r74;
+$L__BB0_22:
+	ret;
+$L__BB0_8:
+	shl.b64 	%rd21, %rd6, 1;
+	add.s64 	%rd22, %rd2, %rd21;
+	ld.global.b16 	%r5, [%rd22];
+	shl.b32 	%r74, %r5, 16;
+	bra.uni 	$L__BB0_19;
+$L__BB0_9:
+	shl.b64 	%rd19, %rd6, 1;
+	add.s64 	%rd20, %rd2, %rd19;
+	ld.global.b16 	%rs1, [%rd20];
+	cvt.f32.f16 	%r74, %rs1;
+	bra.uni 	$L__BB0_19;
+$L__BB0_10:
+	add.s64 	%rd37, %rd13, -3;
+	setp.gt.u64 	%p10, %rd37, 6;
+	@%p10 bra 	$L__BB0_18;
+	setp.eq.b64 	%p7, %rd13, 4;
+	setp.eq.b64 	%p8, %rd13, 6;
+	add.s64 	%rd25, %rd12, 255;
+	shr.u64 	%rd26, %rd25, 8;
+	mul.lo.s64 	%rd27, %rd26, 144;
+	mul.lo.s64 	%rd28, %rd26, 208;
+	add.s64 	%rd29, %rd12, 127;
+	shr.u64 	%rd30, %rd29, 7;
+	setp.eq.b64 	%p9, %rd13, 3;
+	mul.lo.s64 	%rd31, %rd30, 28;
+	add.s64 	%rd32, %rd12, 3;
+	and.b64 	%rd33, %rd32, -4;
+	selp.b64 	%rd34, %rd31, %rd33, %p9;
+	selp.b64 	%rd35, %rd28, %rd34, %p8;
+	selp.b64 	%rd36, %rd27, %rd35, %p7;
+	add.s64 	%rd7, %rd2, %rd36;
+	shr.u64 	%rd8, %rd6, 8;
+	and.b64 	%rd9, %rd6, 255;
+	and.b64 	%rd10, %rd6, 31;
+	cvt.u32.u64 	%r6, %rd37;
+	$L_brx_0: .branchtargets
+		$L__BB0_13,
+		$L__BB0_16,
+		$L__BB0_18,
+		$L__BB0_17,
+		$L__BB0_15,
+		$L__BB0_12,
+		$L__BB0_14;
+	brx.idx 	%r6, $L_brx_0;
+$L__BB0_13:
+	shr.u64 	%rd38, %rd6, 7;
+	and.b64 	%rd39, %rd6, 127;
+	mad.lo.s64 	%rd40, %rd38, 28, %rd2;
+	setp.lt.u64 	%p11, %rd39, 80;
+	setp.gt.u64 	%p12, %rd39, 119;
+	and.b64 	%rd41, %rd6, 15;
+	bfe.u64 	%rd42, %rd6, 4, 3;
+	and.b64 	%rd43, %rd6, 7;
+	or.b64 	%rd44, %rd43, 16;
+	bfe.u64 	%rd45, %rd6, 3, 4;
+	add.s64 	%rd46, %rd45, 4294967286;
+	and.b64 	%rd47, %rd6, 1;
+	or.b64 	%rd48, %rd47, 24;
+	bfe.u64 	%rd49, %rd6, 1, 6;
+	add.s64 	%rd50, %rd49, 4294967236;
+	selp.b64 	%rd51, %rd48, %rd44, %p12;
+	selp.b64 	%rd52, %rd50, %rd46, %p12;
+	selp.b64 	%rd53, %rd41, %rd51, %p11;
+	selp.b64 	%rd54, %rd42, %rd52, %p11;
+	cvt.u32.u64 	%r7, %rd54;
+	add.s64 	%rd55, %rd40, %rd53;
+	setp.eq.b32 	%p13, %r7, 1;
+	setp.eq.b32 	%p14, %r7, 2;
+	setp.eq.b32 	%p15, %r7, 3;
+	setp.eq.b32 	%p16, %r7, 0;
+	selp.b32 	%r8, 27, 81, %p15;
+	selp.b32 	%r9, 9, %r8, %p14;
+	selp.b32 	%r10, 3, %r9, %p13;
+	selp.b32 	%r11, 1, %r10, %p16;
+	ld.global.b8 	%r12, [%rd55];
+	mul.lo.s32 	%r13, %r11, %r12;
+	and.b32 	%r14, %r13, 255;
+	mul.lo.s32 	%r15, %r14, 3;
+	shr.u32 	%r16, %r15, 8;
+	cvt.u16.u32 	%rs2, %r16;
+	add.s16 	%rs3, %rs2, -1;
+	cvt.rn.f32.s16 	%r17, %rs3;
+	ld.global.b16 	%rs4, [%rd40+26];
+	cvt.f32.f16 	%r18, %rs4;
+	mul.rn.f32 	%r74, %r18, %r17;
+	bra.uni 	$L__BB0_19;
+$L__BB0_17:
+	mad.lo.s64 	%rd56, %rd8, 208, %rd2;
+	shr.u64 	%rd57, %rd9, 7;
+	and.b64 	%rd58, %rd6, 32;
+	shl.b64 	%rd59, %rd57, 6;
+	add.s64 	%rd60, %rd56, %rd59;
+	add.s64 	%rd61, %rd60, %rd58;
+	add.s64 	%rd62, %rd61, %rd10;
+	ld.global.b8 	%r19, [%rd62];
+	shr.u64 	%rd63, %rd6, 4;
+	cvt.u32.u64 	%r20, %rd63;
+	and.b32 	%r21, %r20, 4;
+	shr.u32 	%r22, %r19, %r21;
+	and.b32 	%r23, %r22, 15;
+	shl.b64 	%rd64, %rd57, 5;
+	add.s64 	%rd65, %rd56, %rd64;
+	add.s64 	%rd66, %rd65, %rd10;
+	ld.global.b8 	%r24, [%rd66+128];
+	and.b64 	%rd67, %rd63, 6;
+	cvt.u32.u64 	%r25, %rd67;
+	shr.u32 	%r26, %r24, %r25;
+	shl.b32 	%r27, %r26, 4;
+	and.b32 	%r28, %r27, 48;
+	or.b32 	%r29, %r28, %r23;
+	add.s32 	%r30, %r29, -32;
+	cvt.rn.f32.s32 	%r31, %r30;
+	shl.b64 	%rd68, %rd57, 3;
+	shr.u64 	%rd69, %rd10, 4;
+	add.s64 	%rd70, %rd56, %rd68;
+	add.s64 	%rd71, %rd70, %rd69;
+	add.s64 	%rd72, %rd71, %rd67;
+	ld.global.s8 	%rs5, [%rd72+192];
+	cvt.rn.f32.s16 	%r32, %rs5;
+	shl.b64 	%rd73, %rd8, 1;
+	add.s64 	%rd74, %rd7, %rd73;
+	ld.global.b16 	%rs6, [%rd74];
+	cvt.f32.f16 	%r33, %rs6;
+	mul.rn.f32 	%r34, %r32, %r33;
+	mul.rn.f32 	%r74, %r34, %r31;
+	bra.uni 	$L__BB0_19;
+$L__BB0_14:
+	{
+	.param .b64 	param0;
+	.param .b64 	param1;
+	.param .b32 	retval0;
+	st.param.b64 	[param1], %rd6;
+	st.param.b64 	[param0], %rd11;
+	call.uni (retval0), strict_device_byte_read, (param0, param1);
+	ld.param.b32 	%r74, [retval0];
+	}
+	bra.uni 	$L__BB0_19;
+$L__BB0_18:
+	shl.b64 	%rd89, %rd6, 3;
+	add.s64 	%rd90, %rd2, %rd89;
+	ld.global.b64 	%rd91, [%rd90];
+	cvt.rn.f32.f64 	%r74, %rd91;
+	bra.uni 	$L__BB0_19;
+$L__BB0_16:
+	mad.lo.s64 	%rd75, %rd8, 144, %rd2;
+	ld.global.v2.b16 	{%rs7, %rs8}, [%rd75];
+	cvt.f32.f16 	%r35, %rs7;
+	cvt.f32.f16 	%r36, %rs8;
+	shr.u64 	%rd76, %rd9, 5;
+	setp.lt.u64 	%p17, %rd9, 128;
+	add.s64 	%rd77, %rd76, -4;
+	selp.b64 	%rd78, %rd76, %rd77, %p17;
+	add.s64 	%rd79, %rd75, %rd76;
+	ld.global.b8 	%r37, [%rd79+4];
+	ld.global.b8 	%r38, [%rd79+8];
+	add.s64 	%rd80, %rd75, %rd78;
+	ld.global.b8 	%r39, [%rd80+4];
+	and.b32 	%r40, %r37, 63;
+	and.b32 	%r41, %r38, 63;
+	and.b32 	%r42, %r38, 15;
+	shr.u32 	%r43, %r39, 2;
+	and.b32 	%r44, %r43, 48;
+	or.b32 	%r45, %r42, %r44;
+	shr.u32 	%r46, %r38, 4;
+	shr.u32 	%r47, %r37, 2;
+	and.b32 	%r48, %r47, 48;
+	or.b32 	%r49, %r46, %r48;
+	selp.b32 	%r50, %r40, %r45, %p17;
+	selp.b32 	%r51, %r41, %r49, %p17;
+	or.b32 	%r52, %r50, 1258291200;
+	add.rn.f32 	%r53, %r52, 0fCB000000;
+	or.b32 	%r54, %r51, 1258291200;
+	add.rn.f32 	%r55, %r54, 0fCB000000;
+	shr.u64 	%rd81, %rd6, 1;
+	and.b64 	%rd82, %rd81, 96;
+	add.s64 	%rd83, %rd75, %rd82;
+	add.s64 	%rd84, %rd83, %rd10;
+	ld.global.b8 	%r56, [%rd84+16];
+	cvt.u32.u64 	%r57, %rd9;
+	shr.u32 	%r58, %r57, 3;
+	and.b32 	%r59, %r58, 4;
+	shr.u32 	%r60, %r56, %r59;
+	and.b32 	%r61, %r60, 15;
+	cvt.rn.f32.u32 	%r62, %r61;
+	mul.rn.f32 	%r63, %r53, %r35;
+	mul.rn.f32 	%r64, %r55, %r36;
+	mul.rn.f32 	%r65, %r63, %r62;
+	sub.rn.f32 	%r74, %r65, %r64;
+	bra.uni 	$L__BB0_19;
+$L__BB0_15:
+	{
+	.param .b64 	param0;
+	.param .b64 	param1;
+	.param .b32 	retval0;
+	st.param.b64 	[param1], %rd6;
+	st.param.b64 	[param0], %rd11;
+	call.uni (retval0), strict_device_float8_read, (param0, param1);
+	ld.param.b32 	%r74, [retval0];
+	}
+	bra.uni 	$L__BB0_19;
+$L__BB0_12:
+	add.s64 	%rd85, %rd2, %rd6;
+	ld.global.s8 	%rs9, [%rd85];
+	cvt.rn.f32.s16 	%r66, %rs9;
+	shr.u64 	%rd86, %rd6, 3;
+	and.b64 	%rd87, %rd86, 1073741820;
+	add.s64 	%rd88, %rd7, %rd87;
+	ld.global.b32 	%r67, [%rd88];
+	mul.rn.f32 	%r74, %r67, %r66;
+	bra.uni 	$L__BB0_19;
+}
+.visible .entry MossBatch_Rgba_1_gpu8sx(
+	.param .u64 MossBatch_Rgba_1_gpu8sx_param_0,
+	.param .u64 .ptr .align 1 MossBatch_Rgba_1_gpu8sx_param_1,
+	.param .u64 .ptr .align 1 MossBatch_Rgba_1_gpu8sx_param_2,
+	.param .u64 .ptr .align 1 MossBatch_Rgba_1_gpu8sx_param_3,
+	.param .u64 MossBatch_Rgba_1_gpu8sx_param_4,
+	.param .u64 MossBatch_Rgba_1_gpu8sx_param_5,
+	.param .u64 .ptr .align 1 MossBatch_Rgba_1_gpu8sx_param_6,
+	.param .u64 MossBatch_Rgba_1_gpu8sx_param_7,
+	.param .u64 MossBatch_Rgba_1_gpu8sx_param_8,
+	.param .u64 MossBatch_Rgba_1_gpu8sx_param_9
+)
+{
+	.reg .pred 	%p<8>;
+	.reg .b16 	%rs<2>;
+	.reg .b32 	%r<15>;
+	.reg .b64 	%rd<23>;
+	ld.param.b64 	%rd10, [MossBatch_Rgba_1_gpu8sx_param_0];
+	ld.param.b64 	%rd11, [MossBatch_Rgba_1_gpu8sx_param_2];
+	cvta.to.global.u64 	%rd1, %rd11;
+	ld.param.b64 	%rd12, [MossBatch_Rgba_1_gpu8sx_param_1];
+	ld.param.b64 	%rd13, [MossBatch_Rgba_1_gpu8sx_param_6];
+	cvta.to.global.u64 	%rd2, %rd13;
+	cvta.to.global.u64 	%rd3, %rd12;
+	mov.u32 	%r1, %tid.x;
+	mov.u32 	%r2, %ctaid.x;
+	mov.u32 	%r3, %ntid.x;
+	mad.lo.s32 	%r4, %r2, %r3, %r1;
+	cvt.u64.u32 	%rd4, %r4;
+	setp.le.s64 	%p1, %rd10, %rd4;
+	@%p1 bra 	$L__BB0_10;
+	ld.param.b64 	%rd9, [MossBatch_Rgba_1_gpu8sx_param_9];
+	and.b64 	%rd5, %rd4, 3;
+	setp.eq.b64 	%p2, %rd5, 3;
+	mov.b32 	%r14, 0f3F800000;
+	@%p2 bra 	$L__BB0_7;
+	ld.param.b64 	%rd7, [MossBatch_Rgba_1_gpu8sx_param_7];
+	shr.u64 	%rd14, %rd4, 2;
+	mad.lo.s64 	%rd6, %rd14, 3, %rd5;
+	setp.lt.u64 	%p3, %rd6, %rd7;
+	@!%p3 bra 	$L__BB0_3;
+	ld.param.b64 	%rd8, [MossBatch_Rgba_1_gpu8sx_param_8];
+	setp.ne.b64 	%p4, %rd8, 32;
+	@%p4 bra 	$L__BB0_6;
+	shl.b64 	%rd17, %rd6, 2;
+	add.s64 	%rd18, %rd2, %rd17;
+	ld.global.b32 	%r14, [%rd18];
+	bra.uni 	$L__BB0_7;
+$L__BB0_3:
+	st.global.b32 	[%rd1+4], 0;
+	st.global.b32 	[%rd1], 1;
+	mov.b32 	%r14, 0f00000000;
+	bra.uni 	$L__BB0_7;
+$L__BB0_6:
+	setp.eq.b64 	%p5, %rd8, 17;
+	shl.b64 	%rd15, %rd6, 1;
+	add.s64 	%rd16, %rd2, %rd15;
+	ld.global.b16 	%rs1, [%rd16];
+	cvt.u32.u16 	%r5, %rs1;
+	shl.b32 	%r6, %r5, 16;
+	cvt.f32.f16 	%r7, %rs1;
+	selp.f32 	%r14, %r6, %r7, %p5;
+$L__BB0_7:
+	setp.ne.b64 	%p6, %rd9, 17;
+	@%p6 bra 	$L__BB0_9;
+	bfe.u32 	%r8, %r14, 16, 1;
+	add.s32 	%r9, %r8, %r14;
+	add.s32 	%r10, %r9, 32767;
+	setp.nan.f32 	%p7, %r14, %r14;
+	or.b32 	%r11, %r14, 4194304;
+	selp.b32 	%r12, %r11, %r10, %p7;
+	shr.u32 	%r13, %r12, 16;
+	shl.b64 	%rd21, %rd4, 1;
+	add.s64 	%rd22, %rd3, %rd21;
+	st.global.b16 	[%rd22], %r13;
+	bra.uni 	$L__BB0_10;
+$L__BB0_9:
+	shl.b64 	%rd19, %rd4, 2;
+	add.s64 	%rd20, %rd3, %rd19;
+	st.global.b32 	[%rd20], %r14;
+$L__BB0_10:
+	ret;
+}
+.visible .entry MossBatch_Rgba_1_gpu8sxf0(
+	.param .u64 MossBatch_Rgba_1_gpu8sxf0_param_0,
+	.param .u64 .ptr .align 1 MossBatch_Rgba_1_gpu8sxf0_param_1,
+	.param .u64 .ptr .align 1 MossBatch_Rgba_1_gpu8sxf0_param_2,
+	.param .u64 .ptr .align 1 MossBatch_Rgba_1_gpu8sxf0_param_3,
+	.param .u64 MossBatch_Rgba_1_gpu8sxf0_param_4,
+	.param .u64 MossBatch_Rgba_1_gpu8sxf0_param_5,
+	.param .u64 .ptr .align 1 MossBatch_Rgba_1_gpu8sxf0_param_6,
+	.param .u64 MossBatch_Rgba_1_gpu8sxf0_param_7,
+	.param .u64 MossBatch_Rgba_1_gpu8sxf0_param_8,
+	.param .u64 MossBatch_Rgba_1_gpu8sxf0_param_9
+)
+{
+	.reg .pred 	%p<6>;
+	.reg .b32 	%r<12>;
+	.reg .b64 	%rd<20>;
+	ld.param.b64 	%rd9, [MossBatch_Rgba_1_gpu8sxf0_param_0];
+	ld.param.b64 	%rd10, [MossBatch_Rgba_1_gpu8sxf0_param_2];
+	cvta.to.global.u64 	%rd1, %rd10;
+	ld.param.b64 	%rd11, [MossBatch_Rgba_1_gpu8sxf0_param_1];
+	ld.param.b64 	%rd12, [MossBatch_Rgba_1_gpu8sxf0_param_6];
+	cvta.to.global.u64 	%rd2, %rd12;
+	cvta.to.global.u64 	%rd3, %rd11;
+	mov.u32 	%r1, %tid.x;
+	mov.u32 	%r2, %ctaid.x;
+	mov.u32 	%r3, %ntid.x;
+	mad.lo.s32 	%r4, %r2, %r3, %r1;
+	cvt.u64.u32 	%rd4, %r4;
+	setp.le.s64 	%p1, %rd9, %rd4;
+	@%p1 bra 	$L__BB0_8;
+	ld.param.b64 	%rd8, [MossBatch_Rgba_1_gpu8sxf0_param_9];
+	and.b64 	%rd5, %rd4, 3;
+	setp.eq.b64 	%p2, %rd5, 3;
+	mov.b32 	%r11, 0f3F800000;
+	@%p2 bra 	$L__BB0_5;
+	ld.param.b64 	%rd7, [MossBatch_Rgba_1_gpu8sxf0_param_7];
+	shr.u64 	%rd13, %rd4, 2;
+	mad.lo.s64 	%rd6, %rd13, 3, %rd5;
+	setp.lt.u64 	%p3, %rd6, %rd7;
+	@!%p3 bra 	$L__BB0_3;
+	shl.b64 	%rd14, %rd6, 2;
+	add.s64 	%rd15, %rd2, %rd14;
+	ld.global.b32 	%r11, [%rd15];
+	bra.uni 	$L__BB0_5;
+$L__BB0_3:
+	st.global.b32 	[%rd1+4], 0;
+	st.global.b32 	[%rd1], 1;
+	mov.b32 	%r11, 0f00000000;
+$L__BB0_5:
+	setp.ne.b64 	%p4, %rd8, 17;
+	@%p4 bra 	$L__BB0_7;
+	bfe.u32 	%r5, %r11, 16, 1;
+	add.s32 	%r6, %r5, %r11;
+	add.s32 	%r7, %r6, 32767;
+	setp.nan.f32 	%p5, %r11, %r11;
+	or.b32 	%r8, %r11, 4194304;
+	selp.b32 	%r9, %r8, %r7, %p5;
+	shr.u32 	%r10, %r9, 16;
+	shl.b64 	%rd18, %rd4, 1;
+	add.s64 	%rd19, %rd3, %rd18;
+	st.global.b16 	[%rd19], %r10;
+	bra.uni 	$L__BB0_8;
+$L__BB0_7:
+	shl.b64 	%rd16, %rd4, 2;
+	add.s64 	%rd17, %rd3, %rd16;
+	st.global.b32 	[%rd17], %r11;
+$L__BB0_8:
+	ret;
+}
+.visible .entry MossBatch_Rgba_1_gpu8sxf1(
+	.param .u64 MossBatch_Rgba_1_gpu8sxf1_param_0,
+	.param .u64 .ptr .align 1 MossBatch_Rgba_1_gpu8sxf1_param_1,
+	.param .u64 .ptr .align 1 MossBatch_Rgba_1_gpu8sxf1_param_2,
+	.param .u64 .ptr .align 1 MossBatch_Rgba_1_gpu8sxf1_param_3,
+	.param .u64 MossBatch_Rgba_1_gpu8sxf1_param_4,
+	.param .u64 MossBatch_Rgba_1_gpu8sxf1_param_5,
+	.param .u64 .ptr .align 1 MossBatch_Rgba_1_gpu8sxf1_param_6,
+	.param .u64 MossBatch_Rgba_1_gpu8sxf1_param_7,
+	.param .u64 MossBatch_Rgba_1_gpu8sxf1_param_8,
+	.param .u64 MossBatch_Rgba_1_gpu8sxf1_param_9
+)
+{
+	.reg .pred 	%p<6>;
+	.reg .b32 	%r<13>;
+	.reg .b64 	%rd<20>;
+	ld.param.b64 	%rd9, [MossBatch_Rgba_1_gpu8sxf1_param_0];
+	ld.param.b64 	%rd10, [MossBatch_Rgba_1_gpu8sxf1_param_2];
+	cvta.to.global.u64 	%rd1, %rd10;
+	ld.param.b64 	%rd11, [MossBatch_Rgba_1_gpu8sxf1_param_1];
+	ld.param.b64 	%rd12, [MossBatch_Rgba_1_gpu8sxf1_param_6];
+	cvta.to.global.u64 	%rd2, %rd12;
+	cvta.to.global.u64 	%rd3, %rd11;
+	mov.u32 	%r1, %tid.x;
+	mov.u32 	%r2, %ctaid.x;
+	mov.u32 	%r3, %ntid.x;
+	mad.lo.s32 	%r4, %r2, %r3, %r1;
+	cvt.u64.u32 	%rd4, %r4;
+	setp.le.s64 	%p1, %rd9, %rd4;
+	@%p1 bra 	$L__BB0_8;
+	ld.param.b64 	%rd8, [MossBatch_Rgba_1_gpu8sxf1_param_9];
+	and.b64 	%rd5, %rd4, 3;
+	setp.eq.b64 	%p2, %rd5, 3;
+	mov.b32 	%r12, 0f3F800000;
+	@%p2 bra 	$L__BB0_5;
+	ld.param.b64 	%rd7, [MossBatch_Rgba_1_gpu8sxf1_param_7];
+	shr.u64 	%rd13, %rd4, 2;
+	mad.lo.s64 	%rd6, %rd13, 3, %rd5;
+	setp.lt.u64 	%p3, %rd6, %rd7;
+	@!%p3 bra 	$L__BB0_3;
+	shl.b64 	%rd14, %rd6, 1;
+	add.s64 	%rd15, %rd2, %rd14;
+	ld.global.b16 	%r5, [%rd15];
+	shl.b32 	%r12, %r5, 16;
+	bra.uni 	$L__BB0_5;
+$L__BB0_3:
+	st.global.b32 	[%rd1+4], 0;
+	st.global.b32 	[%rd1], 1;
+	mov.b32 	%r12, 0f00000000;
+$L__BB0_5:
+	setp.ne.b64 	%p4, %rd8, 17;
+	@%p4 bra 	$L__BB0_7;
+	bfe.u32 	%r6, %r12, 16, 1;
+	add.s32 	%r7, %r6, %r12;
+	add.s32 	%r8, %r7, 32767;
+	setp.nan.f32 	%p5, %r12, %r12;
+	or.b32 	%r9, %r12, 4194304;
+	selp.b32 	%r10, %r9, %r8, %p5;
+	shr.u32 	%r11, %r10, 16;
+	shl.b64 	%rd18, %rd4, 1;
+	add.s64 	%rd19, %rd3, %rd18;
+	st.global.b16 	[%rd19], %r11;
+	bra.uni 	$L__BB0_8;
+$L__BB0_7:
+	shl.b64 	%rd16, %rd4, 2;
+	add.s64 	%rd17, %rd3, %rd16;
+	st.global.b32 	[%rd17], %r12;
+$L__BB0_8:
+	ret;
+}

@@ -1,0 +1,201 @@
+// strict library ptx/sm_80/H3Tiles needs 
+// strict definitions
+.visible .entry H3Tiles_Starts_1_gpu59(
+	.param .u64 H3Tiles_Starts_1_gpu59_param_0,
+	.param .u64 .ptr .align 1 H3Tiles_Starts_1_gpu59_param_1,
+	.param .u64 .ptr .align 1 H3Tiles_Starts_1_gpu59_param_2,
+	.param .u64 .ptr .align 1 H3Tiles_Starts_1_gpu59_param_3,
+	.param .u64 H3Tiles_Starts_1_gpu59_param_4,
+	.param .u64 H3Tiles_Starts_1_gpu59_param_5,
+	.param .f64 H3Tiles_Starts_1_gpu59_param_6,
+	.param .f64 H3Tiles_Starts_1_gpu59_param_7,
+	.param .f64 H3Tiles_Starts_1_gpu59_param_8,
+	.param .u64 H3Tiles_Starts_1_gpu59_param_9
+)
+{
+	.reg .pred 	%p<5>;
+	.reg .b16 	%rs<2>;
+	.reg .b32 	%r<7>;
+	.reg .b64 	%rd<23>;
+	ld.param.b64 	%rd8, [H3Tiles_Starts_1_gpu59_param_0];
+	ld.param.b64 	%rd9, [H3Tiles_Starts_1_gpu59_param_1];
+	cvta.to.global.u64 	%rd1, %rd9;
+	mov.u32 	%r2, %tid.x;
+	mov.u32 	%r3, %ctaid.x;
+	mov.u32 	%r4, %ntid.x;
+	mad.lo.s32 	%r5, %r3, %r4, %r2;
+	cvt.u64.u32 	%rd2, %r5;
+	setp.le.s64 	%p1, %rd8, %rd2;
+	@%p1 bra 	$L__BB0_6;
+	ld.param.b64 	%rd7, [H3Tiles_Starts_1_gpu59_param_9];
+	ld.param.b64 	%rd6, [H3Tiles_Starts_1_gpu59_param_8];
+	ld.param.b64 	%rd5, [H3Tiles_Starts_1_gpu59_param_7];
+	ld.param.b64 	%rd4, [H3Tiles_Starts_1_gpu59_param_6];
+	cvt.u32.u64 	%r6, %rd2;
+	cvt.rn.f64.s32 	%rd10, %r6;
+	setp.gt.f64 	%p2, %rd4, %rd10;
+	selp.f64 	%rd11, %rd10, %rd4, %p2;
+	mul.rn.f64 	%rd12, %rd5, %rd10;
+	cvt.rmi.f64.f64 	%rd13, %rd6;
+	mul.rn.f64 	%rd14, %rd13, %rd10;
+	add.rn.f64 	%rd15, %rd11, %rd14;
+	mul.rn.f64 	%rd16, %rd15, 0dC030000000000000;
+	add.rn.f64 	%rd3, %rd12, %rd16;
+	setp.ne.b64 	%p3, %rd7, 64;
+	@%p3 bra 	$L__BB0_3;
+	shl.b64 	%rd21, %rd2, 3;
+	add.s64 	%rd22, %rd1, %rd21;
+	st.global.b64 	[%rd22], %rd3;
+	bra.uni 	$L__BB0_6;
+$L__BB0_3:
+	cvt.rn.f32.f64 	%r1, %rd3;
+	setp.ne.b64 	%p4, %rd7, 17;
+	@%p4 bra 	$L__BB0_5;
+	cvt.rn.bf16.f32 	%rs1, %r1;
+	shl.b64 	%rd19, %rd2, 1;
+	add.s64 	%rd20, %rd1, %rd19;
+	st.global.b16 	[%rd20], %rs1;
+	bra.uni 	$L__BB0_6;
+$L__BB0_5:
+	shl.b64 	%rd17, %rd2, 2;
+	add.s64 	%rd18, %rd1, %rd17;
+	st.global.b32 	[%rd18], %r1;
+$L__BB0_6:
+	ret;
+}
+.visible .entry H3Tiles_Starts_1_gpu59s(
+	.param .u64 H3Tiles_Starts_1_gpu59s_param_0,
+	.param .u64 .ptr .align 1 H3Tiles_Starts_1_gpu59s_param_1,
+	.param .u64 .ptr .align 1 H3Tiles_Starts_1_gpu59s_param_2,
+	.param .u64 .ptr .align 1 H3Tiles_Starts_1_gpu59s_param_3,
+	.param .u64 H3Tiles_Starts_1_gpu59s_param_4,
+	.param .u64 H3Tiles_Starts_1_gpu59s_param_5,
+	.param .f64 H3Tiles_Starts_1_gpu59s_param_6,
+	.param .f64 H3Tiles_Starts_1_gpu59s_param_7,
+	.param .f64 H3Tiles_Starts_1_gpu59s_param_8,
+	.param .u64 H3Tiles_Starts_1_gpu59s_param_9,
+	.param .u64 H3Tiles_Starts_1_gpu59s_param_10,
+	.param .u64 H3Tiles_Starts_1_gpu59s_param_11,
+	.param .u64 H3Tiles_Starts_1_gpu59s_param_12,
+	.param .u64 H3Tiles_Starts_1_gpu59s_param_13,
+	.param .u64 H3Tiles_Starts_1_gpu59s_param_14,
+	.param .u64 H3Tiles_Starts_1_gpu59s_param_15
+)
+{
+	.reg .pred 	%p<7>;
+	.reg .b16 	%rs<2>;
+	.reg .b32 	%r<20>;
+	.reg .b64 	%rd<14>;
+	ld.param.b64 	%rd8, [H3Tiles_Starts_1_gpu59s_param_0];
+	ld.param.b64 	%rd9, [H3Tiles_Starts_1_gpu59s_param_1];
+	cvta.to.global.u64 	%rd1, %rd9;
+	mov.u32 	%r2, %tid.x;
+	mov.u32 	%r3, %ctaid.x;
+	mov.u32 	%r4, %ntid.x;
+	mad.lo.s32 	%r5, %r3, %r4, %r2;
+	cvt.u64.u32 	%rd2, %r5;
+	setp.le.s64 	%p1, %rd8, %rd2;
+	@%p1 bra 	$L__BB0_4;
+	ld.param.b64 	%rd7, [H3Tiles_Starts_1_gpu59s_param_10];
+	ld.param.b64 	%rd6, [H3Tiles_Starts_1_gpu59s_param_9];
+	ld.param.b64 	%rd5, [H3Tiles_Starts_1_gpu59s_param_8];
+	ld.param.b64 	%rd4, [H3Tiles_Starts_1_gpu59s_param_7];
+	ld.param.b64 	%rd3, [H3Tiles_Starts_1_gpu59s_param_6];
+	cvt.u32.u64 	%r6, %rd2;
+	cvt.rn.f32.f64 	%r7, %rd5;
+	cvt.rn.f32.f64 	%r8, %rd4;
+	cvt.rn.f32.f64 	%r9, %rd3;
+	setp.eq.b64 	%p2, %rd7, -9223372036854775808;
+	setp.ne.b64 	%p3, %rd7, -9223372036854775808;
+	cvt.rn.f32.s32 	%r10, %r6;
+	setp.lt.f32 	%p4, %r10, %r9;
+	setp.gt.s64 	%p5, %rd7, %rd2;
+	selp.f32 	%r11, %r10, %r9, %p5;
+	selp.f32 	%r12, %r11, %r9, %p3;
+	selp.f32 	%r13, %r10, %r12, %p4;
+	selp.f32 	%r14, %r13, %r12, %p2;
+	mul.rn.f32 	%r15, %r10, %r8;
+	cvt.rmi.f32.f32 	%r16, %r7;
+	mul.rn.f32 	%r17, %r16, %r10;
+	add.rn.f32 	%r18, %r17, %r14;
+	mul.rn.f32 	%r19, %r18, 0fC1800000;
+	add.rn.f32 	%r1, %r15, %r19;
+	setp.ne.b64 	%p6, %rd6, 17;
+	@%p6 bra 	$L__BB0_3;
+	cvt.rn.bf16.f32 	%rs1, %r1;
+	shl.b64 	%rd12, %rd2, 1;
+	add.s64 	%rd13, %rd1, %rd12;
+	st.global.b16 	[%rd13], %rs1;
+	bra.uni 	$L__BB0_4;
+$L__BB0_3:
+	shl.b64 	%rd10, %rd2, 2;
+	add.s64 	%rd11, %rd1, %rd10;
+	st.global.b32 	[%rd11], %r1;
+$L__BB0_4:
+	ret;
+}
+.visible .entry H3Tiles_Starts_1_gpu59sx(
+	.param .u64 H3Tiles_Starts_1_gpu59sx_param_0,
+	.param .u64 .ptr .align 1 H3Tiles_Starts_1_gpu59sx_param_1,
+	.param .u64 .ptr .align 1 H3Tiles_Starts_1_gpu59sx_param_2,
+	.param .u64 .ptr .align 1 H3Tiles_Starts_1_gpu59sx_param_3,
+	.param .u64 H3Tiles_Starts_1_gpu59sx_param_4,
+	.param .u64 H3Tiles_Starts_1_gpu59sx_param_5,
+	.param .f64 H3Tiles_Starts_1_gpu59sx_param_6,
+	.param .f64 H3Tiles_Starts_1_gpu59sx_param_7,
+	.param .f64 H3Tiles_Starts_1_gpu59sx_param_8,
+	.param .u64 H3Tiles_Starts_1_gpu59sx_param_9,
+	.param .u64 H3Tiles_Starts_1_gpu59sx_param_10,
+	.param .u64 H3Tiles_Starts_1_gpu59sx_param_11,
+	.param .u64 H3Tiles_Starts_1_gpu59sx_param_12,
+	.param .u64 H3Tiles_Starts_1_gpu59sx_param_13,
+	.param .u64 H3Tiles_Starts_1_gpu59sx_param_14,
+	.param .u64 H3Tiles_Starts_1_gpu59sx_param_15
+)
+{
+	.reg .pred 	%p<4>;
+	.reg .b16 	%rs<2>;
+	.reg .b32 	%r<17>;
+	.reg .b64 	%rd<14>;
+	ld.param.b64 	%rd8, [H3Tiles_Starts_1_gpu59sx_param_0];
+	ld.param.b64 	%rd9, [H3Tiles_Starts_1_gpu59sx_param_1];
+	cvta.to.global.u64 	%rd1, %rd9;
+	mov.u32 	%r2, %tid.x;
+	mov.u32 	%r3, %ctaid.x;
+	mov.u32 	%r4, %ntid.x;
+	mad.lo.s32 	%r5, %r3, %r4, %r2;
+	cvt.u64.u32 	%rd2, %r5;
+	setp.le.s64 	%p1, %rd8, %rd2;
+	@%p1 bra 	$L__BB0_4;
+	ld.param.b64 	%rd7, [H3Tiles_Starts_1_gpu59sx_param_10];
+	ld.param.b64 	%rd6, [H3Tiles_Starts_1_gpu59sx_param_9];
+	ld.param.b64 	%rd5, [H3Tiles_Starts_1_gpu59sx_param_8];
+	ld.param.b64 	%rd4, [H3Tiles_Starts_1_gpu59sx_param_7];
+	ld.param.b64 	%rd3, [H3Tiles_Starts_1_gpu59sx_param_6];
+	cvt.u32.u64 	%r6, %rd2;
+	cvt.rn.f32.f64 	%r7, %rd5;
+	cvt.rn.f32.f64 	%r8, %rd4;
+	cvt.rn.f32.f64 	%r9, %rd3;
+	cvt.rn.f32.s32 	%r10, %r6;
+	setp.gt.s64 	%p2, %rd7, %rd2;
+	selp.f32 	%r11, %r10, %r9, %p2;
+	mul.rn.f32 	%r12, %r10, %r8;
+	cvt.rmi.f32.f32 	%r13, %r7;
+	mul.rn.f32 	%r14, %r13, %r10;
+	add.rn.f32 	%r15, %r14, %r11;
+	mul.rn.f32 	%r16, %r15, 0fC1800000;
+	add.rn.f32 	%r1, %r12, %r16;
+	setp.ne.b64 	%p3, %rd6, 17;
+	@%p3 bra 	$L__BB0_3;
+	cvt.rn.bf16.f32 	%rs1, %r1;
+	shl.b64 	%rd12, %rd2, 1;
+	add.s64 	%rd13, %rd1, %rd12;
+	st.global.b16 	[%rd13], %rs1;
+	bra.uni 	$L__BB0_4;
+$L__BB0_3:
+	shl.b64 	%rd10, %rd2, 2;
+	add.s64 	%rd11, %rd1, %rd10;
+	st.global.b32 	[%rd11], %r1;
+$L__BB0_4:
+	ret;
+}
