@@ -58,8 +58,9 @@ Fit(samples Numbers, count Number) Numbers
 	H3AudioEncoder.Fit((1, 2, 3), 2) is (2, 3)
 	H3AudioEncoder.Fit((9, 8, 7), 1) is (7)
 	H3AudioEncoder.Fit(1, 3) is (0, 0, 1)
+	H3AudioEncoder.Fit((4, 5), 2) is (4, 5)
 	drop = samples.Length - count
-	drop >= 0 then samples.Slice(drop, count) else Layer.Zeros(-drop) + samples
+	drop > 0 then samples.Slice(drop, count) else Layer.Zeros(-drop) + samples
 Side(samples Numbers) Numbers slow
 	mutable state = H3Conv.Loaded(model, "encoder.block.0", 1).Output(samples)
 	for Rates

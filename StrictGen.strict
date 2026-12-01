@@ -32,7 +32,7 @@ Port(arguments Texts) Number
 	StrictGen.Port(("a", "b", "--port", "9", "c")) is 9
 	StrictGen.Port(("8765", "x")) is DefaultPort and StrictGen.Port(("9", "--port")) is DefaultPort
 	at = arguments.Index("--port")
-	at < 0 or at + 1 >= arguments.Length then DefaultPort else arguments(at + 1) to Number
+	at < 0 or at + 1 is arguments.Length then DefaultPort else arguments(at + 1) to Number
 Serve(port Number) slow
 	socket = Socket.Listen(port)
 	if socket is Error

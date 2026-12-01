@@ -25,11 +25,11 @@ Backended Backend
 Ask(arguments Texts, forced Boolean) Text slow
 	Sample.Ask(List(Text), false).StartsWith("need\tH3Video\t")
 	Use(arguments, forced).Needed
-IsGranted(arguments Texts, forced Boolean) Boolean slow
+IsGranted(arguments Texts, forced Boolean) Boolean native
 	Sample.IsGranted(List(Text), false) is not Error
 	named = Remote.RunRemote(arguments)
 	named is Error or named >= 0 then named is 0 else IsContinued(arguments, forced)
-IsContinued(arguments Texts, forced Boolean) Boolean slow
+IsContinued(arguments Texts, forced Boolean) Boolean native
 	Sample.IsContinued(List(Text), false) is not Error
 	line = Ask(arguments, forced)
 	reply = Coordinator(coordinator).Send(line)
@@ -47,8 +47,11 @@ IsAdmitted(settled Text, use MachineUse) Boolean slow
 		return true
 	use.HasRoom
 IsRefused(reply Text) Boolean
-	Sample.IsRefused("refused\tH3Video")
+	logger.Capture(true) is ""
 	Sample.IsRefused("") is false
+	("\n" + logger.Capture(false)).IndexOf("\n\n") is -1 and logger.Capture(true) is ""
+	Sample.IsRefused("refused\tH3Video")
+	("\n" + logger.Capture(false)).IndexOf("\nrefused\tH3Video\n") >= 0
 	if reply is not ""
 		logger.Log(reply)
 	reply is not ""

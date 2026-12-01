@@ -118,8 +118,8 @@ View(original Numbers) Numbers
 	side = (files.vision to Number, (box(1), box(3)).Minimum).Minimum
 	if side < (frame(0), frame(1)).Minimum
 		return frame
-	high = frame(0) >= frame(1) then side * frame(0) / frame(1) else side
-	wide = frame(0) >= frame(1) then side else side * frame(1) / frame(0)
+	high = frame(0) > frame(1) then side * frame(0) / frame(1) else side
+	wide = frame(0) > frame(1) then side else side * frame(1) / frame(0)
 	(Multiple(high, box(1), frame(0)), Multiple(wide, box(3), frame(1)))
 Multiple(amount Number, cap Number, least Number) Number
 	Video.Multiple(1331.2, 1775, 832) is 1344

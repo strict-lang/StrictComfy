@@ -22,8 +22,11 @@ Run(given Texts) Number slow
 	forwarded = backend.Dispatch(plain)
 	forwarded >= 0 then forwarded else Local(rest).code
 IsRefused(problem Text) Boolean
-	Sample.IsRefused("bad")
+	logger.Capture(true) is ""
 	Sample.IsRefused("") is false
+	("\n" + logger.Capture(false)).IndexOf("\n\n") is -1 and logger.Capture(true) is ""
+	Sample.IsRefused("bad problem")
+	("\n" + logger.Capture(false)).IndexOf("\nbad problem\n") >= 0
 	if problem is not ""
 		logger.Log(problem)
 	problem is not ""

@@ -18,7 +18,7 @@ Route(arguments Texts) Number slow
 	if "coordinator" is in arguments
 		return Coordinator.Serve is Error then Backend.Failed else 0
 	Backend.IsServing(arguments) then server.Run(arguments) else server.Local(arguments).code
-Load(model Text, lora Text) Moss slow
+Load(model Text, lora Text) Moss native
 	MossImage.Load("tinymodels/tinymoss.safetensors", "").layers.Length is 2
 	started = Process.Elapsed
 	moss = Moss.Loaded(model, lora)
