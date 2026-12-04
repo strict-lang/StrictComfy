@@ -25,6 +25,11 @@ constant Gibibyte = 1073741824
 constant Mebibyte = 1048576
 constant Nowhere = "artifacts/h3test/obj/MissingCoordinator"
 constant Sample = Backend(Resident("artifacts/h3test"), "H3Video", Nowhere)
+constant Stamping = Backend(Resident("obj/stamptest"), "H3Video", Nowhere)
+constant StampFile = "obj/stamptest" + Resident.Stamp
+constant FreeFile = "obj/stamptest" + Resident.Free
+constant Vanishing = Backend(Resident("obj/stampgone"), "H3Video", Nowhere)
+constant GoneFile = "obj/stampgone" + Resident.Stamp
 IsServing(arguments Texts) Boolean
 	Backend.IsServing(List(Text))
 	Backend.IsServing(("--prompt", "a.txt"))
@@ -80,8 +85,11 @@ Poll(checked Number) Numbers slow
 	((isDue and IsGone then Cleared else port), nextCheck)
 IsGone Boolean slow
 	Sample.IsGone is false
-	stamp = File(resident.root + Resident.Stamp)
-	stamp.Exists and Forwarding(resident.root).IsDead(stamp.ReadLines.First to Number)
+	Directory.Create("obj/stampgone/obj") is not Error and File(GoneFile).Write("0") is not Error and Vanishing.IsGone
+	File(GoneFile).Delete is not Error and Vanishing.IsGone is false
+	read = File(resident.root + Resident.Stamp).ReadLines
+	stamped = ((read is Error then List(Text) else read) + "").First
+	stamped is not "" and Forwarding(resident.root).IsDead(stamped to Number)
 Cleared Number slow
 	objects = resident.root + "/obj"
 	forwarding = Forwarding(resident.root)
@@ -103,10 +111,13 @@ Print(path Text) Number slow
 	lines.Length
 Port Number slow
 	Sample.Port is 0
-	stamp = File(resident.root + Resident.Stamp)
-	if stamp.Exists is false
-		return 0
-	File(resident.root + Resident.Free).Exists then stamp.ReadLines.First to Number else Busy
+	Directory.Create("obj/stamptest/obj") is not Error and File(StampFile).Write("4242") is not Error
+	File(FreeFile).Write("4242") is not Error and Stamping.Port is 4242
+	File(FreeFile).Delete is not Error and Stamping.Port is Busy
+	File(StampFile).Delete is not Error and Stamping.Port is 0
+	read = File(resident.root + Resident.Stamp).ReadLines
+	stamped = ((read is Error then List(Text) else read) + "").First
+	stamped is "" then 0 else (File(resident.root + Resident.Free).Exists then stamped to Number else Busy)
 Pause(checked Number) Numbers slow
 	Process.Wait(PollSeconds)
 	(0, checked)

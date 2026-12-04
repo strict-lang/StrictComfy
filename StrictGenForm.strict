@@ -112,6 +112,13 @@ Select(kind Text, arguments Texts) Text
 Import(path Text) Text slow
 	StrictGenForm.Import("tinymossworkflow.json").IndexOf("\"mode\":\"image\",") >= 0
 	StrictGenForm.Import("tinyh3strictworkflow.json").IndexOf("\"mode\":\"imagevideo\"") >= 0
+	File("obj/importcutworkflow.json").Write("{\"nodes\": [{\"id\": 1") is not Error
+	StrictGenForm.Import("obj/importcutworkflow.json") is "{\"error\":\"JsonNotValid: obj/importcutworkflow.json\"}"
+	StrictGenForm.Import("obj/missingworkflow.json").StartsWith("{\"error\":\"")
+	StrictGenForm.Import("obj/missingworkflow.json").EndsWith("obj/missingworkflow.json\"}")
+	graph = ComfyGraph.Read(path, List(Text))
+	if graph is Error
+		return "{\"error\":" + (graph to Text).Lines.First.Replace("Error: ", "").Code + "}"
 	text = Text.Combine(File(path).ReadLines, "\n")
 	isCustom = text.IndexOf("SamplerCustomAdvanced") >= 0
 	h3 = text.IndexOf("StrictH3") >= 0 or text.IndexOf("MiniMax") >= 0 or isCustom

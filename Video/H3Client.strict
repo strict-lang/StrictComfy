@@ -68,11 +68,15 @@ MinimumVram(options H3Options) Number slow
 	block + H3Inputs(options).Tokens * ActivationRoom + vae
 Validate(arguments Texts, isLocal Boolean) Text slow
 	Sample.Validate(("--prompt", "a red fox"), true).StartsWith("Prompt file not found: a red fox")
+	File("obj/h3cutworkflow.json").Write("{\"nodes\": [{\"id\": 1") is not Error
+	Sample.Validate(("--workflow", "obj/h3cutworkflow.json"), true) is "JsonNotValid: obj/h3cutworkflow.json"
+	Sample.Validate(("--workflow", "missing.json"), true).EndsWith("/user/default/workflows/missing.json")
+	Sample.Validate(("--workflow", "tinyh3workflow.json"), true) is ""
 	if isLocal is false
 		return ""
 	options = Options(arguments)
 	if options.files.workflow is not ""
-		wf = options.files.Workflow
+		wf = ComfyGraph.Read(options.files.Workflow, H3Workflow.Known)
 		if wf is Error
 			return (wf to Text).Lines.First.Replace("Error: ", "")
 		return "--prompt" is in arguments then MissingPrompt(H3Inputs(options)) else ""

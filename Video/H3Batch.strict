@@ -5,6 +5,7 @@ has commandLine Texts = List(Text)
 has motion StrictGenExtend = StrictGenExtend.None
 constant Sample = H3Batch(H3Options.Parsed(("--models", ".", "--length", "5", "--width", "32", "--height", "32")))
 constant Workflowed = H3Batch(H3Options.Parsed(("--models", ".", "--workflow", "tinyh3strictworkflow.json")))
+constant CutWorkflow = H3Batch(H3Options.Parsed(("--workflow", "obj/h3batchcutworkflow.json")))
 constant Encoder = "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors"
 constant Keyframed = H3Batch(H3Options.Parsed(("--models", ".", "--last_image", "tinyframe.png")))
 constant Loraed = H3Batch(H3Options.Parsed(("--models", ".", "--lora", "tinymodels/tinylora.safetensors:0.5", "--lora", "tinymodels/tinyqkvlora.safetensors", "--steps", "20")))
@@ -162,6 +163,10 @@ Expanded(arguments Texts) H3Batch slow
 	Sample.Expanded(List(Text)).prompt is ""
 	Workflowed.Expanded(Longer).options.length is 22 and Workflowed.Expanded(Longer).prompt is "a fox"
 	Workflowed.Expanded(("--models", ".", "--prompt", "b.txt")).prompt is ""
+	File("obj/h3batchcutworkflow.json").Write("{\"nodes\": [{\"id\": 1") is not Error
+	logger.Capture(true) is ""
+	CutWorkflow.Expanded(List(Text)) is Error("JsonNotValid: obj/h3batchcutworkflow.json")
+	logger.Capture(false).IndexOf("Workflow settings") is -1
 	if options.files.workflow is ""
 		return H3Batch(Noted, List(Numbers), "", arguments)
 	workflow = H3Workflow(ComfyGraph.Read(options.files.Workflow, H3Workflow.Known), options.files.ComfyUI)

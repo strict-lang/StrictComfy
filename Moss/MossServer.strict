@@ -104,13 +104,17 @@ IsAdmitted(settled Text, use MachineUse) Boolean slow
 	use.HasRoom
 Validate(arguments Texts, isLocal Boolean) Text slow
 	Sample.Validate(("--prompt", "a cat"), true).StartsWith("Prompt file not found: a cat")
+	File("obj/mosscutworkflow.json").Write("{\"nodes\": [{\"id\": 1") is not Error
+	Sample.Validate(("--workflow", "obj/mosscutworkflow.json"), true) is "JsonNotValid: obj/mosscutworkflow.json"
+	Sample.Validate(("--workflow", "missing.json"), true).EndsWith("/user/default/workflows/missing.json")
+	Sample.Validate(("--workflow", "tinymossworkflow.json"), true) is ""
 	options = MossOptions.Parsed(arguments)
 	if options is Error
 		return (options to Text).Lines.First.Replace("Error: ", "")
 	if isLocal is false or options.files.Warm
 		return options.Problem
 	if options.files.workflow is not ""
-		wf = options.files.Workflow
+		wf = ComfyGraph.Read(options.files.Workflow, MossWorkflow.Known)
 		return wf is Error then (wf to Text).Lines.First.Replace("Error: ", "") else ""
 	if options.prompt is not "prompt.txt" and File(options.prompt).Exists is false
 		return "Prompt file not found: " + options.prompt + PromptTip

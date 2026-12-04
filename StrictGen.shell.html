@@ -1061,9 +1061,15 @@
 	element("workflow").onchange = async () => {
 		const file = element("workflow").files[0];
 		if (!file) return;
-		const fields = await fetch("/import", { method: "POST", body: await file.text() }).then(r => r.json());
-		apply(fields);
+		const fields = await fetch("/import", { method: "POST", body: await file.text() }).then(r => r.json()).catch(error => ({ error: String(error) }));
 		element("workflow").value = "";
+		if (fields.error) {
+			element("infoText").textContent = file.name + " was not imported: " + fields.error;
+			element("infoTime").textContent = "";
+			state.keepInfo = true;
+			return;
+		}
+		apply(fields);
 	};
 	const offline = gone => { state.offline = gone; element("offline").classList.toggle("hidden", !gone); };
 	const usesInput = mode => mode === "extend" || mode === "imagevideo" || mode === "h3image";

@@ -4,6 +4,7 @@ constant JpegQuality = 85
 constant Sample = MossBatch(MossOptions.Parsed(("--models", ".", "--steps", "20", "--model", "tinymodels/tinymoss.safetensors")))
 constant Workflowed = MossBatch(MossOptions.Parsed(("--models", ".", "--workflow", "tinymossworkflow.json")))
 constant Previewing = MossBatch(MossOptions.Parsed(("--preview", "p.jpg")))
+constant CutWorkflow = MossBatch(MossOptions.Parsed(("--workflow", "obj/batchcutworkflow.json")))
 constant Prompted = ("--models", ".", "--prompt", "a cat")
 constant ExamplePerson = "closeup of a {young|24 year old|35 year old|middle-aged|elderly} {asian|european|african|american|} {woman|man} "
 constant ExampleStreet = "walking with friends on a busy street in {New York|Hollywood|Miami|Tokyo|Paris|London|Seoul} at {noon|dusk|night}, candid street photo"
@@ -98,6 +99,10 @@ Expanded(arguments Texts) MossBatch slow
 	Sample.Expanded(List(Text)).prompted is "" and Workflowed.Expanded(Prompted).prompted is ""
 	Workflowed.Expanded(("--models", ".", "--count", "3")).options.count is 3
 	Workflowed.Expanded(("--models", ".")).prompted is "a {red|blue} fox"
+	File("obj/batchcutworkflow.json").Write("{\"nodes\": [{\"id\": 1") is not Error
+	logger.Capture(true) is ""
+	CutWorkflow.Expanded(List(Text)) is Error("JsonNotValid: obj/batchcutworkflow.json")
+	logger.Capture(false).IndexOf("Workflow settings") is -1
 	if options.files.workflow is ""
 		return MossBatch(Noted)
 	graph = ComfyGraph.Read(options.files.Workflow, MossWorkflow.Known)
