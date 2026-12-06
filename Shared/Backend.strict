@@ -59,8 +59,10 @@ Attempt(arguments Texts) Number slow
 	forwarding = Forwarding(resident.root)
 	if isRunning is false and IsRooted
 		logger.Log("Starting the " + name + KeepsModels)
-		if forwarding.Start("") is Error
-			Process.Wait(PollSeconds)
+		started = forwarding.Start(resident, arguments)
+		if started is not Error or started is Forwarding.Ended
+			return started is Error then Crashed else started
+		Process.Wait(PollSeconds)
 	port = Wait(StartSeconds)
 	answered = port > 0 then forwarding.ForwardAnswer(resident, port, arguments) else Forwarding.Unserved
 	failed = port is Gone then Crashed else Unserved
