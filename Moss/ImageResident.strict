@@ -11,21 +11,21 @@ has fluxes List(FluxDecoder) = List(FluxDecoder)
 has decoderFile = ""
 has code = 0
 has previewers List(Taef2Decoder) = List(Taef2Decoder)
-constant MostPrompts = 100
-constant Spelled = ImageResident(tokenizers = List(Gpt2Tokens) + Gpt2Tokens.Parsed("{\"a\": 0}", List(Text)))
-constant Unloaded = ImageResident(taefs = List(Taef2Decoder) + Taef2Decoder.None, decoderFile = "tinymodels/tinytaef2.safetensors")
-constant Cached = ImageResident(true, prompts = ("a", "b"), contexts = ((1, 2), (3, 4)))
+constant mostPrompts = 100
+constant spelled = ImageResident(tokenizers = List(Gpt2Tokens) + Gpt2Tokens.Parsed("{\"a\": 0}", List(Text)))
+constant unloaded = ImageResident(taefs = List(Taef2Decoder) + Taef2Decoder.None, decoderFile = "tinymodels/tinytaef2.safetensors")
+constant cached = ImageResident(true, prompts = ("a", "b"), contexts = ((1, 2), (3, 4)))
 constant itStaysLoadedForTheNextRuns = ", it stays loaded for the next runs"
 constant taef2Safetensors = "taef2.safetensors"
 constant vaeApprox = "vae_approx"
 Missing(unique Texts) Texts
-	Cached.Missing(("b", "c", "a")) is ("c")
+	cached.Missing(("b", "c", "a")) is ("c")
 	ImageResident.Missing(("a", "b")) is ("a", "b")
 	for unique
 		if value is in prompts is false
 			value
 Contexts(unique Texts) List(Numbers)
-	Cached.Contexts(("b", "a")) is ((3, 4), (1, 2))
+	cached.Contexts(("b", "a")) is ((3, 4), (1, 2))
 	for unique
 		contexts(prompts.Index(value))
 Encoded(batch ImageBatch, unique Texts) ImageResident slow
@@ -36,9 +36,9 @@ Encoded(batch ImageBatch, unique Texts) ImageResident slow
 		return known
 	known.Extended(batch, missing)
 Switched(file Text) ImageResident
-	Cached.Switched("").prompts.Length is 2
-	Cached.Switched("a.safetensors").encoderFile is "a.safetensors"
-	Cached.Switched("a.safetensors").prompts.Length is 0
+	cached.Switched("").prompts.Length is 2
+	cached.Switched("a.safetensors").encoderFile is "a.safetensors"
+	cached.Switched("a.safetensors").prompts.Length is 0
 	if file is encoderFile
 		return value
 	emptied = ImageResident(value, encoders = List(Qwen3), encoderFile = file, tokenizers = List(Gpt2Tokens))
@@ -51,17 +51,17 @@ Extended(batch ImageBatch, missing Texts) ImageResident slow
 		batch.options.files.Room(File(encoderPath).Length)
 	encoding = tokenizing.Encoding(batch, ids)
 	encoded = batch.Encode(encoding.encoders.First, ids, missing)
-	isFull = prompts.Length + missing.Length > MostPrompts
+	isFull = prompts.Length + missing.Length > mostPrompts
 	kept = isFull then List(Text) else prompts
 	keptContexts = isFull then List(Numbers) else contexts
 	staying = isKept and encoding.IsCrowded(batch) is false then encoding.encoders else List(Qwen3)
 	ImageResident(encoding, encoders = staying, prompts = kept + missing, contexts = keptContexts + encoded)
 IsCrowded(batch ImageBatch) Boolean slow
-	Spelled.IsCrowded(ImageBatch.Sample) is false
+	spelled.IsCrowded(ImageBatch.Sample) is false
 	needed = mosses.Length is 1 then 0 else File(batch.options.files.Checkpoint).Length
 	Backend.IsCrowded(needed, GpuMemory.HostAvailable, GpuMemory.HostTotal)
 Tokenizing(batch ImageBatch) ImageResident slow
-	Spelled.Tokenizing(ImageBatch.Sample).tokenizers.Length is 1
+	spelled.Tokenizing(ImageBatch.Sample).tokenizers.Length is 1
 	tokenizers.Length is 1 then value else ImageResident(value, tokenizers = List(Gpt2Tokens) + batch.Tokenizer)
 Encoding(batch ImageBatch, ids List(Numbers)) ImageResident slow
 	if encoders.Length is 1
@@ -99,9 +99,9 @@ Previewing(batch ImageBatch) ImageResident slow
 	ImageResident(value, previewers = List(Taef2Decoder) + Taef2Decoder.Loaded(path))
 Decoders(path Text) ImageResident native
 	ImageResident.Decoders("tinymodels/tinytaef2.safetensors").taefs is List(Taef2Decoder) + Taef2Decoder.Tiny
-	Unloaded.Decoders("tinymodels/tinytaef2.safetensors").taefs.First is Taef2Decoder.None
-	Unloaded.Decoders("tinymodels/tinyvae.safetensors").fluxes.Length is 1
-	Unloaded.Decoders("tinymodels/tinyvae.safetensors").taefs.Length is 0
+	unloaded.Decoders("tinymodels/tinytaef2.safetensors").taefs.First is Taef2Decoder.None
+	unloaded.Decoders("tinymodels/tinyvae.safetensors").fluxes.Length is 1
+	unloaded.Decoders("tinymodels/tinyvae.safetensors").taefs.Length is 0
 	if path is decoderFile
 		return value
 	emptied = ImageResident(value, taefs = List(Taef2Decoder), fluxes = List(FluxDecoder), decoderFile = path)

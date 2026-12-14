@@ -2,21 +2,21 @@ has options ImageOptions
 has prompted = ""
 constant JpegQuality = 85
 constant Sample = ImageBatch(ImageOptions.Parsed(("--models", ".", "--steps", "20", "--model", "tinymodels/tinymoss.safetensors")))
-constant Workflowed = ImageBatch(ImageOptions.Parsed(("--models", ".", "--workflow", "tinymossworkflow.json")))
-constant Previewing = ImageBatch(ImageOptions.Parsed(("--preview", "p.jpg")))
-constant CutWorkflow = ImageBatch(ImageOptions.Parsed(("--workflow", "obj/batchcutworkflow.json")))
+constant workflowed = ImageBatch(ImageOptions.Parsed(("--models", ".", "--workflow", "tinymossworkflow.json")))
+constant previewing = ImageBatch(ImageOptions.Parsed(("--preview", "p.jpg")))
+constant cutWorkflow = ImageBatch(ImageOptions.Parsed(("--workflow", "obj/batchcutworkflow.json")))
 constant Prompted = ("--models", ".", "--prompt", "a cat")
-constant ExamplePerson = "closeup of a {young|24 year old|35 year old|middle-aged|elderly} {asian|european|african|american|} {woman|man} "
-constant ExampleStreet = "walking with friends on a busy street in {New York|Hollywood|Miami|Tokyo|Paris|London|Seoul} at {noon|dusk|night}, candid street photo"
-constant Example = ExamplePerson + ExampleStreet
-constant Template = "<|im_start|>user\n{prompt}<|im_end|>\n<|im_start|>assistant\n<think>\n"
+constant examplePerson = "closeup of a {young|24 year old|35 year old|middle-aged|elderly} {asian|european|african|american|} {woman|man} "
+constant exampleStreet = "walking with friends on a busy street in {New York|Hollywood|Miami|Tokyo|Paris|London|Seoul} at {noon|dusk|night}, candid street photo"
+constant example = examplePerson + exampleStreet
+constant template = "<|im_start|>user\n{prompt}<|im_end|>\n<|im_start|>assistant\n<think>\n"
 constant modelLanguageModel = "model.language_model."
 constant imageKey = "Image"
 constant ms = " ms"
 Templated Text slow
 	ImageBatch(ImageOptions(prompt = "missing.txt")).Templated is Error("FileNotFound:missing.txt")
 	if options.prompt is "prompt.txt" and File(options.prompt).Exists is false
-		return Example
+		return example
 	PromptBatch(imageKey).Template(options.prompt)
 Contexts(prompts Texts) List(Numbers) slow
 	before = Process.Elapsed
@@ -34,7 +34,7 @@ Tokenizer Gpt2Tokens slow
 	Gpt2Tokens.Folder(options.files.Tokenizer)
 Tokenize(tokens Gpt2Tokens, prompts Texts) List(Numbers) slow
 	for prompts
-		tokens.Encode(Template.Replace("{prompt}", value))
+		tokens.Encode(template.Replace("{prompt}", value))
 Pick(ids List(Numbers)) Numbers
 	Sample.Pick(((1, 2), (3, 4))) is (1, 2, 3, 4)
 	mutable picked = List(Number)
@@ -65,8 +65,8 @@ Decode(kept ImageResident, latents List(Numbers), seeds Numbers, prompts Texts, 
 Preview(sampling ImageSampling, previewers List(Taef2Decoder)) ImageSampling
 	Sample.Preview(Sample.options.Sampling, List(Taef2Decoder)).preview is ""
 	Sample.Preview(Sample.options.Sampling, List(Taef2Decoder) + Taef2Decoder.None).preview is ""
-	Previewing.Preview(Sample.options.Sampling, List(Taef2Decoder)).preview is ""
-	Previewing.Preview(Sample.options.Sampling, List(Taef2Decoder) + Taef2Decoder.None).preview is "p.jpg"
+	previewing.Preview(Sample.options.Sampling, List(Taef2Decoder)).preview is ""
+	previewing.Preview(Sample.options.Sampling, List(Taef2Decoder) + Taef2Decoder.None).preview is "p.jpg"
 	if options.preview is "" or previewers.Length is 0
 		return sampling
 	ImageSampling(sampling, preview = options.preview, previewer = previewers.First)
@@ -99,12 +99,12 @@ Describe(seed Number, prompt Text) Text slow
 	described = "{\"seed\": " + seed + ", \"prompt\": " + prompt.Code + settings + sampling.mode.Code
 	described + ", \"model\": " + options.files.Checkpoint.Code + ", \"loras\": " + options.Loras.Code + "}"
 Expanded(arguments Texts) ImageBatch slow
-	Sample.Expanded(List(Text)).prompted is "" and Workflowed.Expanded(Prompted).prompted is ""
-	Workflowed.Expanded(("--models", ".", "--count", "3")).options.count is 3
-	Workflowed.Expanded(("--models", ".")).prompted is "a {red|blue} fox"
+	Sample.Expanded(List(Text)).prompted is "" and workflowed.Expanded(Prompted).prompted is ""
+	workflowed.Expanded(("--models", ".", "--count", "3")).options.count is 3
+	workflowed.Expanded(("--models", ".")).prompted is "a {red|blue} fox"
 	File("obj/batchcutworkflow.json").Write("{\"nodes\": [{\"id\": 1") is not Error
 	logger.Capture(true) is ""
-	CutWorkflow.Expanded(List(Text)) is Error("JsonNotValid: obj/batchcutworkflow.json")
+	cutWorkflow.Expanded(List(Text)) is Error("JsonNotValid: obj/batchcutworkflow.json")
 	logger.Capture(false).IndexOf("Workflow settings") is -1
 	if options.files.workflow is ""
 		return ImageBatch(Noted)

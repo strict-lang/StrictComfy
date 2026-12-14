@@ -1,7 +1,7 @@
 has file Text
 has arguments Texts
 constant Sample = H3Commands("tinyh3commands.txt", ("--models", "."))
-constant Sized = "--length 5 --width 32 --height 32"
+constant sized = "--length 5 --width 32 --height 32"
 constant command = "Command "
 IsCompleted Boolean slow
 	lines = Lines
@@ -28,7 +28,7 @@ IsGenerated(batches List(H3Batch), count Number) Boolean slow
 	logger.Log("Total " + (Process.Elapsed - started).Round(2) + " s for " + videos + " videos from " + count + commands)
 	true
 Lines Texts slow
-	Sample.Lines is (Sized + " --seed 7", Sized + " --prompt \"a b.txt\"")
+	Sample.Lines is (sized + " --seed 7", sized + " --prompt \"a b.txt\"")
 	H3Commands("missing.txt", List(Text)).Lines is Error("FileNotFound:missing.txt")
 	if File(file).Exists is false
 		return Error("FileNotFound:" + file)

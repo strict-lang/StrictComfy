@@ -2,11 +2,11 @@ has nodes Jsons
 has links Jsons
 has known Texts
 constant Values = ("PrimitiveInt", "PrimitiveFloat", "PrimitiveString", "PrimitiveStringMultiline", "PrimitiveBoolean", "DPRandomGenerator", "ComfyMathExpression", "ResolutionSelector", "UnifiedResizeImageMask")
-constant H3SamplingNodes = ("UNETLoader", "LoraLoaderModelOnly", "LTX_lora_loader", "ApplyHyperFlowH3", "StrictH3Sampler", "StrictH3LatentSampler", "SamplerCustomAdvanced", "RandomNoise", "KSamplerSelect", "BasicScheduler", "BasicGuider")
-constant H3LoadingNodes = ("MiniMaxH3ImageToVideo", "LoadImage", "EnhancementUtils_ImageLoadWithSubfolders", "CLIPLoader", "VAELoader", "VAEDecode", "VAEDecodeAudio", "CreateVideo", "VHS_VideoCombine", "SaveVideo", "Note", "MarkdownNote")
-constant H3Nodes = H3SamplingNodes + H3LoadingNodes
+constant h3SamplingNodes = ("UNETLoader", "LoraLoaderModelOnly", "LTX_lora_loader", "ApplyHyperFlowH3", "StrictH3Sampler", "StrictH3LatentSampler", "SamplerCustomAdvanced", "RandomNoise", "KSamplerSelect", "BasicScheduler", "BasicGuider")
+constant h3LoadingNodes = ("MiniMaxH3ImageToVideo", "LoadImage", "EnhancementUtils_ImageLoadWithSubfolders", "CLIPLoader", "VAELoader", "VAEDecode", "VAEDecodeAudio", "CreateVideo", "VHS_VideoCombine", "SaveVideo", "Note", "MarkdownNote")
+constant H3Nodes = h3SamplingNodes + h3LoadingNodes
 constant Tiny = ComfyGraph.Read("tinyh3workflow.json", H3Nodes)
-constant Wild = ComfyGraph.Read("tinywildworkflow.json", List(Text))
+constant wild = ComfyGraph.Read("tinywildworkflow.json", List(Text))
 constant linkKey = "link"
 constant mode = "mode"
 constant null = "null"
@@ -74,9 +74,9 @@ Producer(link Json) Json
 Pass(node Json, type Text) Json
 	Tiny.Pass(Tiny.Node(4), "STRING") is Tiny.Linking(3) and Tiny.Pass(Tiny.Node(4), "*") is Tiny.Linking(3)
 	Tiny.Pass(Tiny.Node(4), "INT") is Tiny.Linking(4) and Tiny.Pass(Tiny.Node(15), "*") is Tiny.Linking(15)
-	Wild.Pass(Wild.Node(1), "STRING") is Wild.Linking(2) and Wild.Pass(Wild.Node(2), "STRING") is Wild.Linking(3)
+	wild.Pass(wild.Node(1), "STRING") is wild.Linking(2) and wild.Pass(wild.Node(2), "STRING") is wild.Linking(3)
 	Tiny.Pass(Tiny.Node(5), "INT") is Error("UnsupportedNode:RandomNumber")
-	Wild.Pass(Wild.Node(3), "STRING") is Error("UnsupportedNode:Any_Switch")
+	wild.Pass(wild.Node(3), "STRING") is Error("UnsupportedNode:Any_Switch")
 	for Inputs(node)
 		if value(linkKey) to Text is not null
 			link = Linking(value(linkKey) to Number)
@@ -87,7 +87,7 @@ Pass(node Json, type Text) Json
 Skipped Texts
 	Tiny.Skipped.Length is 6
 	Tiny.Skipped(4) is "easy imageInsetCrop"
-	Wild.Skipped is ("Reroute", "Any Switch")
+	wild.Skipped is ("Reroute", "Any Switch")
 	mutable skipped = List(Text)
 	for nodes
 		type = Type(value)
@@ -109,7 +109,7 @@ Produce(node Json, slot Number) Text
 	Tiny.Produce(Tiny.Node(3), 0).StartsWith("[{") and Tiny.Produce(Tiny.Node(19), 3) is "832"
 	Tiny.Produce(Tiny.Node(23), 0) is Error("UnsupportedValue:EnhancementUtils_ImageLoadWithSubfolders")
 	Tiny.Produce(Tiny.Node(21), 0) is Error("UnsupportedValue:easy_imageInsetCrop")
-	Wild.Produce(Wild.Node(5), 0) is "a fox" and Wild.Produce(Wild.Node(6), 0) is "7"
+	wild.Produce(wild.Node(5), 0) is "a fox" and wild.Produce(wild.Node(6), 0) is "7"
 	type = Type(node)
 	if type is "ComfyMathExpression"
 		return Express(node, slot) to Text
@@ -120,9 +120,9 @@ Produce(node Json, slot Number) Text
 	Widget(node, type is "DPRandomGenerator" then "text" else "value", 0) to Text
 Express(node Json, slot Number) Number
 	Tiny.Express(Tiny.Node(20), 1) is 124
-	Wild.Express(Wild.Node(7), 0) is 3.5
-	Wild.Express(Wild.Node(7), 1) is 3
-	Wild.Express(Wild.Node(9), 0) is 70
+	wild.Express(wild.Node(7), 0) is 3.5
+	wild.Express(wild.Node(7), 1) is 3
+	wild.Express(wild.Node(9), 0) is 70
 	mutable values = List(Number)
 	for Inputs(node)
 		if (value(nameKey) to Text).StartsWith("values.") and value(linkKey) to Text is not null

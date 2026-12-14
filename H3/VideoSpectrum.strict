@@ -10,21 +10,21 @@ has span VideoSpan = VideoSpan.Off
 constant Tiny = VideoSpectrum(4, SpectralFit.Line, 2)
 constant Video = H3.Model.Values("video")
 constant Audio = H3.Model.Values("audio")
-constant Started = VideoSpectrum.Tiny.Advanced(H3.Tiny, Video, Audio, 0.75, H3.Prompt, VideoLayout.Tiny, List(Number), H3.Turned, 0)
-constant Recalled = Started.Remembered(0.8, Started.output * 3)
-constant Held = VideoSpectrum.Started.Advanced(H3.Tiny, Video, Audio, 0.75, H3.Prompt, VideoLayout.Tiny, List(Number), H3.Turned, 1)
-constant Previewed = VideoSpectrum(8, SpectralFit.Line, output = (2, 4)).Step(Solver(0, Euler(8, 5).Sigmas, (1, 2)), 6, VideoJob(Safetensors("tinymodels/h3preview.safetensors")))
+constant started = VideoSpectrum.Tiny.Advanced(H3.Tiny, Video, Audio, 0.75, H3.Prompt, VideoLayout.Tiny, List(Number), H3.Turned, 0)
+constant recalled = started.Remembered(0.8, started.output * 3)
+constant held = VideoSpectrum.started.Advanced(H3.Tiny, Video, Audio, 0.75, H3.Prompt, VideoLayout.Tiny, List(Number), H3.Turned, 1)
+constant previewed = VideoSpectrum(8, SpectralFit.Line, output = (2, 4)).Step(Solver(0, Euler(8, 5).Sigmas, (1, 2)), 6, VideoJob(Safetensors("tinymodels/h3preview.safetensors")))
 constant videoKey = "video"
 IsActual(step Number) Boolean slow
 	Tiny.IsActual(0)
 	Tiny.IsActual(1)
-	Started.IsActual(1) is false
-	Started.IsActual(2)
-	Started.IsActual(3)
-	VideoSpectrum(Started, steps = 8).IsActual(5) is false
-	VideoSpectrum(Started, steps = 8).IsActual(6)
-	VideoSpectrum(Started, steps = 8, period = 3).IsActual(2) is false
-	VideoSpectrum(Started, period = 0).IsActual(1)
+	started.IsActual(1) is false
+	started.IsActual(2)
+	started.IsActual(3)
+	VideoSpectrum(started, steps = 8).IsActual(5) is false
+	VideoSpectrum(started, steps = 8).IsActual(6)
+	VideoSpectrum(started, steps = 8, period = 3).IsActual(2) is false
+	VideoSpectrum(started, period = 0).IsActual(1)
 	period < 2 or step < warmup or step >= steps - 1 or anchors.Length is 0 or (step - warmup) % period is period - 1
 Remembers(step Number) Boolean
 	Tiny.Remembers(1)
@@ -36,11 +36,11 @@ Coord(sigma Number, layout VideoLayout) Number
 	Tiny.Coord(0, VideoLayout.Tiny) is 1
 	1 - 2 * layout.Unshift(sigma)
 Advanced(h3 H3, latent Numbers, sound Numbers, sigma Number, text Numbers, layout VideoLayout, conditions Numbers, rotation Numbers, step Number) VideoSpectrum slow
-	Tensors.RelativeError(Started.output, H3.Forward) < 0.005
-	Started.coords.Length is 1
-	Held.forecasts is 1
-	Held.anchors.Length is 1
-	Tensors.RelativeError(Held.output, H3.Forward) < 0.005
+	Tensors.RelativeError(started.output, H3.Forward) < 0.005
+	started.coords.Length is 1
+	held.forecasts is 1
+	held.anchors.Length is 1
+	Tensors.RelativeError(held.output, H3.Forward) < 0.005
 	if IsActual(step) is false
 		return VideoSpectrum(value, output = Predict(Coord(sigma, layout)), forecasts = forecasts + 1)
 	evaluated = span.Evaluated(h3, latent, sound, sigma, text, layout, conditions, rotation, IsSpanning(step))
@@ -54,7 +54,7 @@ IsSpanning(step Number) Boolean
 Step(solver Solver, step Number, job VideoJob) Solver
 	Safetensors("tinymodels/h3preview.safetensors").Write("preview", (1, 1)) is not Error
 	Safetensors("h3preview-step6.safetensors").Write("video", (7, 7)) is not Error
-	Previewed.latent(1).IsNearlyEqual(2 - 5 / 24 * 4)
+	previewed.latent(1).IsNearlyEqual(2 - 5 / 24 * 4)
 	Safetensors("tinymodels/h3preview-step6.safetensors").Values("video")(1).IsNearlyEqual(-0.5)
 	VideoSpectrum(Tiny, output = (0, 0)).Step(Solver(Solver.Toy, kind = 6), 1, VideoJob.Noisy).latent(0) is -0.842754
 	stepped = solver.Stepped(output, step, 0, job.Noise(videoKey, step))
@@ -63,14 +63,14 @@ Step(solver Solver, step Number, job VideoJob) Solver
 		Safetensors(path).Write(videoKey, stepped.denoised)
 	stepped
 Remembered(coord Number, anchor Numbers) VideoSpectrum slow
-	Started.Remembered(0.8, Started.output).anchors.Length is 2
-	Started.Remembered(0.8, Started.output).Remembered(0.9, Started.output).coords is (0.8, 0.9)
+	started.Remembered(0.8, started.output).anchors.Length is 2
+	started.Remembered(0.8, started.output).Remembered(0.9, started.output).coords is (0.8, 0.9)
 	kept = anchors.Length.Clamp(0, fit.degree)
 	start = anchors.Length - kept
 	VideoSpectrum(value, coords = coords.Slice(start, kept) + coord, anchors = anchors.Slice(start, kept) + anchor)
 Predict(coord Number) Numbers slow
-	Started.Predict(0).Length is 960
-	Tensors.RelativeError(Recalled.Predict(1), Started.output * 5) < 0.000001
+	started.Predict(0).Length is 960
+	Tensors.RelativeError(recalled.Predict(1), started.output * 5) < 0.000001
 	if anchors.Length < fit.degree + 1
 		return anchors.Last
 	weights = fit.Weights(coords, coord)

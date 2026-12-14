@@ -1,19 +1,19 @@
 constant Sample = ClipJoin
 constant Size = (832, 480)
-constant Codec = " -c:v libx264 -crf 18 -preset faster -pix_fmt yuv420p -c:a aac -b:a 192k \""
+constant codec = " -c:v libx264 -crf 18 -preset faster -pix_fmt yuv420p -c:a aac -b:a 192k \""
 constant Sound = "aresample=32000,aformat=sample_fmts=fltp:channel_layouts=stereo"
-constant Quiet = " -f lavfi -i anullsrc=r=32000:cl=stereo"
-constant Mapped = "\" -map \"[v]\" -map \"[a]\""
-constant AudioStreams = "-v error -select_streams a -show_entries stream=index -of csv=p=0 \""
-constant VideoSeconds = "-v error -select_streams v:0 -show_entries stream=duration -of csv=p=0 \""
-constant Stamped = ",settb=AVTB,setpts=PTS-STARTPTS"
+constant quiet = " -f lavfi -i anullsrc=r=32000:cl=stereo"
+constant mapped = "\" -map \"[v]\" -map \"[a]\""
+constant audioStreams = "-v error -select_streams a -show_entries stream=index -of csv=p=0 \""
+constant videoSeconds = "-v error -select_streams v:0 -show_entries stream=duration -of csv=p=0 \""
+constant stamped = ",settb=AVTB,setpts=PTS-STARTPTS"
 constant Overlap = 8
-constant JoinedVideo = "[0:v]fps=24,scale=480:832:force_original_aspect_ratio=increase,crop=480:832,setsar=1,settb=AVTB,setpts=PTS-STARTPTS[v0];"
-constant JoinedTail = "[1:v]setsar=1,settb=AVTB,setpts=PTS-STARTPTS[v1];[v0][v1]xfade=transition=fade:duration=0.333:offset=2.667[v];"
-constant JoinedAudio = "atrim=duration=3,apad=whole_dur=3,aresample=32000,aformat=sample_fmts=fltp:channel_layouts=stereo,asetpts=PTS-STARTPTS[a0];"
-constant JoinedSound = "[1:a]aresample=32000,aformat=sample_fmts=fltp:channel_layouts=stereo,asetpts=PTS-STARTPTS[a1];[a0][a1]acrossfade=d=0.333[a]"
-constant ExtractedAudio = "-y -loglevel error -sseof -2 -i \"a.mp4\" -t 2 -ac 2 -ar 32000 -f s16le \"a.pcm\""
-constant Faded = "[v1];[v0][v1]xfade=transition=fade:duration="
+constant joinedVideo = "[0:v]fps=24,scale=480:832:force_original_aspect_ratio=increase,crop=480:832,setsar=1,settb=AVTB,setpts=PTS-STARTPTS[v0];"
+constant joinedTail = "[1:v]setsar=1,settb=AVTB,setpts=PTS-STARTPTS[v1];[v0][v1]xfade=transition=fade:duration=0.333:offset=2.667[v];"
+constant joinedAudio = "atrim=duration=3,apad=whole_dur=3,aresample=32000,aformat=sample_fmts=fltp:channel_layouts=stereo,asetpts=PTS-STARTPTS[a0];"
+constant joinedSound = "[1:a]aresample=32000,aformat=sample_fmts=fltp:channel_layouts=stereo,asetpts=PTS-STARTPTS[a1];[a0][a1]acrossfade=d=0.333[a]"
+constant extractedAudio = "-y -loglevel error -sseof -2 -i \"a.mp4\" -t 2 -ac 2 -ar 32000 -f s16le \"a.pcm\""
+constant faded = "[v1];[v0][v1]xfade=transition=fade:duration="
 constant cover = ":force_original_aspect_ratio=increase"
 constant seekTail = "-y -loglevel error -sseof -"
 constant inputArg = " -i \""
@@ -29,36 +29,36 @@ Extract(path Text, output Text, size Numbers, seconds Number) Text
 ExtractAudio(path Text, output Text, seconds Number) Text
 	Sample.ExtractAudio("a.mp4", "a.pcm", 2).IndexOf("-ar 32000") > 0
 	Sample.ExtractAudio("a.mp4", "a.pcm", 2).EndsWith("\"a.pcm\"")
-	Sample.ExtractAudio("a.mp4", "a.pcm", 2) is ExtractedAudio
+	Sample.ExtractAudio("a.mp4", "a.pcm", 2) is extractedAudio
 	format = " -t " + seconds + " -ac 2 -ar " + FrameExport.SampleRate + " -f s16le \"" + output + "\""
 	seekTail + seconds + inputArg + path + "\"" + format
 Concat(source Text, tail Text, output Text, size Numbers, heard Boolean) Text slow
 	Sample.Concat("a.mp4", "b.mp4", "c.mp4", Size, true).StartsWith("-y -loglevel error -i \"a.mp4\" -i \"b.mp4\" -filter")
-	Sample.Concat("a.mp4", "b.mp4", "c.mp4", Size, false).IndexOf(Quiet) > 0
+	Sample.Concat("a.mp4", "b.mp4", "c.mp4", Size, false).IndexOf(quiet) > 0
 	Sample.Concat("a.mp4", "b.mp4", "c.mp4", Size, true).EndsWith("\"c.mp4\"")
-	inputs = "-y -loglevel error -i \"" + source + "\" -i \"" + tail + "\"" + (heard then "" else Quiet)
-	inputs + " -filter_complex \"" + Filter(size, Lasting(source), heard) + Mapped + Codec + output + "\""
+	inputs = "-y -loglevel error -i \"" + source + "\" -i \"" + tail + "\"" + (heard then "" else quiet)
+	inputs + " -filter_complex \"" + Filter(size, Lasting(source), heard) + mapped + codec + output + "\""
 Filter(size Numbers, seconds Number, heard Boolean) Text
 	Sample.Filter(Size, 3, true).StartsWith("[0:v]fps=24,")
 	Sample.Filter(Size, 3, true).IndexOf("xfade=transition=fade:duration=0.333:offset=2.667[v]") > 0
 	Sample.Filter(Size, 3, false).IndexOf("[2:a]atrim=duration=3,") > 0
 	Sample.Filter(Size, 3, true).EndsWith("acrossfade=d=0.333[a]")
-	Sample.Filter(Size, 3, true) is JoinedVideo + JoinedTail + "[0:a]" + JoinedAudio + JoinedSound
-	Sample.Filter(Size, 3, false) is JoinedVideo + JoinedTail + "[2:a]" + JoinedAudio + JoinedSound
+	Sample.Filter(Size, 3, true) is joinedVideo + joinedTail + "[0:a]" + joinedAudio + joinedSound
+	Sample.Filter(Size, 3, false) is joinedVideo + joinedTail + "[2:a]" + joinedAudio + joinedSound
 	fade = (Overlap / VideoSpec.FramesPerSecond).Round(3)
-	video = "[0:v]" + Fit(size) + Stamped + "[v0];[1:v]setsar=1" + Stamped + Faded
+	video = "[0:v]" + Fit(size) + stamped + "[v0];[1:v]setsar=1" + stamped + faded
 	first = (heard then "[0:a]" else "[2:a]") + "atrim=duration=" + seconds + ",apad=whole_dur=" + seconds + ","
 	audio = first + Sound + ",asetpts=PTS-STARTPTS[a0];[1:a]" + Sound + ",asetpts=PTS-STARTPTS[a1];"
 	video + fade + ":offset=" + (seconds - fade).Round(3) + "[v];" + audio + "[a0][a1]acrossfade=d=" + fade + "[a]"
 HasAudio(path Text) Boolean slow
 	Sample.HasAudio("missing-clip.mp4") is false
-	streams = Process.RunTool(ffprobe, AudioStreams + path + "\"")
+	streams = Process.RunTool(ffprobe, audioStreams + path + "\"")
 	if streams.HasFailed or streams.Output.Trim is ""
 		logger.Log(path + " has no audio, the extended video starts with silence")
 		return false
 	true
 Lasting(path Text) Number slow
 	Sample.Lasting("missing-clip.mp4") is 0
-	video = Process.RunTool(ffprobe, VideoSeconds + path + "\"")
+	video = Process.RunTool(ffprobe, videoSeconds + path + "\"")
 	seconds = video.HasFailed then "" else video.Output.Trim
 	seconds is "" then 0 else seconds to Number

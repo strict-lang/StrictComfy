@@ -1,42 +1,42 @@
 has options H3Options
-constant Named = "RtxVideo.py"
-constant Tag = " upscaled with RTX Video Super Resolution"
-constant Port = 18019
-constant PollSeconds = 0.1
-constant StartSeconds = 30
-constant LongestSeconds = 900
-constant Starting = "-NoProfile -Command Start-Process -FilePath '"
-constant Quote = "\\\""
-constant Tiny = RtxVideo(H3Options.Parsed(("--models", ".")))
-constant Pythons = ("/../python_embeded/python.exe", "/venv/Scripts/python.exe", "/.venv/Scripts/python.exe", "/venv/bin/python", "/.venv/bin/python")
-constant Packages = ("/../python_embeded/Lib/site-packages/nvvfx", "/venv/Lib/site-packages/nvvfx", "/.venv/Lib/site-packages/nvvfx", "/venv/lib", "/.venv/lib")
-constant Unfound = ""
+constant named = "RtxVideo.py"
+constant tag = " upscaled with RTX Video Super Resolution"
+constant port = 18019
+constant pollSeconds = 0.1
+constant startSeconds = 30
+constant longestSeconds = 900
+constant starting = "-NoProfile -Command Start-Process -FilePath '"
+constant quote = "\\\""
+constant tiny = RtxVideo(H3Options.Parsed(("--models", ".")))
+constant pythons = ("/../python_embeded/python.exe", "/venv/Scripts/python.exe", "/.venv/Scripts/python.exe", "/venv/bin/python", "/.venv/bin/python")
+constant packages = ("/../python_embeded/Lib/site-packages/nvvfx", "/venv/Lib/site-packages/nvvfx", "/.venv/Lib/site-packages/nvvfx", "/venv/lib", "/.venv/lib")
+constant unfound = ""
 constant Missing = "RTX Video Super Resolution needs nvidia-vfx in ComfyUI's Python (ComfyUI_Nvidia_VFX_Nodes installs it), the video keeps its size"
 constant parentPath = "/.."
 constant loopback = "127.0.0.1"
 Python Text slow
-	Tiny.Python is ""
+	tiny.Python is ""
 	folder = ModelFiles(options.files.models).Folder
 	if folder is Error
-		return Unfound
-	for Pythons
-		if File(folder + parentPath + value).Exists and Directory.Exists(folder + parentPath + Packages(index))
+		return unfound
+	for pythons
+		if File(folder + parentPath + value).Exists and Directory.Exists(folder + parentPath + packages(index))
 			return folder + parentPath + value
 	""
 Script Text slow
-	Tiny.Script.EndsWith(Named)
+	tiny.Script.EndsWith(named)
 	root = H3Artifacts(options).Root
 	folder = ModelFiles(options.files.models).Folder
-	installed = folder is Error then root + "/" + Named else folder + "/../custom_nodes/StrictComfy/" + Named
-	for (root + "/" + Named, root + "/../../" + Named, installed)
+	installed = folder is Error then root + "/" + named else folder + "/../custom_nodes/StrictComfy/" + named
+	for (root + "/" + named, root + "/../../" + named, installed)
 		if File(value).Exists
 			return value
 	installed
 IsAvailable Boolean slow
-	Tiny.IsAvailable is false
+	tiny.IsAvailable is false
 	Python is not "" and File(Script).Exists
 Stamp Text
-	Tiny.Stamp.EndsWith("/artifacts/h3/rtxvideo.running")
+	tiny.Stamp.EndsWith("/artifacts/h3/rtxvideo.running")
 	H3Artifacts(options).Folder + "/rtxvideo.running"
 Warm slow
 	if IsAvailable is false or File(Stamp).Exists
@@ -46,17 +46,17 @@ Warm slow
 	if started.HasFailed
 		logger.Log("Could not start " + Python + " for RTX Video Super Resolution: " + started.error.Trim)
 Detach(python Text, script Text, isWindows Boolean) Text
-	Tiny.Detach("p.exe", "r.py", true).EndsWith(" \\\"" + Tiny.Stamp + "\\\"' -WindowStyle Hidden")
-	Tiny.Detach("p", "r.py", false).StartsWith("-c \"nohup 'p' -I 'r.py' --serve 18019 ")
-	served = " --serve " + Port + " " + Process.Id + " "
-	quoted = Quote + script + Quote + served + Quote + Stamp + Quote
-	hidden = Starting + python + "' -ArgumentList '-I " + quoted + "' -WindowStyle Hidden"
+	tiny.Detach("p.exe", "r.py", true).EndsWith(" \\\"" + tiny.Stamp + "\\\"' -WindowStyle Hidden")
+	tiny.Detach("p", "r.py", false).StartsWith("-c \"nohup 'p' -I 'r.py' --serve 18019 ")
+	served = " --serve " + port + " " + Process.Id + " "
+	quoted = quote + script + quote + served + quote + Stamp + quote
+	hidden = starting + python + "' -ArgumentList '-I " + quoted + "' -WindowStyle Hidden"
 	shell = "' -I '" + script + "'" + served + "'" + Stamp + "' >/dev/null 2>&1 &\""
 	isWindows then hidden else "-c \"nohup '" + python + shell
 End slow
 	if File(Stamp).Exists is false
 		return
-	if RemoteGeneration.Post(loopback, Port, "/quit", "") is ""
+	if RemoteGeneration.Post(loopback, port, "/quit", "") is ""
 		File(Stamp).Delete
 Upscale(path Text, isLast Boolean) slow
 	if IsAvailable is false
@@ -65,56 +65,56 @@ Upscale(path Text, isLast Boolean) slow
 	logger.Log("Upscaling " + path + " 2x with RTX Video Super Resolution")
 	full = Absolute(path)
 	queued = Queue(full, File(Stamp).Exists)
-	answer = queued is "queued" then Poll("/result", full, "busy", LongestSeconds) else queued
+	answer = queued is "queued" then Poll("/result", full, "busy", longestSeconds) else queued
 	logger.Log(answer.StartsWith("RTX") then answer else Fail(answer))
 	if isLast
 		End
 Queue(path Text, isRunning Boolean) Text slow
 	Warm
-	answer = Poll("/upscale", path, "", isRunning then PollSeconds else StartSeconds)
+	answer = Poll("/upscale", path, "", isRunning then pollSeconds else startSeconds)
 	if answer is not "" or isRunning is false
 		return answer
 	File(Stamp).Delete
 	Queue(path, false)
 Poll(route Text, path Text, pending Text, seconds Number) Text slow
-	Tiny.Poll("/result", "a.mp4", "", 0) is ""
+	tiny.Poll("/result", "a.mp4", "", 0) is ""
 	mutable answer = pending
 	mutable waited = 0
 	for as long as answer is pending and waited < seconds
-		answer = RemoteGeneration.Post(loopback, Port, route, path)
+		answer = RemoteGeneration.Post(loopback, port, route, path)
 		if answer is pending
-			Process.Wait(PollSeconds)
-		waited = waited + PollSeconds
+			Process.Wait(pollSeconds)
+		waited = waited + pollSeconds
 	answer
 Absolute(path Text) Text
-	Tiny.Absolute("C:/a.mp4") is "C:/a.mp4"
-	Tiny.Absolute("/a.mp4") is "/a.mp4"
-	Tiny.Absolute("a.mp4").EndsWith("/a.mp4")
+	tiny.Absolute("C:/a.mp4") is "C:/a.mp4"
+	tiny.Absolute("/a.mp4") is "/a.mp4"
+	tiny.Absolute("a.mp4").EndsWith("/a.mp4")
 	path.StartsWith("/") or path.IndexOf(":") is 1 then path else Directory.Current.Replace("\\", "/") + "/" + path
 Fail(error Text) Text
-	Tiny.Fail("FutureWarning: pynvml\nneeds an RTX card\n").EndsWith(" keeps its size: needs an RTX card")
-	Tiny.Fail(" \n").EndsWith(" keeps its size: the helper did not answer")
+	tiny.Fail("FutureWarning: pynvml\nneeds an RTX card\n").EndsWith(" keeps its size: needs an RTX card")
+	tiny.Fail(" \n").EndsWith(" keeps its size: the helper did not answer")
 	reason = error.Trim is "" then "the helper did not answer" else error.Trim.Lines.Last
 	"RTX Video Super Resolution failed, the video keeps its size: " + reason
 FormatSize(probed Text) Text
-	Tiny.FormatSize("480,832") is "480 832"
-	Tiny.FormatSize("960,1664\n480x832" + Tag) is "480 832"
-	Tiny.FormatSize("960,1664\n200x832" + Tag) is "960 1664"
-	Tiny.FormatSize("") is ""
-	Tiny.FormatSize("960,1664\n480x832") is "960 1664"
-	Tiny.FormatSize("960,1664\n480x832x1" + Tag) is "960 1664"
-	Tiny.FormatSize("960,1664,3\n480x832" + Tag) is Tiny.Snap(("960", "1664", "3"))
-	Tiny.FormatSize("960\n480x832" + Tag) is Tiny.Snap(List(Text) + "960")
+	tiny.FormatSize("480,832") is "480 832"
+	tiny.FormatSize("960,1664\n480x832" + tag) is "480 832"
+	tiny.FormatSize("960,1664\n200x832" + tag) is "960 1664"
+	tiny.FormatSize("") is ""
+	tiny.FormatSize("960,1664\n480x832") is "960 1664"
+	tiny.FormatSize("960,1664\n480x832x1" + tag) is "960 1664"
+	tiny.FormatSize("960,1664,3\n480x832" + tag) is tiny.Snap(("960", "1664", "3"))
+	tiny.FormatSize("960\n480x832" + tag) is tiny.Snap(List(Text) + "960")
 	if probed is ""
 		return ""
 	lines = probed.Lines
 	pixels = lines.First.Split(",")
-	tagged = lines.Last.EndsWith(Tag) then lines.Last.Split(" ").First.Split("x") else pixels
+	tagged = lines.Last.EndsWith(tag) then lines.Last.Split(" ").First.Split("x") else pixels
 	isDoubled = tagged.Length is 2 and pixels.Length is 2 and tagged(0) to Number * 2 is pixels(0) to Number
 	Snap(isDoubled then tagged else pixels)
 Snap(parts Texts) Text
-	Tiny.Snap(("33", "64")) is "32 64"
-	Tiny.Snap(List(Text) + "") is ""
+	tiny.Snap(("33", "64")) is "32 64"
+	tiny.Snap(List(Text) + "") is ""
 	if parts.Length < 2
 		return ""
 	ComfySize.Plain.Snap(parts(0).Trim to Number, 32) + " " + ComfySize.Plain.Snap(parts(1).Trim to Number, 32)

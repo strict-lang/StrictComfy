@@ -6,12 +6,12 @@ has Size
 has shift Number = 12
 has routing Number = 0
 constant Tiny = VideoLayout((1, 1, 1), List(Number), 3, 2, Size(4, 4))
-constant Keyframed = VideoLayout(Tiny, keyframes = List(Number) + 0)
-constant Pinning = (24, 24, 24, 36, 36, 36, 36, 12, 12, 12, 12, 12, 12, 18, 18, 18, 18, 18, 18, 18, 18)
+constant keyframed = VideoLayout(Tiny, keyframes = List(Number) + 0)
+constant pinning = (24, 24, 24, 36, 36, 36, 36, 12, 12, 12, 12, 12, 12, 18, 18, 18, 18, 18, 18, 18, 18)
 constant Inverse = Safetensors("tinymodels/tinyh3.safetensors").Values("rope.inv_freq")
 constant Chunk = 32768
 constant Pinned = 0.999
-constant AudioShift = 3
+constant audioShift = 3
 Words Number
 	Tiny.Words is 3
 	tags.Length
@@ -77,7 +77,7 @@ Rows(sigma Number) Numbers
 	Tiny.Rows(1)(3) is 12
 	VideoLayout((1, 0, 1), List(Number) + 0, 3, 2, Size(4, 4)).Rows(0.75)(1) is 0
 	VideoLayout((1, 0, 1), List(Number) + 0, 3, 2, Size(4, 4)).Rows(0.75)(3) is 36
-	VideoLayout(Keyframed, shift = 1).Rows(0.75) is Pinning and VideoLayout(Keyframed, shift = 1).Rows(0.0005)(3) is 18
+	VideoLayout(keyframed, shift = 1).Rows(0.75) is pinning and VideoLayout(keyframed, shift = 1).Rows(0.0005)(3) is 18
 	times = Times(sigma)
 	seen = times.Index(1 - sigma) * 3
 	heard = (times.Index(1 - AudioSigma(sigma)) * 3 + 2) * 6
@@ -90,7 +90,7 @@ Finals(sigma Number) Numbers
 	Tiny.Finals(0.75)(16) is 0
 	Tiny.Finals(1)(3) is 0
 	VideoLayout(Tiny, shift = 1).Finals(0.75)(16) is 2
-	Keyframed.Finals(0.75) is (0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0)
+	keyframed.Finals(0.75) is (0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0)
 	times = Times(sigma)
 	heard = times.Index(1 - AudioSigma(sigma)) * 2
 	seen = times.Index(1 - sigma) * 2
@@ -102,7 +102,7 @@ Times(sigma Number) Numbers
 	Tiny.Times(1).Length is 1
 	VideoLayout(Tiny, keyframes = List(Number) + 0).Times(0.75)(2) is Pinned
 	VideoLayout(Tiny, keyframes = List(Number) + 0).Times(1).Length is 2
-	Keyframed.Times(0.0005) is (0.9995, 0.999875)
+	keyframed.Times(0.0005) is (0.9995, 0.999875)
 	streams = List(Number) + (1 - sigma) + (1 - AudioSigma(sigma))
 	(keyframes.Length is 0 then streams else streams + (1 - sigma > Pinned then 1 - sigma else Pinned)).Unique.Sorted
 AudioSigma(sigma Number) Number
@@ -110,7 +110,7 @@ AudioSigma(sigma Number) Number
 	Tiny.AudioSigma(1) is 1
 	VideoLayout(Tiny, shift = 8).AudioSigma(0.75).IsNearlyEqual(9 / 17)
 	base = Unshift(sigma)
-	AudioShift * base / (1 + (AudioShift - 1) * base)
+	audioShift * base / (1 + (audioShift - 1) * base)
 AudioSigmas(sigmas Numbers) Numbers
 	Tiny.AudioSigmas((1, 0.75, 0)) is (1, Tiny.AudioSigma(0.75), 0)
 	for sigmas

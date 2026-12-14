@@ -5,15 +5,15 @@ has skipped Boolean = false
 has output Numbers = List(Number)
 has reused Number = 0
 constant Off = ImageSpan(0, 0)
-constant Tiny = ImageSpan(0, 1)
-constant Vector = Moss.Tiny.TimeEmbedded(0.75)
-constant Cached = ImageSpan.Tiny.Evaluated(Moss.Tiny, Moss.Model.Values("reference.x"), ImageSpectrum.Words, ImageBlock.Rotation, Vector, true)
-constant Features = Moss.Tiny.Features(Moss.Model.Values("reference.x"), ImageSpectrum.Words, ImageBlock.Rotation, Vector)
-constant Skipped = ImageSpan.Cached.Evaluated(Moss.Tiny, Moss.Model.Values("reference.x"), ImageSpectrum.Words, ImageBlock.Rotation, Vector, true)
+constant tiny = ImageSpan(0, 1)
+constant vectorFixture = Moss.Tiny.TimeEmbedded(0.75)
+constant cachedFixture = ImageSpan.tiny.Evaluated(Moss.Tiny, Moss.Model.Values("reference.x"), ImageSpectrum.Words, ImageBlock.Rotation, vectorFixture, true)
+constant Features = Moss.Tiny.Features(Moss.Model.Values("reference.x"), ImageSpectrum.Words, ImageBlock.Rotation, vectorFixture)
+constant Skipped = ImageSpan.cachedFixture.Evaluated(Moss.Tiny, Moss.Model.Values("reference.x"), ImageSpectrum.Words, ImageBlock.Rotation, vectorFixture, true)
 Evaluated(moss Moss, latent Numbers, text Numbers, rotation Numbers, vector Numbers, allowed Boolean) ImageSpan native
-	Tensors.RelativeError(Cached.output, Features) < 0.005
-	Skipped.skipped and Tensors.RelativeError(Skipped.output, Cached.output) < 0.001
-	Cached.reused is 0 and Skipped.reused is 1
+	Tensors.RelativeError(cachedFixture.output, Features) < 0.005
+	Skipped.skipped and Tensors.RelativeError(Skipped.output, cachedFixture.output) < 0.001
+	cachedFixture.reused is 0 and Skipped.reused is 1
 	if first is last
 		return ImageSpan(value, output = moss.Features(latent, text, rotation, vector))
 	modulation = moss.blockModulation.Sums(vector)
@@ -24,5 +24,5 @@ Evaluated(moss Moss, latent Numbers, text Numbers, rotation Numbers, vector Numb
 	cached = skipping then residual else Tensors.Combine(middle, before, -1)
 	ImageSpan(value, residual = cached, skipped = skipping, output = after, reused = reused + (skipping then 1 else 0))
 Middle(moss Moss, before Numbers, modulation Numbers, rotation Numbers, latent Numbers, skipping Boolean) Numbers slow
-	ImageSpan(Tiny, residual = (5, 6)).Middle(Moss.Tiny, (1, 1), (1, 1), (1, 1), (1, 1), true) is (6, 7)
+	ImageSpan(tiny, residual = (5, 6)).Middle(Moss.Tiny, (1, 1), (1, 1), (1, 1), (1, 1), true) is (6, 7)
 	skipping then Tensors.Combine(before, residual, 1) else moss.Run(before, modulation, rotation, latent, first, last)

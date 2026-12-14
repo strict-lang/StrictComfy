@@ -5,7 +5,7 @@ has expansion List(Numbers)
 has reduction List(Numbers)
 has rotated = true
 has deltas List(ImageLora) = List(ImageLora)
-constant Cap = 25
+constant cap = 25
 constant Layers = 41
 constant Model = Safetensors("tinymodels/tinymoss.safetensors")
 constant Tiny = ImageBlock.Loaded(Model, "layers.0.", "")
@@ -122,7 +122,7 @@ Situ(hidden Number, gate Number) Number
 	ImageBlock.Situ(100, -100).IsNearlyEqual(0)
 	half = (-gate / 2).Exponential
 	squashed = 4 * (1 - half) / ((1 + half) * (1 + half * half))
-	bounded = (-hidden * 2 / Cap).Exponential
-	squashed * Cap * (1 - bounded) / (1 + bounded)
+	bounded = (-hidden * 2 / cap).Exponential
+	squashed * cap * (1 - bounded) / (1 + bounded)
 Rotate(combined Numbers, start Number, width Number, weights Numbers, rotation Numbers) BFloat16s
 	HeadRotated(combined, start, width, weights, rotation, Qwen3Block.Epsilon).Rotated

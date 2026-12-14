@@ -8,12 +8,12 @@ has expansion List(Numbers)
 has reduction List(Numbers)
 has adaln Batch
 has deltas List(ImageLora) = List(ImageLora)
-constant Model = Safetensors("tinymodels/tinyh3.safetensors")
-constant Tiny = VideoBlock.Loaded(Model, "blocks.0.")
-constant Input = Model.Values("reference.blocks.0.input")
-constant Tuned = VideoBlock.Loaded(Model, "blocks.0.", LoraFiles.Half.loras)
-constant TunedLayered = Tuned.Output(LoraFiles.Reference.Values("blocks.0.input"), H3.Model.Values("t_emb"), VideoLayout.Tiny.Rows(0.75), Rope.Turning)
-constant Layered = Tiny.Output(Input, Model.Values("reference.t_emb"), VideoLayout.Tiny.Rows(0.75), Rope.Turning)
+constant dump = Safetensors("tinymodels/tinyh3.safetensors")
+constant Tiny = VideoBlock.Loaded(dump, "blocks.0.")
+constant Input = dump.Values("reference.blocks.0.input")
+constant tuned = VideoBlock.Loaded(dump, "blocks.0.", LoraFiles.Half.loras)
+constant tunedLayered = tuned.Output(LoraFiles.Reference.Values("blocks.0.input"), H3.Model.Values("t_emb"), VideoLayout.Tiny.Rows(0.75), Rope.Turning)
+constant layered = Tiny.Output(Input, dump.Values("reference.t_emb"), VideoLayout.Tiny.Rows(0.75), Rope.Turning)
 constant Epsilon = 0.00001
 constant outProj = "attn.out_proj"
 constant fcIn = "mlp.fc1"
@@ -33,47 +33,47 @@ Loaded(model Safetensors, prefix Text, loras = "") VideoBlock slow
 	curved = Curve(model, prefix, loras)
 	VideoBlock(first, second, query, key, qkv(1), projected(1), expanded(1), reduced, curved, Deltas(rows, loras, prefix))
 Deltas(rows Safetensors, loras Text, prefix Text) List(ImageLora) slow
-	Tuned.deltas.Length is 0
-	VideoBlock.Loaded(Model, "token_refiner.blocks.0.", LoraFiles.Half.loras).deltas.Length is 4
+	tuned.deltas.Length is 0
+	VideoBlock.Loaded(dump, "token_refiner.blocks.0.", LoraFiles.Half.loras).deltas.Length is 4
 	rows.Entry("attn.qkv_proj.comfy_quant") is "" then LoraFiles(loras).Tuning(prefix) else List(ImageLora)
 Projection(rows Safetensors, name Text) List(Numbers) slow
-	Tiny.Projection(Safetensors(Model.path, 16, "token_refiner.blocks.0."), "mlp.fc2").Length is 256
+	Tiny.Projection(Safetensors(dump.path, 16, "token_refiner.blocks.0."), "mlp.fc2").Length is 256
 	rows.Entry(name + quantTag) is "" then rows.Rows(name + ".weight") else rows.Quantize(name)
 Merge(rows Safetensors, name Text, loras Text, prefix Text, prepared List(Numbers)) List(Numbers) native
-	Tiny.Merge(Safetensors(Model.path, 16), "blocks.0.mlp.fc2", "", "", List(Numbers)) is Tiny.reduction
-	Tuned.attention is not Tiny.attention
-	Tensors.RelativeError(TunedLayered, LoraFiles.Reference.Values("blocks.0")) < 0.02
+	Tiny.Merge(Safetensors(dump.path, 16), "blocks.0.mlp.fc2", "", "", List(Numbers)) is Tiny.reduction
+	tuned.attention is not Tiny.attention
+	Tensors.RelativeError(tunedLayered, LoraFiles.Reference.Values("blocks.0")) < 0.02
 	if rows.Entry(name + quantTag) is ""
 		return Projection(rows, name)
 	VideoProjection(loras).Prepare(rows, name, prefix, prepared)
 Curve(model Safetensors, prefix Text, loras = "") Batch slow
-	Tiny.Curve(Model, "blocks.1.").biases.Length is 4608
-	VideoBlock.Loaded(Model, "token_refiner.blocks.0.").adaln.weights.Length is 0
+	Tiny.Curve(dump, "blocks.1.").biases.Length is 4608
+	VideoBlock.Loaded(dump, "token_refiner.blocks.0.").adaln.weights.Length is 0
 	if model.Entry(prefix + "adaln_proj.linear.weight") is ""
 		return Batch(List(Numbers), Layer.Unbiased)
 	LoraFiles(loras).Dense(model, prefix + "adaln_proj.linear")
 Output(input Numbers, curves Numbers, starts Numbers, rotation Numbers, routing = 0, exact = 0) Numbers slow
-	Layered(0).IsNearlyEqual(-1.015625, 0.03)
-	Layered(2309).IsNearlyEqual(0.40625, 0.03)
-	Layered(4351).IsNearlyEqual(0.304688, 0.03)
+	layered(0).IsNearlyEqual(-1.015625, 0.03)
+	layered(2309).IsNearlyEqual(0.40625, 0.03)
+	layered(4351).IsNearlyEqual(0.304688, 0.03)
 	modulation = adaln.Sums(curves)
 	normed = Modulate(input, attentionNorm, modulation, starts, 0)
 	attended = Gate(input, Attend(normed, rotation, routing, exact), modulation, starts, 2)
 	fed = FedForward(Modulate(attended, feedNorm, modulation, starts, 3), VideoLayout.Chunk)
 	Gate(attended, fed, modulation, starts, 5)
 Refine(input Numbers, rotation Numbers, rotated Boolean) Numbers native
-	VideoBlock.Loaded(Model, "token_refiner.blocks.0.").Refine(Input, Rope.Turning, false).Length is 4352
+	VideoBlock.Loaded(dump, "token_refiner.blocks.0.").Refine(Input, Rope.Turning, false).Length is 4352
 	merged = Heads(Project(0, attention, Normalize(input, attentionNorm), rotated), rotation).Merged
 	attended = ImageTextBlock.Add(input, Project(1, output, merged, rotated))
 	expanded = Project(2, expansion, Normalize(attended, feedNorm), rotated)
 	ImageTextBlock.Add(attended, Project(3, reduction, Activate(expanded, reduction.First.Length), rotated))
 Project(linear Number, rows List(Numbers), input Numbers, rotated = true) Numbers native
-	Tiny.Project(0, Tiny.attention, Model.Values("reference.blocks.0.attn.input"))(0).IsNearlyEqual(-1.71875, 0.03)
-	Tiny.Project(0, Tiny.attention, Model.Values("reference.blocks.0.attn.input"))(1000).IsNearlyEqual(-1.046875, 0.03)
+	Tiny.Project(0, Tiny.attention, dump.Values("reference.blocks.0.attn.input"))(0).IsNearlyEqual(-1.71875, 0.03)
+	Tiny.Project(0, Tiny.attention, dump.Values("reference.blocks.0.attn.input"))(1000).IsNearlyEqual(-1.046875, 0.03)
 	ImageLora.Apply(deltas, linear, Batch(rows, Layer.Unbiased).Sums(Convrot(input).Apply(rotated)), input)
 Attend(normed Numbers, rotation Numbers, routing = 0, exact = 0) Numbers native
-	Tiny.Attend(Model.Values("reference.blocks.0.attn.input"), Rope.Turning)(0).IsNearlyEqual(-0.328125, 0.03)
-	Tiny.Attend(Model.Values("reference.blocks.0.attn.input"), Rope.Turning)(3079).IsNearlyEqual(-0.205078, 0.03)
+	Tiny.Attend(dump.Values("reference.blocks.0.attn.input"), Rope.Turning)(0).IsNearlyEqual(-0.328125, 0.03)
+	Tiny.Attend(dump.Values("reference.blocks.0.attn.input"), Rope.Turning)(3079).IsNearlyEqual(-0.205078, 0.03)
 	merged = Attending(Convrot(normed).Rotated, rotation, routing, exact)
 	Batch(output, Layer.Unbiased).Sums(Convrot(merged).Rotated)
 Attending(input Numbers, rotation Numbers, routing Number, exact Number) Numbers slow
@@ -81,9 +81,9 @@ Attending(input Numbers, rotation Numbers, routing Number, exact Number) Numbers
 Open(input Numbers, rotation Numbers, routing Number, exact Number) Attention slow
 	Heads(Batch(attention, Layer.Unbiased).Sums(input), rotation, routing, exact)
 Heads(combined Numbers, rotation Numbers, routing = 0, exact = 0) Attention native
-	Tiny.Heads(Model.Values("reference.blocks.0.attn.qkv_proj"), Rope.Turning).Merged(0).IsNearlyEqual(-0.519531, 0.02)
-	Tiny.Heads(Model.Values("reference.blocks.0.attn.qkv_proj"), Rope.Turning).Merged(4611).IsNearlyEqual(-0.022339, 0.02)
-	Tiny.Heads(Model.Values("reference.blocks.0.attn.qkv_proj"), Rope.Turning).Merged(8703).IsNearlyEqual(0.490234, 0.02)
+	Tiny.Heads(dump.Values("reference.blocks.0.attn.qkv_proj"), Rope.Turning).Merged(0).IsNearlyEqual(-0.519531, 0.02)
+	Tiny.Heads(dump.Values("reference.blocks.0.attn.qkv_proj"), Rope.Turning).Merged(4611).IsNearlyEqual(-0.022339, 0.02)
+	Tiny.Heads(dump.Values("reference.blocks.0.attn.qkv_proj"), Rope.Turning).Merged(8703).IsNearlyEqual(0.490234, 0.02)
 	size = queryNorm.Length
 	width = combined.Length / (rotation.Length / 2 / size) / 3
 	queries = Rope.Video.Rotate(combined, 0, width, queryNorm, rotation)
@@ -91,8 +91,8 @@ Heads(combined Numbers, rotation Numbers, routing = 0, exact = 0) Attention nati
 	values = Batch.Columns(combined, 3 * width, 2 * width, width)
 	Attention(queries, keys, values, width / size, width / size, size, 1, false, 0, 0, true, routing, exact)
 FedForward(normed Numbers, chunk Number) Numbers native
-	Tiny.FedForward(Model.Values("reference.blocks.0.mlp.input"), VideoLayout.Chunk)(2309).IsNearlyEqual(-1.125, 0.03)
-	Tiny.FedForward(Model.Values("reference.blocks.0.mlp.input"), 5)(2309).IsNearlyEqual(-1.125, 0.03)
+	Tiny.FedForward(dump.Values("reference.blocks.0.mlp.input"), VideoLayout.Chunk)(2309).IsNearlyEqual(-1.125, 0.03)
+	Tiny.FedForward(dump.Values("reference.blocks.0.mlp.input"), 5)(2309).IsNearlyEqual(-1.125, 0.03)
 	width = attentionNorm.Length
 	tokens = normed.Length / width
 	if tokens <= chunk
@@ -104,7 +104,7 @@ FedForward(normed Numbers, chunk Number) Numbers native
 		fed = fed + Fed(Safetensors.Part(normed, first * width, count * width, 1))
 	fed
 Fed(normed Numbers) Numbers native
-	Tiny.Fed(Model.Values("reference.blocks.0.mlp.input"))(0).IsNearlyEqual(0.046875, 0.02)
+	Tiny.Fed(dump.Values("reference.blocks.0.mlp.input"))(0).IsNearlyEqual(0.046875, 0.02)
 	activated = Batch(expansion, Layer.Unbiased).Gate(Convrot(normed).Rotated)
 	Batch(reduction, Layer.Unbiased).Sums(Convrot(activated).Rotated)
 Activate(expanded Numbers, width Number) BFloat16s slow

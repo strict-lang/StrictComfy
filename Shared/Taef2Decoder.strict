@@ -2,12 +2,12 @@ has entry Convolution
 has blocks List(Taef2Block)
 has upsamples List(Convolution)
 has exit Convolution
-constant UpsampleLayers = (6, 11, 16)
-constant Shrink = 0.7071
+constant upsampleLayers = (6, 11, 16)
+constant shrink = 0.7071
 constant Tiny = Taef2Decoder.Loaded("tinymodels/tinytaef2.safetensors")
-constant Latent = Safetensors("tinymodels/tinytaef2.safetensors").Values("latent")
-constant Reference = Safetensors("tinymodels/tinytaef2.safetensors", 32, "reference.")
-constant Layers = (2, 3, 4, 7, 8, 9, 12, 13, 14, 17)
+constant latentFixture = Safetensors("tinymodels/tinytaef2.safetensors").Values("latent")
+constant reference = Safetensors("tinymodels/tinytaef2.safetensors", 32, "reference.")
+constant layers = (2, 3, 4, 7, 8, 9, 12, 13, 14, 17)
 constant None = Taef2Decoder(Taef2Block.Unused, List(Taef2Block), List(Convolution), Taef2Block.Unused)
 Loaded(path Text) Taef2Decoder slow
 	Tiny.blocks.Length is 10
@@ -20,21 +20,21 @@ IsTaef2(path Text) Boolean
 	Safetensors(path).Entry("decoder.layers.0.weight") is not ""
 Blocks(model Safetensors) List(Taef2Block) native
 	Tiny.Blocks(Taef2Block.Model)(9).convolutions.Length is 3
-	for Layers
+	for layers
 		Taef2Block.Loaded(model, (value to Text) + ".")
 Upsamples(model Safetensors) List(Convolution) native
 	Tiny.Upsamples(Taef2Block.Model).Length is 3
-	for UpsampleLayers
+	for upsampleLayers
 		upsample = FluxResnet.Convolve(model, value to Text)
 		Convolution(upsample.Folds, upsample.biases)
 Enter(latent Numbers, width Number) FeatureMap native
-	Tensors.RelativeError(Tiny.Enter(Latent, 2).values, Reference.Values("entered")) < 0.01
+	Tensors.RelativeError(Tiny.Enter(latentFixture, 2).values, reference.Values("entered")) < 0.01
 	Start(FluxDecoder.Unpatchify(latent, width, Channels), 2 * width)
 Channels Number
 	Tiny.Channels is Tiny.entry.weights.Length / Tiny.entry.biases.Length / 9
 	entry.weights.Length / entry.biases.Length / 9
 Start(values Numbers, width Number) FeatureMap native
-	Tiny.Start(FluxDecoder.Unpatchify(Latent, 2, Tiny.Channels), 4).width is 4
+	Tiny.Start(FluxDecoder.Unpatchify(latentFixture, 2, Tiny.Channels), 4).width is 4
 	map = FeatureMap(Clamp(values), width, Channels, Layer.Zeros(Channels))
 	Taef2Block.Rectify(entry.Apply(map, map.Identity, Activation.Linear))
 Clamp(values Numbers) Numbers
@@ -42,17 +42,17 @@ Clamp(values Numbers) Numbers
 	for values
 		3 * Activation.Tanh.Output(value / 3)
 Decode(latent Numbers, width Number) Numbers native
-	Tensors.RelativeError(Tiny.Decode(Latent, 2), Reference.Values("image")) < 0.01
+	Tensors.RelativeError(Tiny.Decode(latentFixture, 2), reference.Values("image")) < 0.01
 	Finish(Enter(latent, width))
 Finish(map FeatureMap) Numbers native
-	Tiny.Finish(Tiny.Enter(Latent, 2)).Length is 4608
+	Tiny.Finish(Tiny.Enter(latentFixture, 2)).Length is 4608
 	upsampled = Upsample(map)
 	for exit.Apply(upsampled, upsampled.Identity, Activation.Linear).Completed
 		value.Clamp
 Shrunk(size Number) Number
 	Tiny.Shrunk(60) is 42
 	Tiny.Shrunk(106) is 75
-	(size * Shrink).Round
+	(size * shrink).Round
 Blend(values Numbers, row Number, x Number, size Numbers, channels Number, channel Number) Number
 	Tiny.Blend((1, 3), 0, 0.5, (2, 1), 1, 0) is 2
 	Tiny.Blend((1, 3, 5, 7), 1, 0, (2, 2), 1, 0) is 5
@@ -74,13 +74,13 @@ Resample(values Numbers, size Numbers, target Numbers, channels Number) Numbers 
 		upper = Blend(values, top, x, size, channels, index % channels)
 		upper + (Blend(values, (top + 1).Clamp(0, size(1) - 1), x, size, channels, index % channels) - upper) * (y - top)
 Preview(latent Numbers, width Number) Numbers native
-	Tiny.Preview(Latent, 2).Length is 2304
+	Tiny.Preview(latentFixture, 2).Length is 2304
 	full = FluxDecoder.Unpatchify(latent, width, Channels)
 	size = (2 * width, full.Length / Channels / (2 * width))
 	target = (Shrunk(size(0)), Shrunk(size(1)))
 	Finish(Start(Resample(full, size, target, Channels), target(0)))
 Upsample(map FeatureMap) FeatureMap native
-	Tiny.Upsample(Tiny.Enter(Latent, 2)).width is 32
+	Tiny.Upsample(Tiny.Enter(latentFixture, 2)).width is 32
 	mutable state = map
 	for blocks
 		state = value.Output(state)

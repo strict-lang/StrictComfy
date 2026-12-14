@@ -1,12 +1,12 @@
-constant ReceivePolls = 500
-constant EmptyPolls = 50
-constant HeadBytes = 8192
+constant receivePolls = 500
+constant emptyPolls = 50
+constant headBytes = 8192
 constant Inputs = "input"
 constant Outputs = "output"
-constant Request = "GET /estimate?mode=video&width=848&quality=fast HTTP/1.1"
-constant Escapes = ("%20", " ", "%2F", "/", "%5C", "\\", "%3A", ":", "%2C", ",", "%26", "&", "%23", "#", "%5B", "[", "%5D", "]", "%2B", "+", "%3D", "=", "%40", "@", "%3B", ";", "%27", "'", "%25", "%")
-constant OkHeader = "HTTP/1.1 200 OK\r\nContent-Type: "
-constant Open = "\r\nAccess-Control-Allow-Origin: *\r\nConnection: close\r\n\r\n"
+constant request = "GET /estimate?mode=video&width=848&quality=fast HTTP/1.1"
+constant escapes = ("%20", " ", "%2F", "/", "%5C", "\\", "%3A", ":", "%2C", ",", "%26", "&", "%23", "#", "%5B", "[", "%5D", "]", "%2B", "+", "%3D", "=", "%40", "@", "%3B", ";", "%27", "'", "%25", "%")
+constant okHeader = "HTTP/1.1 200 OK\r\nContent-Type: "
+constant open = "\r\nAccess-Control-Allow-Origin: *\r\nConnection: close\r\n\r\n"
 constant crlf = "\r\n"
 constant headerEnd = "\r\n\r\n"
 constant lengthHeader = "\r\nContent-Length: "
@@ -33,8 +33,8 @@ Unescape(text Text) Text
 	DashboardHttp.Unescape("a+b%2Cc%26d%25") is "a b,c&d%"
 	DashboardHttp.Unescape("x%2Fy%5Bz%5D") is "x/y[z]"
 	mutable result = text.Replace("+", " ")
-	for Range(0, Escapes.Length / 2)
-		result = result.Replace(Escapes(index * 2), Escapes(index * 2 + 1))
+	for Range(0, escapes.Length / 2)
+		result = result.Replace(escapes(index * 2), escapes(index * 2 + 1))
 	result
 Body(raw Text) Text
 	DashboardHttp.Body("POST /run HTTP/1.1\r\n\r\n{\"a\":1}") is "{\"a\":1}"
@@ -46,10 +46,10 @@ Receive(client Number) Numbers slow
 		return List(Number)
 	mutable bytes = List(Mutable(Number))
 	mutable idle = 0
-	for as long as idle < (bytes.Length is 0 then EmptyPolls else ReceivePolls) and IsComplete(bytes) is false
+	for as long as idle < (bytes.Length is 0 then emptyPolls else receivePolls) and IsComplete(bytes) is false
 		pending = Available(client)
 		bytes = pending > 0 then bytes + Read(client, pending) else bytes
-		idle = pending > 0 then 0 else (pending < 0 then ReceivePolls else idle + 1)
+		idle = pending > 0 then 0 else (pending < 0 then receivePolls else idle + 1)
 		Process.Wait(pending is 0 then 0.01 else 0)
 	bytes
 Available(client Number) Number slow
@@ -63,7 +63,7 @@ Read(client Number, count Number) Numbers slow
 Head(bytes Numbers) Text
 	DashboardHttp.Head(DashboardHttp.Encode("GET / HTTP/1.1\r\n\r\nab")) is "GET / HTTP/1.1\r\n\r\n"
 	DashboardHttp.Head(DashboardHttp.Encode("GET / HT")) is ""
-	start = Decode(bytes.Slice(0, bytes.Length.Clamp(0, HeadBytes)))
+	start = Decode(bytes.Slice(0, bytes.Length.Clamp(0, headBytes)))
 	separator = start.IndexOf(headerEnd)
 	separator < 0 then "" else start.Substring(0, separator + 4)
 IsComplete(bytes Numbers) Boolean
@@ -83,7 +83,7 @@ Payload(bytes Numbers) Numbers
 	bytes.Slice(head.Length, bytes.Length - head.Length)
 Reply(client Number, kind Text, body Text) slow
 	payload = Encode(body)
-	Send(client, Encode(OkHeader + kind + lengthHeader + payload.Length + Open) + payload)
+	Send(client, Encode(okHeader + kind + lengthHeader + payload.Length + open) + payload)
 SendFile(client Number, path Text) slow
 	if path is "" or File(path).Exists is false
 		Reply(client, "text/plain", "missing")
@@ -92,7 +92,7 @@ SendFile(client Number, path Text) slow
 	changing = path.IndexOf("StrictGenStep") >= 0 or path.StartsWith(DashboardHttp.Inputs)
 	cache = changing then "no-store" else "public, max-age=86400"
 	length = lengthHeader + payload.Length + "\r\nConnection: close\r\nCache-Control: " + cache + headerEnd
-	Send(client, Socket.Send(client, Encode(OkHeader + Kind(path) + length)) is Error then List(Byte) else payload)
+	Send(client, Socket.Send(client, Encode(okHeader + Kind(path) + length)) is Error then List(Byte) else payload)
 Send(client Number, bytes Numbers) slow
 	DashboardHttp.Send(0, List(Number) + 1) is not Error
 	if Socket.Send(client, bytes) is Error
@@ -117,7 +117,7 @@ Decode(bytes Numbers) Text
 	DashboardHttp.Decode((195, 188)).Length is 1
 	Text.Utf8(bytes)
 Optional(raw Text, name Text) Texts
-	DashboardHttp.Optional(Request, "quality") is ("--quality", "fast")
-	DashboardHttp.Optional(Request, "steps").Length is 0
+	DashboardHttp.Optional(request, "quality") is ("--quality", "fast")
+	DashboardHttp.Optional(request, "steps").Length is 0
 	given = Query(raw, name)
 	given is "" then List(Text) else ("--" + name, given)

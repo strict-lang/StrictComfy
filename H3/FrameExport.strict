@@ -1,10 +1,10 @@
-constant Riff = (82, 73, 70, 70)
-constant WaveFormat = (87, 65, 86, 69, 102, 109, 116, 32)
-constant DataChunk = (100, 97, 116, 97)
+constant riff = (82, 73, 70, 70)
+constant waveFormat = (87, 65, 86, 69, 102, 109, 116, 32)
+constant dataChunk = (100, 97, 116, 97)
 constant SampleRate = 32000
-constant HeaderBytes = 36
-constant Loudest = 32767
-constant Command = "-y -loglevel error -f rawvideo -pix_fmt rgb24 -s 6x4 -r 24 -i \"a b.mp4.rgb\" -i \"a b.mp4.wav\""
+constant headerBytes = 36
+constant loudest = 32767
+constant command = "-y -loglevel error -f rawvideo -pix_fmt rgb24 -s 6x4 -r 24 -i \"a b.mp4.rgb\" -i \"a b.mp4.wav\""
 constant Encoding = " -c:v libx264 -crf 18 -preset faster -pix_fmt yuv420p -c:a aac -b:a 192k -shortest "
 constant videoKey = "video."
 constant framesKey = "frames"
@@ -50,7 +50,7 @@ Bytes(frames Numbers) Bytes
 Arguments(size Numbers, output Text) Text
 	FrameExport.Arguments((4, 6), "a b.mp4").StartsWith("-y -loglevel error -f rawvideo -pix_fmt rgb24 -s 6x4")
 	FrameExport.Arguments((4, 6), "a b.mp4").EndsWith(" -i \"a b.mp4.wav\"" + Encoding + "\"a b.mp4\"")
-	FrameExport.Arguments((4, 6), "a b.mp4") is Command + Encoding + "\"a b.mp4\""
+	FrameExport.Arguments((4, 6), "a b.mp4") is command + Encoding + "\"a b.mp4\""
 	path = "\"" + output
 	input = " -s " + size(1) + "x" + size(0) + " -r 24 -i " + path + ".rgb\" -i " + path + ".wav\""
 	"-y -loglevel error -f rawvideo -pix_fmt rgb24" + input + Encoding + path + "\""
@@ -63,8 +63,8 @@ Header(count Number) Numbers
 	FrameExport.Header(2)(4) is 40
 	FrameExport.Header(300).Slice(40, 4) is (88, 2, 0, 0)
 	FrameExport.Header(2).Slice(24, 8) is (0, 125, 0, 0, 0, 244, 1, 0)
-	format = WaveFormat + (16, 0, 0, 0, 1, 0, 2, 0) + Little(SampleRate, 4) + Little(SampleRate * 4, 4)
-	Riff + Little(HeaderBytes + 2 * count, 4) + format + (4, 0, 16, 0) + DataChunk + Little(2 * count, 4)
+	format = waveFormat + (16, 0, 0, 0, 1, 0, 2, 0) + Little(SampleRate, 4) + Little(SampleRate * 4, 4)
+	riff + Little(headerBytes + 2 * count, 4) + format + (4, 0, 16, 0) + dataChunk + Little(2 * count, 4)
 Little(number Number, count Number) Numbers
 	FrameExport.Little(258, 2) is (2, 1)
 	for count
@@ -76,5 +76,5 @@ Samples(waveform Numbers) Numbers
 	length = waveform.Length / 2
 	for 2 * waveform.Length
 		sample = (index / 2).Floor
-		level = ((waveform(sample % 2 * length + (sample / 2).Floor) * Loudest).Round + 65536) % 65536
+		level = ((waveform(sample % 2 * length + (sample / 2).Floor) * loudest).Round + 65536) % 65536
 		index % 2 is 0 then level % 256 else (level / 256).Floor

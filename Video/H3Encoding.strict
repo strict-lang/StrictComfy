@@ -1,5 +1,5 @@
 has arguments Texts
-constant Job = "artifacts/h3encoding.safetensors"
+constant job = "artifacts/h3encoding.safetensors"
 constant txt = ".txt"
 Start(prompts Texts, images Texts, paths Texts) Number slow
 	noun = prompts.Length is 1 then " prompt" else " prompts"
@@ -14,8 +14,8 @@ Command(paths Texts) Text
 		command = command + " \"" + value + "\""
 	command
 Write(prompts Texts, images Texts, paths Texts) slow
-	H3Encoding(List(Text)).Write(List(Text) + "a fox\nin snow", List(Text) + "", List(Text) + Job) is not Error
-	H3Encoding(List(Text)).Jobs(List(Text) + Job) is List(Texts) + ("", "a fox\nin snow")
+	H3Encoding(List(Text)).Write(List(Text) + "a fox\nin snow", List(Text) + "", List(Text) + job) is not Error
+	H3Encoding(List(Text)).Jobs(List(Text) + job) is List(Texts) + ("", "a fox\nin snow")
 	for paths
 		File(value + txt).Write(List(Text) + images(index) + prompts(index))
 Jobs(paths Texts) List(Texts) slow

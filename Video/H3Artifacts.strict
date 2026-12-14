@@ -1,13 +1,13 @@
 has options H3Options
 constant Sample = H3Artifacts(H3Options.Parsed(("--models", ".", "--length", "5", "--width", "32", "--height", "32")))
-constant Custom = H3Artifacts(H3Options.Parsed(("--models", ".", "--text_encoder", "x.safetensors")))
+constant custom = H3Artifacts(H3Options.Parsed(("--models", ".", "--text_encoder", "x.safetensors")))
 constant tensorExt = ".safetensors"
 Cache(prompts Texts, images Texts) Texts
 	Sample.Cache(List(Text) + "a", List(Text) + "").First.EndsWith(".safetensors")
 	Sample.Cache(("a", "b"), ("", "")).First is not Sample.Cache(("a", "b"), ("", "")).Last
 	Sample.Cache(("a", "a"), ("", "tinyframe.png")).First is not Sample.Cache(("a", "a"), ("", "tinyframe.png")).Last
 	Sample.Cache(List(Text) + "a", List(Text) + "").First.EndsWith("/context-876170803-1.safetensors")
-	Custom.Cache(List(Text) + "a", List(Text) + "") is not Sample.Cache(List(Text) + "a", List(Text) + "")
+	custom.Cache(List(Text) + "a", List(Text) + "") is not Sample.Cache(List(Text) + "a", List(Text) + "")
 	named = options.files.textEncoder is "" then H3Batch.Encoder else options.files.textEncoder
 	for prompts
 		identity = named + Text.Combine(Pictures(images(index)), "") + "\n"

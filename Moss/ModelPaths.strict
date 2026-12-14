@@ -10,20 +10,20 @@ constant Dmd = "moss/8-steps-dmd2-lora.safetensors"
 constant DmdFallback = "moss/MOSS_Image_SFT_8_steps_dmd_Latest.safetensors"
 constant DmdOther = "moss/MOSS_Image_SFT_8_steps_dmd_v0.1.safetensors"
 constant LegacyDmd = "moss/dmd_turbo_lora.safetensors"
-constant ModelKindsHelp = "Moss int8 Convrot model file or a 4 bit .gguf (LoRAs merged, like moss_image_sft_turbo-Q4_K_M.gguf for 8 steps), "
-constant ModelNamesHelp = "a name in models/diffusion_models or a path, empty for moss-image-sft-dit-int8-convrot.safetensors"
-constant DecoderKindsHelp = "image decoder: the Flux 2 VAE flux2-vae.safetensors, taef2.safetensors (tiny, faster) or the FLUX.2 small decoder (its full_encoder_small_decoder.safetensors), "
-constant DecoderNamesHelp = "a name in models/vae or models/vae_approx or a path, empty for flux2-vae.safetensors (taef2.safetensors from models/vae_approx with fastest and fastest2steps or without the Flux 2 VAE)"
-constant EncoderKindsHelp = "Qwen3.5 9B text encoder file (int8 Convrot or a .gguf like Qwen3.5-9B-Q4_K_M.gguf), a name in models/text_encoders or a path, "
-constant EncoderNamesHelp = "empty for qwen3.5_9b_int8_convrot.safetensors; its tokenizer folder qwen35_tokenizer is used from next to it, else from ComfyUI"
-constant ModelHelp = (ModelKindsHelp + ModelNamesHelp, DecoderKindsHelp + DecoderNamesHelp, EncoderKindsHelp + EncoderNamesHelp)
-constant FolderHelp = List(Text) + "ComfyUI models folder for files given by name, empty for D: or C:/ComfyUI_windows_portable/ComfyUI/models"
-constant WorkflowHelp = List(Text) + "ComfyUI image workflow (.json saved in ComfyUI, a path or a name in user/default/workflows) whose model, LoRAs, prompt, size, seed and steps this run uses, options after it change them"
-constant WarmHelp = List(Text) + "only load the text encoder, Moss and the decoder into the backend, the next image starts at once"
-constant Help = ModelHelp + FolderHelp + WorkflowHelp + WarmHelp
+constant modelKindsHelp = "Moss int8 Convrot model file or a 4 bit .gguf (LoRAs merged, like moss_image_sft_turbo-Q4_K_M.gguf for 8 steps), "
+constant modelNamesHelp = "a name in models/diffusion_models or a path, empty for moss-image-sft-dit-int8-convrot.safetensors"
+constant decoderKindsHelp = "image decoder: the Flux 2 VAE flux2-vae.safetensors, taef2.safetensors (tiny, faster) or the FLUX.2 small decoder (its full_encoder_small_decoder.safetensors), "
+constant decoderNamesHelp = "a name in models/vae or models/vae_approx or a path, empty for flux2-vae.safetensors (taef2.safetensors from models/vae_approx with fastest and fastest2steps or without the Flux 2 VAE)"
+constant encoderKindsHelp = "Qwen3.5 9B text encoder file (int8 Convrot or a .gguf like Qwen3.5-9B-Q4_K_M.gguf), a name in models/text_encoders or a path, "
+constant encoderNamesHelp = "empty for qwen3.5_9b_int8_convrot.safetensors; its tokenizer folder qwen35_tokenizer is used from next to it, else from ComfyUI"
+constant modelHelp = (modelKindsHelp + modelNamesHelp, decoderKindsHelp + decoderNamesHelp, encoderKindsHelp + encoderNamesHelp)
+constant folderHelp = List(Text) + "ComfyUI models folder for files given by name, empty for D: or C:/ComfyUI_windows_portable/ComfyUI/models"
+constant workflowHelp = List(Text) + "ComfyUI image workflow (.json saved in ComfyUI, a path or a name in user/default/workflows) whose model, LoRAs, prompt, size, seed and steps this run uses, options after it change them"
+constant warmHelp = List(Text) + "only load the text encoder, Moss and the decoder into the backend, the next image starts at once"
+constant Help = modelHelp + folderHelp + workflowHelp + warmHelp
 constant Encoding = ModelPaths.Parsed(("--model", "tinymodels/tinymoss.safetensors", "--text_encoder", "tinymodels/tinymoss.safetensors", "--models", "."))
 constant Local = ModelPaths.Parsed(("--model", "tinymodels/tinymoss.safetensors", "--vae", "tinymodels/tinyvae.safetensors", "--models", "."))
-constant TinyMoss = "tinymodels/tinymoss.safetensors"
+constant tinyMoss = "tinymodels/tinymoss.safetensors"
 constant missingPreview = "FileNotFound:h3_preview.js"
 constant vaeKey = "vae"
 Found Text slow
@@ -69,11 +69,11 @@ Fast Text slow
 	vae is "" and File(Tiny).Exists then Tiny else Decoder
 Encoder Text slow
 	Local.Encoder is Error("FileNotFound:qwen3.5_9b_int8_convrot.safetensors")
-	ModelPaths.Parsed(("--text_encoder", TinyMoss, "--models", ".")).Encoder is TinyMoss
+	ModelPaths.Parsed(("--text_encoder", tinyMoss, "--models", ".")).Encoder is tinyMoss
 	ModelPaths.Parsed(("--models", "web", "--text_encoder", "h3_preview.js")).Encoder is Error(missingPreview)
 	Locate(textEncoder is "" then "qwen3.5_9b_int8_convrot.safetensors" else textEncoder, "text_encoders")
 Tokenizer Text slow
-	ModelPaths.Parsed(("--text_encoder", TinyMoss, "--models", ".")).Tokenizer is Error("TokenizerNotFound")
+	ModelPaths.Parsed(("--text_encoder", tinyMoss, "--models", ".")).Tokenizer is Error("TokenizerNotFound")
 	beside = Path(Encoder).PathOnly.text
 	next = (beside is "" then "." else beside) + "/qwen35_tokenizer"
 	if Directory.Exists(next)

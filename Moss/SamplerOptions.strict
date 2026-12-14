@@ -3,10 +3,10 @@ has guidance = 0
 has negative = ""
 has sampler = "euler"
 has scheduler = ""
-constant NegativeHelp = "negative prompt to avoid when guidance cfg > 1, empty for default unconditional"
-constant StepsHelp = ("sampling steps, 8 or fewer add a distilled turbo LoRA (4 or fewer use a 4-step LoRA when installed), 0 for the ones of --quality", "classifier-free guidance (cfg), 0 for the one of --quality", NegativeHelp)
-constant SamplerHelp = (Solver.SamplerHelp, "simple, sgm_uniform, normal, beta, beta57, linear_quadratic or hyperflow, empty for normal above 8 steps else simple")
-constant Help = StepsHelp + SamplerHelp
+constant negativeHelp = "negative prompt to avoid when guidance cfg > 1, empty for default unconditional"
+constant stepsHelp = ("sampling steps, 8 or fewer add a distilled turbo LoRA (4 or fewer use a 4-step LoRA when installed), 0 for the ones of --quality", "classifier-free guidance (cfg), 0 for the one of --quality", negativeHelp)
+constant samplerHelp = (Solver.SamplerHelp, "simple, sgm_uniform, normal, beta, beta57, linear_quadratic or hyperflow, empty for normal above 8 steps else simple")
+constant Help = stepsHelp + samplerHelp
 constant Chosen = SamplerOptions(sampler = "res_multistep", scheduler = "beta57")
 CountSteps(preset Number) Number
 	SamplerOptions.CountSteps(8) is 8

@@ -4,14 +4,14 @@ has prompt = ""
 has commandLine Texts = List(Text)
 has motion ClipExtension = ClipExtension.None
 constant Sample = H3Batch(H3Options.Parsed(("--models", ".", "--length", "5", "--width", "32", "--height", "32")))
-constant Workflowed = H3Batch(H3Options.Parsed(("--models", ".", "--workflow", "tinyh3strictworkflow.json")))
-constant CutWorkflow = H3Batch(H3Options.Parsed(("--workflow", "obj/h3batchcutworkflow.json")))
+constant workflowed = H3Batch(H3Options.Parsed(("--models", ".", "--workflow", "tinyh3strictworkflow.json")))
+constant cutWorkflow = H3Batch(H3Options.Parsed(("--workflow", "obj/h3batchcutworkflow.json")))
 constant Encoder = "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors"
-constant Keyframed = H3Batch(H3Options.Parsed(("--models", ".", "--last_image", "tinyframe.png")))
-constant Loraed = H3Batch(H3Options.Parsed(("--models", ".", "--lora", "tinymodels/tinylora.safetensors:0.5", "--lora", "tinymodels/tinyqkvlora.safetensors", "--steps", "20")))
+constant keyframed = H3Batch(H3Options.Parsed(("--models", ".", "--last_image", "tinyframe.png")))
+constant loraed = H3Batch(H3Options.Parsed(("--models", ".", "--lora", "tinymodels/tinylora.safetensors:0.5", "--lora", "tinymodels/tinyqkvlora.safetensors", "--steps", "20")))
 constant Turbo = H3Batch(H3Options.Parsed(("--models", ".", "--model", "a_Turbo_8step.safetensors")))
-constant Vae = "FileNotFound:minimax_h3_video_vae_int8_convrot.safetensors"
-constant Longer = ("--models", ".", "--length", "22")
+constant vae = "FileNotFound:minimax_h3_video_vae_int8_convrot.safetensors"
+constant longer = ("--models", ".", "--length", "22")
 constant latentKey = "latent"
 constant videoKey = "Video"
 IsCompleted Boolean slow
@@ -75,7 +75,7 @@ Videos(plan H3Plan, conditions List(Safetensors)) None slow
 	GpuMemory.Evict
 	Decode(latents, plan.images)
 LoraPaths Texts slow
-	Loraed.LoraPaths is ("tinymodels/tinylora.safetensors", "tinymodels/tinyqkvlora.safetensors")
+	loraed.LoraPaths is ("tinymodels/tinylora.safetensors", "tinymodels/tinyqkvlora.safetensors")
 	Turbo.LoraPaths.Length is 0
 	loras = H3Turbo(options).Loras
 	if loras is ""
@@ -150,7 +150,7 @@ Armed H3Batch slow
 	H3Batch(value, motion = head)
 Picture(images Texts) List(Numbers) slow
 	Sample.Picture(List(Text) + "").Length is 0
-	Keyframed.Picture(List(Text) + "") is Error(Vae) and Keyframed.Picture(List(Text) + "tinyframe.png") is Error(Vae)
+	keyframed.Picture(List(Text) + "") is Error(vae) and keyframed.Picture(List(Text) + "tinyframe.png") is Error(vae)
 	firsts = H3Inputs(options).Firsts(images)
 	count = firsts.Length + (options.files.lastImage is "" then 0 else 1)
 	if count is 0
@@ -163,11 +163,11 @@ Picture(images Texts) List(Numbers) slow
 			picture.Encode(picture.Frame(value, size, options.files.IsCropped(index < firsts.Length then 0 else 1)), size)
 Expanded(arguments Texts) H3Batch slow
 	Sample.Expanded(List(Text)).prompt is ""
-	Workflowed.Expanded(Longer).options.length is 22 and Workflowed.Expanded(Longer).prompt is "a fox"
-	Workflowed.Expanded(("--models", ".", "--prompt", "b.txt")).prompt is ""
+	workflowed.Expanded(longer).options.length is 22 and workflowed.Expanded(longer).prompt is "a fox"
+	workflowed.Expanded(("--models", ".", "--prompt", "b.txt")).prompt is ""
 	File("obj/h3batchcutworkflow.json").Write("{\"nodes\": [{\"id\": 1") is not Error
 	logger.Capture(true) is ""
-	CutWorkflow.Expanded(List(Text)) is Error("JsonNotValid: obj/h3batchcutworkflow.json")
+	cutWorkflow.Expanded(List(Text)) is Error("JsonNotValid: obj/h3batchcutworkflow.json")
 	logger.Capture(false).IndexOf("Workflow settings") is -1
 	if options.files.workflow is ""
 		return H3Batch(Noted, List(Numbers), "", arguments)

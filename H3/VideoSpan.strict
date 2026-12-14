@@ -4,12 +4,12 @@ has residual Numbers = List(Number)
 has skipped Boolean = false
 has output Numbers = List(Number)
 constant Off = VideoSpan(0, 0)
-constant Tiny = VideoSpan(1, 2)
-constant Cached = VideoSpan.Tiny.Evaluated(H3.Tiny, H3.Model.Values("video"), H3.Model.Values("audio"), 0.75, H3.Prompt, VideoLayout.Tiny, List(Number), H3.Turned, true)
-constant Skipped = VideoSpan.Cached.Evaluated(H3.Tiny, H3.Model.Values("video"), H3.Model.Values("audio"), 0.75, H3.Prompt, VideoLayout.Tiny, List(Number), H3.Turned, true)
+constant tiny = VideoSpan(1, 2)
+constant cached = VideoSpan.tiny.Evaluated(H3.Tiny, H3.Model.Values("video"), H3.Model.Values("audio"), 0.75, H3.Prompt, VideoLayout.Tiny, List(Number), H3.Turned, true)
+constant Skipped = VideoSpan.cached.Evaluated(H3.Tiny, H3.Model.Values("video"), H3.Model.Values("audio"), 0.75, H3.Prompt, VideoLayout.Tiny, List(Number), H3.Turned, true)
 Evaluated(h3 H3, latent Numbers, sound Numbers, sigma Number, text Numbers, layout VideoLayout, conditions Numbers, rotation Numbers, allowed Boolean) VideoSpan slow
-	Tensors.RelativeError(Cached.output, H3.Forward) < 0.005
-	Skipped.skipped and Tensors.RelativeError(Skipped.output, Cached.output) < 0.00001
+	Tensors.RelativeError(cached.output, H3.Forward) < 0.005
+	Skipped.skipped and Tensors.RelativeError(Skipped.output, cached.output) < 0.00001
 	if first is last
 		return VideoSpan(value, output = h3.Output(latent, sound, sigma, text, layout, conditions, rotation))
 	curves = h3.Curves(layout.Times(sigma))
@@ -20,9 +20,9 @@ Evaluated(h3 H3, latent Numbers, sound Numbers, sigma Number, text Numbers, layo
 	finished = h3.final.Output(h3.Run(middle, curves, starts, rotation, layout, last, h3.Count), curves, layout, sigma)
 	VideoSpan(value, residual = Keep(skipping, middle, before), skipped = skipping, output = finished)
 Middle(h3 H3, before Numbers, curves Numbers, starts Numbers, rotation Numbers, layout VideoLayout, skipping Boolean) Numbers slow
-	VideoSpan(Tiny, residual = (5, 6)).Middle(H3.Tiny, (1, 1), (1, 1), (1, 1), (1, 1), VideoLayout.Tiny, true) is (6, 7)
+	VideoSpan(tiny, residual = (5, 6)).Middle(H3.Tiny, (1, 1), (1, 1), (1, 1), (1, 1), VideoLayout.Tiny, true) is (6, 7)
 	skipping then Tensors.Combine(before, residual, 1) else h3.Run(before, curves, starts, rotation, layout, first, last)
 Keep(skipping Boolean, middle Numbers, before Numbers) Numbers
-	Tiny.Keep(false, (3, 4), (1, 1)) is (2, 3)
-	VideoSpan(Tiny, residual = (5, 6)).Keep(true, (3, 4), (1, 1)) is (5, 6)
+	tiny.Keep(false, (3, 4), (1, 1)) is (2, 3)
+	VideoSpan(tiny, residual = (5, 6)).Keep(true, (3, 4), (1, 1)) is (5, 6)
 	skipping then residual else Tensors.Combine(middle, before, -1)

@@ -4,34 +4,34 @@ has tinies List(Taeh3Decoder)
 has pictureFile Text
 has pictures List(PictureEncoding)
 constant None = H3ImageVae("", List(VideoVae), List(Taeh3Decoder), "", List(PictureEncoding))
-constant Image = "tinymodels/tinyh3imagevae.safetensors"
-constant Decoder = None.Decoding(Image)
-constant Tiny = None.Decoding(Taeh3Decoder.Path)
-constant Latent = VideoVae.Image.Values("reference.latent")
-constant Lean = VideoVae(FrameDecoder.Still, FrameTiles.Lean).Still(Latent, 3, 4)
-constant Pictured = None.Picturing(VideoVaeEncoder.Model.path)
+constant image = "tinymodels/tinyh3imagevae.safetensors"
+constant Decoder = None.Decoding(image)
+constant tinyFixture = None.Decoding(Taeh3Decoder.Path)
+constant latentFixture = VideoVae.Image.Values("reference.latent")
+constant lean = VideoVae(FrameDecoder.Still, FrameTiles.Lean).Still(latentFixture, 3, 4)
+constant pictured = None.Picturing(VideoVaeEncoder.Model.path)
 IsDecoding(path Text) Boolean
-	Decoder.IsDecoding(Image)
-	None.IsDecoding(Image) is false
+	Decoder.IsDecoding(image)
+	None.IsDecoding(image) is false
 	path is decoderFile and decoders.Length + tinies.Length is 1
 Decoding(path Text) H3ImageVae slow
 	Decoder.decoders.Length is 1 and Decoder.tinies.Length is 0
-	Tiny.tinies.Length is 1 and Tiny.decoders.Length is 0
+	tinyFixture.tinies.Length is 1 and tinyFixture.decoders.Length is 0
 	if Taeh3Decoder.IsTaeh3(path)
 		tiny = List(Taeh3Decoder) + Taeh3Decoder.Loaded(path)
 		return H3ImageVae(value, decoderFile = path, decoders = List(VideoVae), tinies = tiny)
 	vae = VideoVae(FrameDecoder.Loaded(Safetensors(path, 32)), FrameTiles.Lean)
 	H3ImageVae(value, decoderFile = path, decoders = List(VideoVae) + vae, tinies = List(Taeh3Decoder))
 IsPicturing(path Text) Boolean
-	Pictured.IsPicturing(VideoVaeEncoder.Model.path)
-	Decoder.IsPicturing(Image) is false
+	pictured.IsPicturing(VideoVaeEncoder.Model.path)
+	Decoder.IsPicturing(image) is false
 	path is pictureFile and pictures.Length is 1
 Picturing(path Text) H3ImageVae native
-	Pictured.pictures.Length is 1
+	pictured.pictures.Length is 1
 	Decoder.Picturing(VideoVaeEncoder.Model.path).decoders.Length is 1
 	picture = PictureEncoding(VideoVaeEncoder.Loaded(Safetensors(path, 32)), FrameTiles.Real)
 	H3ImageVae(value, pictureFile = path, pictures = List(PictureEncoding) + picture)
 Pixels(latent Numbers, height Number, width Number) Numbers native
-	Tensors.RelativeError(Tiny.Pixels(Taeh3Decoder.Latent, 2, 3), Taeh3Decoder.Reference) < 0.005
-	Tensors.RelativeError(Decoder.Pixels(Latent, 3, 4), Lean) < 0.001
+	Tensors.RelativeError(tinyFixture.Pixels(Taeh3Decoder.Latent, 2, 3), Taeh3Decoder.Reference) < 0.005
+	Tensors.RelativeError(Decoder.Pixels(latentFixture, 3, 4), lean) < 0.001
 	tinies.Length is 1 then tinies.First.Decode(latent, width) else decoders.First.Still(latent, height, width)

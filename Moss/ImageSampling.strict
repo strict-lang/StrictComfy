@@ -11,15 +11,13 @@ has finale = false
 has sampler = 0
 has scheduler = 0
 constant Presets = ((8, 1, 0, 2), (8, 1, 3, 3), (8, 1, 2, 3), (4, 1, 2, 2), (2, 1, 0, 2), (25, 3, 0, 2), (50, 3, 0, 2))
-constant Spanned = ImageSpectrum(ImageSpectrum.Tiny, span = ImageSpan(ImageSpan(6, 36), reused = 2))
-constant Forecasting = ImageSpectrum(ImageSpectrum.Tiny, forecasts = 3)
-constant Shown = 1
+constant spanned = ImageSpectrum(ImageSpectrum.Tiny, span = ImageSpan(ImageSpan(6, 36), reused = 2))
+constant forecasting = ImageSpectrum(ImageSpectrum.Tiny, forecasts = 3)
+constant shown = 1
 constant plain = ImageSampling
-constant Forecaster = ImageSampling(mode = "on")
-constant Guided = ImageSampling(guidance = 3)
-constant Latent = ImageSpectrum.Latent
+constant guided = ImageSampling(guidance = 3)
 constant Words = ImageSpectrum.Words
-constant Unstepped = Solver(1, (0.75, 0), Latent)
+constant unstepped = Solver(1, (0.75, 0), ImageSpectrum.Latent)
 constant ms = " ms"
 Guid(positive Numbers, negative Numbers) Numbers
 	ImageSampling(guidance = 3).Guid((2, 4), (1, 2)) is (4, 8)
@@ -50,7 +48,7 @@ Loop(moss Moss, noise Numbers, texts List(Numbers), rotations List(Numbers), lab
 	End(label, seen, positive, state.latent)
 Next(solver Solver, positive Numbers, negative Numbers, step Number, stepNoises Numbers) Solver
 	ImageSampling.Next(Solver.Toy, (0.25, -1.25), (9, 9), 0, List(Number)) is Solver.First
-	Guided.Next(Solver.Toy, (0.5, -1), (0.625, -0.875), 0, List(Number)) is Solver.First
+	guided.Next(Solver.Toy, (0.5, -1), (0.625, -0.875), 0, List(Number)) is Solver.First
 	ImageSampling.Next(Solver(Solver.Toy, kind = 3), (0.25, -1.25), (0, 0), 0, (0.5, -1, 7, 7)) is Solver.Ancestor
 	ImageSampling.Next(Solver.Ancestor, (1, 1), (0, 0), 1, (9, 9, 1, -1)) is Solver.Ancestor.Stepped((1, 1), 1, 0, (1, -1))
 	ImageSampling.Next(Solver.Ancestor, (1, 1), (0, 0), 1, (0.5, -1, 2)) is Solver.Ancestor.Stepped((1, 1), 1)
@@ -91,7 +89,7 @@ ReportProgress(seen StepTimes, step Number, latent Numbers, output Numbers, sigm
 	File(part).Rename(preview)
 	done = Process.Elapsed
 	StepTimes(seen, times = seen.times + done, Paused = seen.Paused + done - now)
-IsPreviewing(step Number, took = Shown) Boolean
+IsPreviewing(step Number, took = shown) Boolean
 	ImageSampling.IsPreviewing(0, 0.1) and ImageSampling.IsPreviewing(4, 0.1)
 	ImageSampling.IsPreviewing(1, 0.1) is false and ImageSampling.IsPreviewing(5, 0.1) is false
 	ImageSampling.IsPreviewing(6, 0.1) and ImageSampling(finale = true).IsPreviewing(7, 0.1)
@@ -99,21 +97,21 @@ IsPreviewing(step Number, took = Shown) Boolean
 	ImageSampling.IsPreviewing(7) is false and ImageSampling.IsPreviewing(7, 0.1) is false
 	ImageSampling(steps = 4).IsPreviewing(2, 0.1) and ImageSampling(steps = 4).IsPreviewing(3, 0.1) is false
 	ImageSampling(steps = 2).IsPreviewing(0, 0.1) and ImageSampling(steps = 2).IsPreviewing(1, 0.1) is false
-	early = took >= Shown or step is 0 or step is (steps / 2).Floor or step is steps - 2
+	early = took >= shown or step is 0 or step is (steps / 2).Floor or step is steps - 2
 	step >= steps - 1 then finale else early
 Progress(step Number, last Number, average Number) Text
 	ImageSampling.Progress(2, 0.1514, 0.1496) is "Step 3/8 in 151 ms, average 150 ms"
 	"Step " + (step + 1) + "/" + steps + " in " + (last * 1000).Round + " ms, average " + (average * 1000).Round + ms
 Summary(label Text, seconds Number, state ImageSpectrum) Text
 	ImageSampling.Summary("Image 1/3 M1.jpg", 2.9774, ImageSpectrum.Tiny) is "Image 1/3 M1.jpg sampled in 2977 ms"
-	ImageSampling.Summary("A", 1, Forecasting) is "A sampled in 1000 ms, 3 of 8 steps forecast"
-	ImageSampling.Summary("A", 1, Spanned) is "A sampled in 1000 ms, layers 6-36 reused in 2 steps"
+	ImageSampling.Summary("A", 1, forecasting) is "A sampled in 1000 ms, 3 of 8 steps forecast"
+	ImageSampling.Summary("A", 1, spanned) is "A sampled in 1000 ms, layers 6-36 reused in 2 steps"
 	forecast = state.forecasts > 0 then ", " + state.forecasts + " of " + steps + " steps forecast" else ""
 	layers = ", layers " + state.span.first + "-" + state.span.last + " reused in " + state.span.reused + " steps"
 	label + " sampled in " + (seconds * 1000).Round + ms + forecast + (state.span.reused > 0 then layers else "")
 Uncondition(state ImageSpectrum, moss Moss, solver Solver, text Numbers, rotation Numbers, step Number) ImageSpectrum native
-	plain.Uncondition(ImageSpectrum.Tiny, Moss.Tiny, Unstepped, Words, ImageBlock.Rotation, 0) is ImageSpectrum.Tiny
-	Guided.Uncondition(ImageSpectrum.Tiny, Moss.Tiny, Unstepped, Words, ImageBlock.Rotation, 0).output.Length is 256
+	plain.Uncondition(ImageSpectrum.Tiny, Moss.Tiny, unstepped, Words, ImageBlock.Rotation, 0) is ImageSpectrum.Tiny
+	guided.Uncondition(ImageSpectrum.Tiny, Moss.Tiny, unstepped, Words, ImageBlock.Rotation, 0).output.Length is 256
 	guidance is 1 then state else state.Advanced(moss, solver.latent, solver.sigmas(step), text, rotation, step)
 State ImageSpectrum
 	ImageSampling(warmup = 3).State.history.fit.degree is 2

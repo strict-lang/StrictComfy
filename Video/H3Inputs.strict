@@ -1,12 +1,12 @@
 has options H3Options
 constant Sample = H3Inputs(H3Options.Parsed(List(Text)))
 constant Folder = H3Inputs(H3Options.Parsed(("--image", ".", "--count", "2")))
-constant Both = H3Inputs(H3Options.Parsed(("--image", ".", "--last_image", "a.png")))
-constant Pairs = (("a", "1"), ("b", "2"), ("c", "3"), ("d", "4"))
-constant TooMany = " this GPU handles (3750 per GB of VRAM): above that it gets very slow and the start of the video and its sound break. "
-constant Slowdown = "Use a shorter --length or a smaller size. Past half of that budget a slight slowdown is expected, and past three quarters it might run much slower"
-constant Long = H3Inputs(H3Options.Parsed(("--length", "396", "--width", "704", "--height", "1280")))
-constant Twelve = H3Inputs(H3Options.Parsed(("--length", "288", "--width", "704", "--height", "1280")))
+constant both = H3Inputs(H3Options.Parsed(("--image", ".", "--last_image", "a.png")))
+constant pairsFixture = (("a", "1"), ("b", "2"), ("c", "3"), ("d", "4"))
+constant tooMany = " this GPU handles (3750 per GB of VRAM): above that it gets very slow and the start of the video and its sound break. "
+constant slowdown = "Use a shorter --length or a smaller size. Past half of that budget a slight slowdown is expected, and past three quarters it might run much slower"
+constant long = H3Inputs(H3Options.Parsed(("--length", "396", "--width", "704", "--height", "1280")))
+constant twelve = H3Inputs(H3Options.Parsed(("--length", "288", "--width", "704", "--height", "1280")))
 Problem Text slow
 	Sample.Problem is ""
 	H3Inputs(H3Options.Parsed(("--image", "web"))).Problem is "--image web has no png or jpg files"
@@ -23,21 +23,21 @@ Limits Text slow
 	oversized = Oversize(H3Estimate.Local)
 	oversized is "" then options.files.Mixed else oversized
 Tokens Number
-	Long.Tokens is 102960
-	Twelve.Tokens is 72160
+	long.Tokens is 102960
+	twelve.Tokens is 72160
 	H3Inputs(H3Options.Parsed(("--video", "a.mp4", "--length", "24"))).Tokens is 13680
 	shapes = options.Shapes
 	guides = options.files.video is "" then 0 else ClipExtension.None.LatentCount(options.files.context)
 	(shapes(0) + guides) * shapes(1) * shapes(2) / 4
 Oversize(budget Number) Text
-	Long.Oversize(90000) is "704x1280 with 396 frames is 102960 video tokens, more than the 90000" + TooMany + Slowdown
-	Twelve.Oversize(90000) is ""
-	Twelve.Oversize(45000).EndsWith("much slower")
+	long.Oversize(90000) is "704x1280 with 396 frames is 102960 video tokens, more than the 90000" + tooMany + slowdown
+	twelve.Oversize(90000) is ""
+	twelve.Oversize(45000).EndsWith("much slower")
 	tokens = Tokens
 	if tokens <= budget
 		return ""
 	size = options.Fitted.width + "x" + options.Fitted.height + " with " + options.Clip + " frames is " + tokens
-	size + " video tokens, more than the " + budget + TooMany + Slowdown
+	size + " video tokens, more than the " + budget + tooMany + slowdown
 Images Texts slow
 	Sample.Images is List(Text) + ""
 	Folder.Images.Last.EndsWith("tinyframe.png")
@@ -73,13 +73,13 @@ Match(image Text, prompts Texts, position Number) Texts
 			return (image, value)
 	(image, prompts(position % prompts.Length))
 Chosen(pairs List(Texts), seeds Numbers) List(Texts)
-	Sample.Chosen(Pairs, (7, 8, 9, 10, 11)).Last is ("a", "1")
-	Folder.Chosen(Pairs, (1, 5)) is (("c", "3"), ("b", "2"))
+	Sample.Chosen(pairsFixture, (7, 8, 9, 10, 11)).Last is ("a", "1")
+	Folder.Chosen(pairsFixture, (1, 5)) is (("c", "3"), ("b", "2"))
 	order = options.count > 0 then pairs.Shuffled(PseudoRandom(seeds.First)) else pairs
 	for seeds
 		order(index % order.Length)
 Column(pairs List(Texts), position Number) Texts
-	Sample.Column(Pairs, 1) is ("1", "2", "3", "4")
+	Sample.Column(pairsFixture, 1) is ("1", "2", "3", "4")
 	for pairs
 		value(position)
 Pick(texts Texts, indices Numbers) Texts
@@ -93,7 +93,7 @@ Firsts(images Texts) Texts
 			value
 Keyframes(pictured List(Numbers), image Text, images Texts) List(Numbers)
 	Sample.Keyframes(List(Numbers), "", List(Text) + "").Length is 0
-	Both.Keyframes(((1, 1), (2, 2), (3, 3)), "b.png", ("a.png", "b.png")) is ((2, 2), (3, 3))
+	both.Keyframes(((1, 1), (2, 2), (3, 3)), "b.png", ("a.png", "b.png")) is ((2, 2), (3, 3))
 	first = image is "" then List(Numbers) else List(Numbers) + pictured(Firsts(images).Index(image))
 	options.files.lastImage is "" then first else first + pictured.Last
 Indices Numbers

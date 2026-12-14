@@ -1,17 +1,17 @@
 constant Reference = Safetensors("tinymodels/tinyh3.safetensors", 32, "reference.")
 constant Shapes = Safetensors("tinymodels/tinyh3.safetensors", 32)
-constant Keyed = Safetensors("tinymodels/tinyh3.safetensors", 32, "reference.i2v.")
-constant Tiny = H3Sampling
-constant Solved = Solver(1, Euler(4, 12).Sigmas, H3Sampling.Reference.Values("video"))
-constant Decoders = H3Sampling.Decoding(List(H3Decoding), ("tinymodels/tinyh3vae.safetensors", "tinymodels/tinyh3audio.safetensors")).First
+constant keyed = Safetensors("tinymodels/tinyh3.safetensors", 32, "reference.i2v.")
+constant tiny = H3Sampling
+constant solved = Solver(1, Euler(4, 12).Sigmas, H3Sampling.Reference.Values("video"))
+constant decoders = H3Sampling.Decoding(List(H3Decoding), ("tinymodels/tinyh3vae.safetensors", "tinymodels/tinyh3audio.safetensors")).First
 constant sampleJob = VideoJob.Reference
 constant step0SafetensorsRoute = "/step0.safetensors"
 constant keyframesKey = "keyframes"
 constant textKey = "text"
 Decoding(loaded List(H3Decoding), vaes Texts) List(H3Decoding) native
-	Tiny.Decoding(List(H3Decoding) + Decoders, ("missing.safetensors", "missing.safetensors")).Length is 1
-	Decoders.vae.tiling is FrameTiles.Real
-	Decoders.Decode(H3Decoding.Latent, (12, 3, 4))(1)(5000).IsNearlyEqual(H3Decoding.Both(1)(5000), 0.001)
+	tiny.Decoding(List(H3Decoding) + decoders, ("missing.safetensors", "missing.safetensors")).Length is 1
+	decoders.vae.tiling is FrameTiles.Real
+	decoders.Decode(H3Decoding.Latent, (12, 3, 4))(1)(5000).IsNearlyEqual(H3Decoding.Both(1)(5000), 0.001)
 	if loaded.Length > 0
 		return loaded
 	before = Process.Elapsed
@@ -38,7 +38,7 @@ Loading(model Text, loras Text) Text slow
 		names = names + Path(value.Split("=").First).FileName.text
 	loading + " and applying the LoRAs " + Text.Combine(names, ", ") + " on the GPU"
 Generate(h3 H3, condition Safetensors, job VideoJob, text Numbers, numbers Numbers, dumps Text) Numbers native
-	Tiny.Generate(H3.Tiny, Keyed, VideoJob.Reference, H3.Prompt, (1, 12, 0, 1, 1, 0, 0, 0, 1, 1), "").Length is 960
+	tiny.Generate(H3.Tiny, keyed, VideoJob.Reference, H3.Prompt, (1, 12, 0, 1, 1, 0, 0, 0, 1, 1), "").Length is 960
 	shaped = Layout(job.VideoShape, job.AudioShape, condition)
 	keyframes = job.Keyframes(shaped.keyframes)
 	layout = VideoLayout(shaped, keyframes = keyframes, shift = numbers(1), routing = numbers(5))
@@ -51,8 +51,8 @@ Generate(h3 H3, condition Safetensors, job VideoJob, text Numbers, numbers Numbe
 	sigmas = Euler(count, numbers(1)).ScheduleSampler(numbers(9), numbers(8))
 	Sample(h3, job, text, layout, rows, spectrum, Solver(numbers(8), sigmas, job.Video))
 Layout(video Numbers, audio Numbers, condition Safetensors) VideoLayout slow
-	H3Sampling.Layout(Shapes.Shape("reference.video"), Shapes.Shape("reference.audio"), Keyed).Tokens is 17
-	H3Sampling.Layout(Shapes.Shape("reference.video"), Shapes.Shape("reference.audio"), Keyed).tags(1) is 0
+	H3Sampling.Layout(Shapes.Shape("reference.video"), Shapes.Shape("reference.audio"), keyed).Tokens is 17
+	H3Sampling.Layout(Shapes.Shape("reference.video"), Shapes.Shape("reference.audio"), keyed).tags(1) is 0
 	keyframes = condition.Entry(keyframesKey) is "" then List(Number) else condition.Values(keyframesKey)
 	VideoLayout(condition.Values("tags"), keyframes, audio.Last, video(1), Size(video(3), video(2)))
 Compare(h3 H3, first Safetensors, text Numbers, layout VideoLayout, sigma Number) Number native
@@ -76,7 +76,7 @@ Layer(h3 H3, first Safetensors, curves Numbers, layout VideoLayout, sigma Number
 			logger.Log("block " + index + " error " + error)
 	error
 Sample(h3 H3, job VideoJob, text Numbers, layout VideoLayout, conditions Numbers, spectrum VideoSpectrum, solver Solver) Numbers native
-	Tiny.Sample(H3.Tiny, sampleJob, H3.Prompt, VideoLayout.Tiny, List(Number), VideoSpectrum.Tiny, Solved).Length is 960
+	tiny.Sample(H3.Tiny, sampleJob, H3.Prompt, VideoLayout.Tiny, List(Number), VideoSpectrum.Tiny, solved).Length is 960
 	rotation = h3.Rotation(layout)
 	mutable seen = job.HeldVideo(solver, 0)
 	mutable heard = job.HeldAudio(Solver(seen, sigmas = layout.AudioSigmas(seen.sigmas), latent = job.Audio), 0)

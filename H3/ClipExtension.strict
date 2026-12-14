@@ -8,13 +8,13 @@ has wide = 0
 constant Contexts = (22, 39, 90)
 constant None = ClipExtension
 constant Sample = ClipExtension
-constant Wide = ClipExtension(Sample, video = Ramp(VideoSpec.Channels * 4, 0), frames = 2, tall = 1, wide = 2)
-constant Kept = ClipExtension(Sample, video = Ramp(48, 0), audio = (5, 6), frames = 2, tall = 1, wide = 1)
-constant KeptFile = "artifacts/kept.latent.safetensors"
+constant wideFixture = ClipExtension(Sample, video = Ramp(VideoSpec.Channels * 4, 0), frames = 2, tall = 1, wide = 2)
+constant keptFixture = ClipExtension(Sample, video = Ramp(48, 0), audio = (5, 6), frames = 2, tall = 1, wide = 1)
+constant keptFile = "artifacts/kept.latent.safetensors"
 constant Mixed = (10, 20, 30, 40, 5, 6, 50, 60, 70, 80, 11, 12)
-constant SampleAudio = 40
-constant SampleAudioStart = 11
-constant SamplePixels = 44
+constant sampleAudio = 40
+constant sampleAudioStart = 11
+constant samplePixels = 44
 constant Last = "/last.latent.safetensors"
 constant Note = "/last.latent.txt"
 constant tailFile = "strictgen-tail.latent.safetensors"
@@ -49,8 +49,8 @@ Ramp(count Number, start Number) Numbers
 		start + index
 Prepare Text
 	Sample.Prepare is "strictgen-tail.latent.safetensors"
-	numbers = Ramp(10, 1) + Ramp(SampleAudio, SampleAudioStart)
-	shape = (1, 10, 1, 1, SampleAudio, SamplePixels)
+	numbers = Ramp(10, 1) + Ramp(sampleAudio, sampleAudioStart)
+	shape = (1, 10, 1, 1, sampleAudio, samplePixels)
 	Safetensors(tailFile).Write((latentKey, shapeKey), (numbers, shape))
 	tailFile
 Tail(values Numbers, temporal Number, keep Number, plane Number) Numbers
@@ -108,15 +108,15 @@ Latents List(Numbers)
 		Latent(index)
 Latent(at Number) Numbers
 	ClipExtension(Sample, video = Ramp(48, 0), frames = 2, tall = 1, wide = 1).Latent(0)(2) is 4
-	Wide.Latent(1).Slice(0, 3) is (2, 3, 6)
+	wideFixture.Latent(1).Slice(0, 3) is (2, 3, 6)
 	plane = tall * wide
 	for VideoSpec.Channels * plane
 		video(((index / plane).Floor * frames + at) * plane + index % plane)
 Written(path Text, context Number) ClipExtension slow
 	ClipExtension(Sample, problem = "Missing").Written("unwritten.latent.safetensors", 22).problem is "Missing"
-	Directory.Create("artifacts") is not Error and Kept.Written(KeptFile, 22).problem is ""
-	Safetensors(KeptFile).Values("latent") is Ramp(48, 0) + (5, 6)
-	Safetensors(KeptFile).Values("shape") is (24, 2, 1, 1, 0, 22)
+	Directory.Create("artifacts") is not Error and keptFixture.Written(keptFile, 22).problem is ""
+	Safetensors(keptFile).Values("latent") is Ramp(48, 0) + (5, 6)
+	Safetensors(keptFile).Values("shape") is (24, 2, 1, 1, 0, 22)
 	if problem is not ""
 		return value
 	shape = (VideoSpec.Channels, frames, tall, wide, sound, context)

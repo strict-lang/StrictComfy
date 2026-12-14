@@ -10,20 +10,20 @@ has cacheBytes Number = 536870912
 has span ImageSpan = ImageSpan.Off
 constant Tiny = ImageSpectrum(4, 8, 5)
 constant Words = Moss.Tiny.TextEmbedded(Moss.Context, 3)
-constant Primed = ImageSpectrum(Tiny, mode = "on", history = SpectralHistory.Pair)
+constant primed = ImageSpectrum(Tiny, mode = "on", history = SpectralHistory.Pair)
 constant Latent = Moss.Model.Values("reference.x")
-constant Vector = Moss.Tiny.TimeEmbedded(0.75)
-constant Uncached = ImageSpectrum(Primed, cacheBytes = 0)
+constant vectorFixture = Moss.Tiny.TimeEmbedded(0.75)
+constant uncached = ImageSpectrum(primed, cacheBytes = 0)
 constant offKey = "off"
 constant shadowKey = "shadow"
 IsActual(step Number) Boolean
-	Primed.IsActual(4)
-	Primed.IsActual(5) is false
-	Primed.IsActual(6)
-	Primed.IsActual(7)
-	ImageSpectrum(Primed, steps = 12, period = 3).IsActual(6) is false
-	ImageSpectrum(Primed, steps = 12, period = 3).IsActual(7)
-	ImageSpectrum(Primed, steps = 12, period = 3).IsActual(12)
+	primed.IsActual(4)
+	primed.IsActual(5) is false
+	primed.IsActual(6)
+	primed.IsActual(7)
+	ImageSpectrum(primed, steps = 12, period = 3).IsActual(6) is false
+	ImageSpectrum(primed, steps = 12, period = 3).IsActual(7)
+	ImageSpectrum(primed, steps = 12, period = 3).IsActual(12)
 	ImageSpectrum(Tiny, mode = "on").IsActual(5)
 	step < warmup or step >= steps - 1 or history.IsReady is false or (step - warmup) % period is period - 1
 IsSpanning(step Number) Boolean
@@ -49,9 +49,9 @@ Advanced(moss Moss, latent Numbers, sigma Number, text Numbers, rotation Numbers
 		return Forecast(moss, vector, step)
 	Measured(moss, latent, text, rotation, vector, step)
 Measured(moss Moss, latent Numbers, text Numbers, rotation Numbers, vector Numbers, step Number) ImageSpectrum native
-	Primed.Measured(Moss.Tiny, Latent, Words, ImageBlock.Rotation, Vector, 5).history.coords.Last is Primed.Coord(5)
-	Primed.Measured(Moss.Tiny, Latent, Words, ImageBlock.Rotation, Vector, 6).mode is "on"
-	Uncached.Measured(Moss.Tiny, Latent, Words, ImageBlock.Rotation, Vector, 5).mode is "off"
+	primed.Measured(Moss.Tiny, Latent, Words, ImageBlock.Rotation, vectorFixture, 5).history.coords.Last is primed.Coord(5)
+	primed.Measured(Moss.Tiny, Latent, Words, ImageBlock.Rotation, vectorFixture, 6).mode is "on"
+	uncached.Measured(Moss.Tiny, Latent, Words, ImageBlock.Rotation, vectorFixture, 5).mode is "off"
 	evaluated = span.Evaluated(moss, latent, text, rotation, vector, IsSpanning(step))
 	image = evaluated.output
 	coord = Coord(step)
@@ -64,10 +64,10 @@ Measured(moss Moss, latent Numbers, text Numbers, rotation Numbers, vector Numbe
 	ImageSpectrum(value, output = head, history = history.Remembered(coord, image), span = evaluated)
 Shadow(image Numbers, coord Number) None
 	logger.Capture(true) is ""
-	Tiny.Shadow((1, 2), 0) is not Error and Primed.Shadow((5, 6), 1) is not Error
+	Tiny.Shadow((1, 2), 0) is not Error and primed.Shadow((5, 6), 1) is not Error
 	ImageSpectrum(Tiny, mode = "shadow").Shadow((1, 2), 0) is not Error
 	logger.Capture(false).IndexOf("Spectrum shadow") is -1 and logger.Capture(true) is ""
-	ImageSpectrum(Primed, mode = "shadow").Shadow((5, 6), 1) is not Error
+	ImageSpectrum(primed, mode = "shadow").Shadow((5, 6), 1) is not Error
 	logger.Capture(false).IndexOf("Spectrum shadow 1 feature error") >= 0
 	if mode is shadowKey and history.IsReady
 		error = Tensors.RelativeError(history.Predict(coord), image)
@@ -75,10 +75,10 @@ Shadow(image Numbers, coord Number) None
 Forecast(moss Moss, vector Numbers, step Number) ImageSpectrum
 	ImageSpectrum(value, output = moss.Head(history.Predict(Coord(step)), vector), forecasts = forecasts + 1)
 NeedsHistory(step Number) Boolean slow
-	Primed.NeedsHistory(5)
-	Primed.NeedsHistory(6) is false
-	ImageSpectrum(Primed, mode = "shadow").NeedsHistory(6)
-	ImageSpectrum(Primed, mode = "shadow").NeedsHistory(7) is false
+	primed.NeedsHistory(5)
+	primed.NeedsHistory(6) is false
+	ImageSpectrum(primed, mode = "shadow").NeedsHistory(6)
+	ImageSpectrum(primed, mode = "shadow").NeedsHistory(7) is false
 	step < (mode is shadowKey then steps - 1 else steps - 2)
 Configured(columns Number, kind Text, count Number, start Number, every Number, degree Number) ImageSpectrum
 	Tiny.Configured(4, "on", 8, 3, 2, 2).history.maximum is 4 and Tiny.Configured(4, "off", 1, 0, 2, 2).steps is 1

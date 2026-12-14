@@ -1,10 +1,10 @@
-constant Row = (0, 50, 100, 150, 200, 250, 30, 60)
+constant row = (0, 50, 100, 150, 200, 250, 30, 60)
 constant Grid = (10, 200, 30, 250, 0, 128, 64, 32, 16, 90, 180, 255)
-constant One = 4194304
-constant SineTerms = 12
+constant one = 4194304
+constant sineTerms = 12
 Resize(pixels Numbers, source Numbers, target Numbers) Numbers
-	Lanczos.Resize(Row, (1, 8), (1, 5)) is (15, 91, 191, 189, 34)
-	Lanczos.Resize(Row, (1, 8), (1, 11)) is (0, 24, 69, 102, 140, 168, 225, 255, 93, 18, 68)
+	Lanczos.Resize(row, (1, 8), (1, 5)) is (15, 91, 191, 189, 34)
+	Lanczos.Resize(row, (1, 8), (1, 11)) is (0, 24, 69, 102, 140, 168, 225, 255, 93, 18, 68)
 	Lanczos.Resize(Grid, (4, 3), (3, 2)) is (115, 102, 104, 27, 90, 179)
 	Lanczos.Resize((1.5, 300, 3, 4), (2, 2), (2, 2)) is (1.5, 300, 3, 4)
 	Lanczos.Resize(Grid, (4, 3), (4, 2)) is (88, 103, 154, 66, 54, 19, 116, 236)
@@ -14,7 +14,7 @@ Resize(pixels Numbers, source Numbers, target Numbers) Numbers
 Pass(values Numbers, table List(Numbers), shape Numbers) Numbers
 	Lanczos.Pass((1, 2), List(Numbers) + (0, 2, 2097152, 2097152), (2, 1, 1)) is (2)
 	Lanczos.Pass((1, 2, 3, 4), List(Numbers) + (0, 1, 4194304), (2, 1, 1)) is (1, 3)
-	Lanczos.Pass(Row, ((0, 1, 4194304), (0, 2, 2097152, 2097152)), (2, 2, 2)) is (0, 50, 50, 100, 200, 250, 115, 155)
+	Lanczos.Pass(row, ((0, 1, 4194304), (0, 2, 2097152, 2097152)), (2, 2, 2)) is (0, 50, 50, 100, 200, 250, 115, 155)
 	for values.Length / shape(0) * shape(1)
 		inner = index % shape(2)
 		position = (index / shape(2)).Floor % shape(1)
@@ -24,10 +24,10 @@ Sum(values Numbers, weights Numbers, start Number, step Number) Number
 	Lanczos.Sum((1, 9, 3), (1, 1, 4194304), 1, 1) is 9
 	Lanczos.Sum((300, 0), (0, 1, 4194304), 0, 1) is 255
 	Lanczos.Sum((0, 0, 100, 0, 10, 0, 40), (0, 2, 1048576, 3145728), 4, 2) is 33
-	mutable sum = One / 2
+	mutable sum = one / 2
 	for weights(1)
 		sum = sum + values(start + index * step) * weights(index + 2)
-	(sum / One).Floor.Clamp(0, Byte.Max)
+	(sum / one).Floor.Clamp(0, Byte.Max)
 Table(source Number, target Number) List(Numbers)
 	Lanczos.Table(1, 1) is List(Numbers) + (0, 1, 4194304)
 	Lanczos.Table(4, 4)(3) is (1, 3, 0, 0, 4194304)
@@ -62,7 +62,7 @@ Sine(radians Number) Number
 	reduced = radians - turns * Number.Pi
 	mutable term = reduced
 	mutable sum = reduced
-	for SineTerms
+	for sineTerms
 		term = -term * reduced * reduced / ((2 * index + 2) * (2 * index + 3))
 		sum = sum + term
 	turns % 2 is 0 then sum else -sum
@@ -73,5 +73,5 @@ Fix(raw Numbers) Numbers
 	Lanczos.Fix((-1, 8388609)) is (-1, 4194305)
 	total = raw.Sum
 	for raw
-		share = value / total * One
+		share = value / total * one
 		share < 0 then -(0.5 - share).Floor else (share + 0.5).Floor

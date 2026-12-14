@@ -1,50 +1,50 @@
 has graph ComfyGraph
 has node Json
-constant MaintainAspect = 11
-constant Selector = ComfySize(ComfyGraph.Tiny, Json("{\"type\": \"ResolutionSelector\", \"widgets_values\": [\"9:16 (Portrait Widescreen)\", 0.2, 32]}"))
-constant Total = ComfySize(ComfyGraph.Tiny, ComfyGraph.Tiny.Node(19))
+constant maintainAspect = 11
+constant selector = ComfySize(ComfyGraph.Tiny, Json("{\"type\": \"ResolutionSelector\", \"widgets_values\": [\"9:16 (Portrait Widescreen)\", 0.2, 32]}"))
+constant total = ComfySize(ComfyGraph.Tiny, ComfyGraph.Tiny.Node(19))
 constant Plain = ComfySize(ComfyGraph(List(Json), List(Json), List(Text)), Json("{}"))
-constant Shorter = ComfySize(ComfyGraph.Tiny, ComfyGraph.Tiny.Node(18))
-constant NamedSides = "{\"type\": \"UnifiedResizeImageMask\", \"widgets_values_named\": {\"scale_mode\": \"Shorter Side\", \"aspect_ratio\": \"4:3\", \"long_side_target\": 900, \"short_side_target\": 500, "
-constant NamedScale = "\"width\": 640, \"height\": 480, \"multiplier\": 1.3, \"megapixels\": 0.22, \"divisible_by\": 16, \"maintain_aspect\": true}, "
-constant NamedWidgets = "\"widgets_values\": [\"Total Pixels (MP)\", \"9:16 (Portrait Widescreen)\", 1024, 768, 1024, 1024, 1, 0.41, \"lanczos\", \"center\", 32, false, \"\"]}"
-constant Named = ComfySize(ComfyGraph.Tiny, Json(NamedSides + NamedScale + NamedWidgets))
-constant SelectorNamed = "{\"type\": \"ResolutionSelector\", \"widgets_values_named\": {\"megapixels\": 0.5, \"aspect_ratio\": \"1:1 (Square)\", \"multiple\": 64}, "
-constant SelectorWidgets = "\"widgets_values\": [\"9:16 (Portrait Widescreen)\", 0.2, 32]}"
-constant NamedSelector = ComfySize(ComfyGraph.Tiny, Json(SelectorNamed + SelectorWidgets))
+constant shorterFixture = ComfySize(ComfyGraph.Tiny, ComfyGraph.Tiny.Node(18))
+constant namedSides = "{\"type\": \"UnifiedResizeImageMask\", \"widgets_values_named\": {\"scale_mode\": \"Shorter Side\", \"aspect_ratio\": \"4:3\", \"long_side_target\": 900, \"short_side_target\": 500, "
+constant namedScale = "\"width\": 640, \"height\": 480, \"multiplier\": 1.3, \"megapixels\": 0.22, \"divisible_by\": 16, \"maintain_aspect\": true}, "
+constant namedWidgets = "\"widgets_values\": [\"Total Pixels (MP)\", \"9:16 (Portrait Widescreen)\", 1024, 768, 1024, 1024, 1, 0.41, \"lanczos\", \"center\", 32, false, \"\"]}"
+constant named = ComfySize(ComfyGraph.Tiny, Json(namedSides + namedScale + namedWidgets))
+constant selectorNamed = "{\"type\": \"ResolutionSelector\", \"widgets_values_named\": {\"megapixels\": 0.5, \"aspect_ratio\": \"1:1 (Square)\", \"multiple\": 64}, "
+constant selectorWidgets = "\"widgets_values\": [\"9:16 (Portrait Widescreen)\", 0.2, 32]}"
+constant namedSelector = ComfySize(ComfyGraph.Tiny, Json(selectorNamed + selectorWidgets))
 constant aspectRatio = "aspect_ratio"
 constant megapixels = "megapixels"
 constant even = "Even"
 ReadSize(slot Number) Number
-	Selector.ReadSize(0) is 352
-	Total.ReadSize(2) is 480
-	Total.ReadSize(3) is 832
-	Shorter.ReadSize(3) is 1344
+	selector.ReadSize(0) is 352
+	total.ReadSize(2) is 480
+	total.ReadSize(3) is 832
+	shorterFixture.ReadSize(3) is 1344
 	graph.Type(node) is "ResolutionSelector" then Select(slot) else Resize(slot - 2)
 Select(dimension Number) Number
-	Selector.Select(0) is 352
-	Selector.Select(1) is 608
-	NamedSelector.Select(0) is 704
+	selector.Select(0) is 352
+	selector.Select(1) is 608
+	namedSelector.Select(0) is 704
 	ratio = Ratio(Widget(aspectRatio, 0))
 	multiple = Widget("multiple", 2) to Number
 	scale = (Widget(megapixels, 1) to Number * 1024 * 1024 / (ratio(0) * ratio(1))).SquareRoot
 	(ratio(dimension) * scale / multiple).Counted(even) * multiple
 Ratio(name Text) Numbers
-	Selector.Ratio("9:16 (Portrait Widescreen)") is (9, 16)
-	Selector.Ratio("Auto (Input Image)") is Error("UnsupportedAspectRatio:Auto")
+	selector.Ratio("9:16 (Portrait Widescreen)") is (9, 16)
+	selector.Ratio("Auto (Input Image)") is Error("UnsupportedAspectRatio:Auto")
 	parts = name.Split(" ").First.Split(":")
 	parts.Length is 2 then (parts(0) to Number, parts(1) to Number) else Error("UnsupportedAspectRatio:" + parts(0))
 Resize(dimension Number) Number
-	Total.Resize(0) is 480
-	Shorter.Resize(1) is 1344
-	Named.Resize(0) is 656 and Named.Resize(1) is 480
+	total.Resize(0) is 480
+	shorterFixture.Resize(1) is 1344
+	named.Resize(0) is 656 and named.Resize(1) is 480
 	size = Scale(Widget("scale_mode", 0))
-	SnapSize(size, Widget("divisible_by", 10) to Number, Widget("maintain_aspect", MaintainAspect) is "true")(dimension)
+	SnapSize(size, Widget("divisible_by", 10) to Number, Widget("maintain_aspect", maintainAspect) is "true")(dimension)
 Scale(mode Text) Numbers
-	Total.Scale("Total Pixels (MP)") is (480, 854)
-	Total.Scale("Dimensions (W x H)") is (1024, 1024)
-	Shorter.Scale("Shorter Side") is (768, 1365)
-	Named.Scale("Total Pixels (MP)") is (542, 406) and Named.Scale("Dimensions (W x H)") is (640, 480)
+	total.Scale("Total Pixels (MP)") is (480, 854)
+	total.Scale("Dimensions (W x H)") is (1024, 1024)
+	shorterFixture.Scale("Shorter Side") is (768, 1365)
+	named.Scale("Total Pixels (MP)") is (542, 406) and named.Scale("Dimensions (W x H)") is (640, 480)
 	if mode.StartsWith("Dimensions")
 		return (Widget("width", 4) to Number, Widget("height", 5) to Number)
 	ratio = Ratio(Widget(aspectRatio, 1))
@@ -54,23 +54,23 @@ Scale(mode Text) Numbers
 	width = (area * ratio(0) / ratio(1)).SquareRoot.Counted(even)
 	(width, (area / width).Counted(even))
 Sides(mode Text, ratio Numbers) Numbers
-	Shorter.Sides("Shorter Side", (9, 16)) is (768, 1365)
-	Shorter.Sides("Longer Side", (9, 16)) is (576, 1024)
-	Shorter.Sides("Multiplier", (9, 16)) is (9, 16)
-	Named.Sides("Shorter Side", (16, 9)) is (889, 500)
-	Named.Sides("Longer Side", (16, 9)) is (900, 506)
-	Named.Sides("Multiplier", (9, 16)) is (12, 21)
+	shorterFixture.Sides("Shorter Side", (9, 16)) is (768, 1365)
+	shorterFixture.Sides("Longer Side", (9, 16)) is (576, 1024)
+	shorterFixture.Sides("Multiplier", (9, 16)) is (9, 16)
+	named.Sides("Shorter Side", (16, 9)) is (889, 500)
+	named.Sides("Longer Side", (16, 9)) is (900, 506)
+	named.Sides("Multiplier", (9, 16)) is (12, 21)
 	shorter = Widget("short_side_target", 3) to Number / (ratio(0) < ratio(1) then ratio(0) else ratio(1))
 	longer = Widget("long_side_target", 2) to Number / (ratio(0) > ratio(1) then ratio(0) else ratio(1))
 	multiplied = Widget("multiplier", 6) to Number
 	scale = mode is "Shorter Side" then shorter else (mode is "Longer Side" then longer else multiplied)
 	((ratio(0) * scale).Counted(even), (ratio(1) * scale).Counted(even))
 SnapSize(size Numbers, divisor Number, keepsAspect Boolean) Numbers
-	Total.SnapSize((480, 854), 32, false) is (480, 832)
-	Total.SnapSize((480, 854), 32, true) is (448, 832)
-	Total.SnapSize((854, 480), 32, true) is (832, 448)
-	Total.SnapSize((301, 335), 32, true) is (288, 320)
-	Total.SnapSize((335, 301), 32, true) is (320, 288)
+	total.SnapSize((480, 854), 32, false) is (480, 832)
+	total.SnapSize((480, 854), 32, true) is (448, 832)
+	total.SnapSize((854, 480), 32, true) is (832, 448)
+	total.SnapSize((301, 335), 32, true) is (288, 320)
+	total.SnapSize((335, 301), 32, true) is (320, 288)
 	if keepsAspect is false
 		return (Snap(size(0), divisor), Snap(size(1), divisor))
 	aspect = size(0) / size(1)
@@ -79,11 +79,11 @@ SnapSize(size Numbers, divisor Number, keepsAspect Boolean) Numbers
 	narrow = Snap((tall * aspect).Counted(even), divisor)
 	size(0) >= size(1) then (wide, Snap((wide / aspect).Counted(even), divisor)) else (narrow, tall)
 Snap(size Number, divisor Number) Number
-	Total.Snap(854, 32) is 832
-	Total.Snap(10, 32) is 32
+	total.Snap(854, 32) is 832
+	total.Snap(10, 32) is 32
 	Plain.Snap(704, 32) is 704
 	((size.Floor / divisor).Floor * divisor).Maximum(divisor)
 Widget(name Text, position Number) Text
-	Total.Widget("crop", 9) is "center"
-	Shorter.Widget("scale_mode", 0) is "Shorter Side"
+	total.Widget("crop", 9) is "center"
+	shorterFixture.Widget("scale_mode", 0) is "Shorter Side"
 	graph.Widget(node, name, position) to Text

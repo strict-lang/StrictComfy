@@ -1,18 +1,18 @@
 has graph ComfyGraph
-constant Tiny = ComfyInputs(ComfyGraph.Tiny)
-constant Randomized = Json("{\"widgets_values_named\": {\"control_after_generate\": \"randomize\"}, \"widgets_values\": [7, \"fixed\"]}")
+constant tiny = ComfyInputs(ComfyGraph.Tiny)
+constant randomized = Json("{\"widgets_values_named\": {\"control_after_generate\": \"randomize\"}, \"widgets_values\": [7, \"fixed\"]}")
 Source(node Json, input Text) Json
-	Tiny.Source(Tiny.graph.Node(8), "model").Elements(0) to Number is 5
-	Tiny.Source(Tiny.graph.Node(15), "last_frame").text is ""
+	tiny.Source(tiny.graph.Node(8), "model").Elements(0) to Number is 5
+	tiny.Source(tiny.graph.Node(15), "last_frame").text is ""
 	link = graph.Input(node, input)
 	link.text is "" then link else graph.Producer(link)
 Seed(node Json, name Text, position Number) Texts
-	Tiny.Seed(Tiny.graph.Node(11), "noise_seed", 0) is ("--seed", "42")
-	Tiny.Seed(Json("{\"widgets_values\": [7, \"randomize\"]}"), "seed", 0).Length is 0
-	Tiny.Seed(Json("{\"widgets_values\": [\"randomize\", 7, \"fixed\"]}"), "seed", 1) is ("--seed", "7")
-	Tiny.Seed(Randomized, "seed", 0).Length is 0
+	tiny.Seed(tiny.graph.Node(11), "noise_seed", 0) is ("--seed", "42")
+	tiny.Seed(Json("{\"widgets_values\": [7, \"randomize\"]}"), "seed", 0).Length is 0
+	tiny.Seed(Json("{\"widgets_values\": [\"randomize\", 7, \"fixed\"]}"), "seed", 1) is ("--seed", "7")
+	tiny.Seed(randomized, "seed", 0).Length is 0
 	random = (graph.Widget(node, "control_after_generate", position + 1) to Text) is "randomize"
 	random then List(Text) else ("--seed", graph.Text(node, name, position))
 Lora(name Text, strength Number) Texts
-	Tiny.Lora("moss\a.safetensors", 0.5) is ("--lora", "moss/a.safetensors:0.5")
+	tiny.Lora("moss\a.safetensors", 0.5) is ("--lora", "moss/a.safetensors:0.5")
 	("--lora", name.Replace("\\", "/") + ":" + strength)

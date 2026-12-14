@@ -9,7 +9,7 @@ has deviations Numbers
 constant Tiny = AudioDecoder.Loaded(AudioConv.Model)
 constant Latent = AudioConv.Model.Values("reference.latent")
 constant Waveform = Tiny.Decode(Latent)
-constant Rates = (5, 5, 2, 2, 2, 2, 2)
+constant rates = (5, 5, 2, 2, 2, 2, 2)
 Loaded(model Safetensors) AudioDecoder native
 	Tiny.ups.Length is 7
 	Tiny.blocks.Length is 21
@@ -22,11 +22,11 @@ Loaded(model Safetensors) AudioDecoder native
 	AudioDecoder(input, widened, Ups(model), Blocks(model), activation, output, centers, model.Values("latents_std"))
 Ups(model Safetensors) List(AudioConv) native
 	Tiny.Ups(AudioConv.Model)(6).kernel is 4
-	for Rates
+	for rates
 		AudioConv.Loaded(model, "decoder.ups." + index + ".0", 1)
 Blocks(model Safetensors) List(AudioDecodeBlock) native
 	Tiny.Blocks(AudioConv.Model)(20).firsts(0).kernel is 11
-	for 3 * Rates.Length
+	for 3 * rates.Length
 		AudioDecodeBlock.Loaded(model, "decoder.resblocks." + index + ".")
 Decode(latent Numbers) Numbers native
 	Waveform.Length is 6400
@@ -48,7 +48,7 @@ Denormalize(latent Numbers, stereo Number, frames Number) Numbers native
 		latent((channel * 2 + stereo) * frames + (index / channels).Floor) * deviations(channel) + means(channel)
 Stage(signal Numbers, stage Number) Numbers native
 	Tiny.Stage(AudioConv.Raised, 0)(451).IsNearlyEqual(AudioConv.Model.Values("reference.stage.0")(67), 0.001)
-	raised = ups(stage).Upsample(signal, Rates(stage))
+	raised = ups(stage).Upsample(signal, rates(stage))
 	first = blocks(3 * stage).Output(raised)
 	second = blocks(3 * stage + 1).Output(raised)
 	third = blocks(3 * stage + 2).Output(raised)

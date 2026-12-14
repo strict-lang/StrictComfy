@@ -12,34 +12,34 @@ has textEncoder = ""
 has models = ""
 has output = "H3Image.jpg"
 constant Base = "minimax_h3_image_pruned_int8_convrot.safetensors"
-constant Vae = "minimax_h3_image_vae_fp16.safetensors"
-constant Area = 2048
-constant PromptHelp = ("UTF-8 prompt file or the prompt itself, {a|b|c} picks one of them per image; with --image an edit instruction that can name it <Picture 1>", "image (png or jpg) to edit, empty makes a new image")
-constant SizeHelp = ("width in pixels, rounded to a multiple of 32, 0 for 2048 or the --image width scaled to a short side of 1024 to 2048", "height in pixels, 0 like --width")
-constant StepsHelp = ("sampling steps, 6 match the model's distilled heads (ComfyUI's template), fewer are faster and rougher", "seed of every image, -1 for a random one per image", "images per run")
-constant LoraHelp = List(Text) + "LoRA path[:strength] in models/loras or anywhere, repeat for more"
-constant DecoderHelp = "decoder: the H3 Image VAE, p-h3-image_vae_int8_convrot.safetensors (cleaner faces, slower) or taeh3.safetensors (tiny draft), "
-constant DecoderNamesHelp = "a name in models/vae or models/vae_approx or a path, empty for " + Vae
-constant ModelHelp = ("H3 Image model file, a name in models/diffusion_models or a path, empty for " + Base, DecoderHelp + DecoderNamesHelp)
-constant EncoderHelp = ("Qwen3-VL text encoder file, a name in models/text_encoders or a path, empty for " + H3Batch.Encoder, "ComfyUI models folder for files given by name, empty for D: or C:/ComfyUI_windows_portable/ComfyUI/models")
-constant OutputHelp = List(Text) + "numbered output base (.jpg or .png), never overwritten"
-constant Help = PromptHelp + SizeHelp + StepsHelp + LoraHelp + ModelHelp + EncoderHelp + OutputHelp
+constant vaeText = "minimax_h3_image_vae_fp16.safetensors"
+constant area = 2048
+constant promptHelp = ("UTF-8 prompt file or the prompt itself, {a|b|c} picks one of them per image; with --image an edit instruction that can name it <Picture 1>", "image (png or jpg) to edit, empty makes a new image")
+constant sizeHelp = ("width in pixels, rounded to a multiple of 32, 0 for 2048 or the --image width scaled to a short side of 1024 to 2048", "height in pixels, 0 like --width")
+constant stepsHelp = ("sampling steps, 6 match the model's distilled heads (ComfyUI's template), fewer are faster and rougher", "seed of every image, -1 for a random one per image", "images per run")
+constant loraHelp = List(Text) + "LoRA path[:strength] in models/loras or anywhere, repeat for more"
+constant decoderHelp = "decoder: the H3 Image VAE, p-h3-image_vae_int8_convrot.safetensors (cleaner faces, slower) or taeh3.safetensors (tiny draft), "
+constant decoderNamesHelp = "a name in models/vae or models/vae_approx or a path, empty for " + vaeText
+constant modelHelp = ("H3 Image model file, a name in models/diffusion_models or a path, empty for " + Base, decoderHelp + decoderNamesHelp)
+constant encoderHelp = ("Qwen3-VL text encoder file, a name in models/text_encoders or a path, empty for " + H3Batch.Encoder, "ComfyUI models folder for files given by name, empty for D: or C:/ComfyUI_windows_portable/ComfyUI/models")
+constant outputHelp = List(Text) + "numbered output base (.jpg or .png), never overwritten"
+constant Help = promptHelp + sizeHelp + stepsHelp + loraHelp + modelHelp + encoderHelp + outputHelp
 constant Stacked = ("--lora", "tinymodels/tinyqkvlora.safetensors", "--lora", "tinymodels/tinylora.safetensors")
 constant Local = H3ImageOptions.Parsed(("--models", "."))
-constant TinyCheckpoint = "tinymodels/tinyh3image.safetensors"
-constant TinyVae = "tinymodels/tinyh3imagevae.safetensors"
-constant TinyTae = "tinymodels/tinytaeh3.safetensors"
+constant tinyCheckpoint = "tinymodels/tinyh3image.safetensors"
+constant tinyVae = "tinymodels/tinyh3imagevae.safetensors"
+constant tinyTae = "tinymodels/tinytaeh3.safetensors"
 Checkpoint Text slow
 	Local.Checkpoint is Error("FileNotFound:" + Base)
-	H3ImageOptions.Parsed(("--model", TinyCheckpoint)).Checkpoint is TinyCheckpoint
+	H3ImageOptions.Parsed(("--model", tinyCheckpoint)).Checkpoint is tinyCheckpoint
 	ModelFiles(models).Locate(model is "" then Base else model, "diffusion_models")
 Decoder Text slow
-	Local.Decoder is Error("FileNotFound:" + Vae)
-	ModelFiles(models).Decoder(vae, Vae)
+	Local.Decoder is Error("FileNotFound:" + vaeText)
+	ModelFiles(models).Decoder(vae, vaeText)
 VaeEncoder Text slow
-	H3ImageOptions.Parsed(("--vae", TinyVae)).VaeEncoder is TinyVae
-	H3ImageOptions.Parsed(("--models", ".", "--vae", TinyTae)).VaeEncoder is Error("FileNotFound:" + Vae)
-	ModelFiles(models).VaeEncoder(vae, Vae)
+	H3ImageOptions.Parsed(("--vae", tinyVae)).VaeEncoder is tinyVae
+	H3ImageOptions.Parsed(("--models", ".", "--vae", tinyTae)).VaeEncoder is Error("FileNotFound:" + vaeText)
+	ModelFiles(models).VaeEncoder(vae, vaeText)
 Encoder Text slow
 	Local.Encoder is Error("FileNotFound:" + H3Batch.Encoder)
 	Files.Encoder
@@ -66,7 +66,7 @@ Size(original Numbers) Numbers
 	H3ImageOptions.Parsed(("--width", "1000")).Size(List(Number)) is (2048, 992)
 	H3ImageOptions.Parsed(("--width", "512", "--height", "768")).Size((100, 100)) is (768, 512)
 	Local.Size((600, 900)) is (1024, 1536)
-	fallback = original.Length is 0 then (Area, Area) else Scale(original, 1024, 2 * 1024)
+	fallback = original.Length is 0 then (area, area) else Scale(original, 1024, 2 * 1024)
 	high = height > 0 then ComfySize.Plain.Snap(height, 32) else fallback(0)
 	(high, (width > 0 then ComfySize.Plain.Snap(width, 32) else fallback(1)))
 Vision(original Numbers) Numbers

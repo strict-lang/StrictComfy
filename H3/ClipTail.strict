@@ -1,8 +1,8 @@
 constant Sample = ClipTail
-constant Zoomed = "input/zoomed"
-constant ProbeArguments = "-v error -select_streams v:0 -show_entries stream=width,height:format_tags=comment -of csv=p=0 \""
-constant SignedShortLimit = 32768
-constant UnsignedShortRange = 65536
+constant zoomed = "input/zoomed"
+constant probeArguments = "-v error -select_streams v:0 -show_entries stream=width,height:format_tags=comment -of csv=p=0 \""
+constant signedShortLimit = 32768
+constant unsignedShortRange = 65536
 constant ffmpeg = "ffmpeg"
 TailRgb(path Text, context Number, width Number, height Number) Numbers slow
 	Sample.TailRgb("missing-clip.mp4", 22, 16, 16) is Error("FfmpegFailed: missing-clip.mp4")
@@ -68,7 +68,7 @@ Closer(path Text, zoom Text) Text slow
 	percent = zoom is "true" then 10 else (zoom is "" or zoom is "false" then 0 else zoom to Number)
 	if percent <= 0 or path is ""
 		return path
-	closer = Render("", path, Crop(percent), Zoomed, "-zoom" + percent + ".png")
+	closer = Render("", path, Crop(percent), zoomed, "-zoom" + percent + ".png")
 	if closer is not path
 		logger.Log("Zoomed " + percent + "% into " + path)
 	closer
@@ -78,7 +78,7 @@ Crop(percent Number) Text
 	scale = 1 + percent / 100
 	"-vf crop=iw/" + scale + ":ih/" + scale
 Render(before Text, path Text, after Text, folder Text, suffix Text) Text slow
-	Sample.Render("", "missing.png", "", Zoomed, "-zoom10.png") is "missing.png"
+	Sample.Render("", "missing.png", "", zoomed, "-zoom10.png") is "missing.png"
 	output = folder + "/" + Path(path).FileName.RemoveExtension.text + suffix
 	Directory.Create(DashboardHttp.Inputs)
 	Directory.Create(folder)
@@ -87,7 +87,7 @@ Render(before Text, path Text, after Text, folder Text, suffix Text) Text slow
 	Process.RunTool(ffmpeg, args).HasFailed or File(output).Exists is false then path else output
 Probe(path Text) Text slow
 	Sample.Probe("missing-clip.mp4") is ""
-	result = Process.RunTool("ffprobe", ProbeArguments + path + "\"")
+	result = Process.RunTool("ffprobe", probeArguments + path + "\"")
 	result.HasFailed then "" else result.Output.Trim
 Pcm(bytes Numbers) Numbers
 	Sample.Pcm((0, 0, 0, 128)) is (0, -1)
@@ -101,7 +101,7 @@ ReadSample(bytes Numbers, at Number) Number
 	Sample.ReadSample((255, 127), 0).IsNearlyEqual(1, 0.0001)
 	Sample.ReadSample((1, 128), 0).IsNearlyEqual(-0.9999695, 0.000001)
 	unsigned = bytes(at) + bytes(at + 1) * 256
-	(unsigned >= SignedShortLimit then unsigned - UnsignedShortRange else unsigned) / SignedShortLimit
+	(unsigned >= signedShortLimit then unsigned - unsignedShortRange else unsigned) / signedShortLimit
 Scale(bytes Numbers) Numbers
 	Sample.Scale((0, 255)) is (0, 1)
 	for bytes

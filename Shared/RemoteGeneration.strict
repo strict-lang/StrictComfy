@@ -1,8 +1,8 @@
-constant ReadPolls = 2000
-constant Closing = "\r\nConnection: close\r\n\r\n"
-constant CarriageReturn = 13
-constant LineFeed = 10
-constant Bodiless = 0
+constant readPolls = 2000
+constant closing = "\r\nConnection: close\r\n\r\n"
+constant carriageReturn = 13
+constant lineFeed = 10
+constant bodiless = 0
 constant errorReply = "error\t"
 constant hostHeader = " HTTP/1.1\r\nHost: "
 Deliver(endpoint Text, body Text) Text slow
@@ -43,10 +43,10 @@ Save(endpoint Text, path Text) Text slow
 Post(host Text, port Number, path Text, body Text) Text slow
 	Send(host, port, path, DashboardHttp.Encode(body))
 Send(host Text, port Number, path Text, payload Numbers) Text slow
-	header = "POST " + path + hostHeader + host + "\r\nContent-Length: " + payload.Length + Closing
+	header = "POST " + path + hostHeader + host + "\r\nContent-Length: " + payload.Length + closing
 	DashboardHttp.Decode(After(Exchange(host, port, DashboardHttp.Encode(header) + payload)))
 Gotten(host Text, port Number, path Text) Numbers slow
-	After(Exchange(host, port, DashboardHttp.Encode("GET " + path + hostHeader + host + Closing)))
+	After(Exchange(host, port, DashboardHttp.Encode("GET " + path + hostHeader + host + closing)))
 Exchange(host Text, port Number, bytes Numbers) Numbers slow
 	socket = Socket.Try(host, port, 2)
 	if socket is Error
@@ -59,7 +59,7 @@ Exchange(host Text, port Number, bytes Numbers) Numbers slow
 	response
 Read(socket Number) Numbers slow
 	mutable bytes = List(Mutable(Number))
-	for Range(0, ReadPolls)
+	for Range(0, readPolls)
 		pending = Socket.Pending(socket)
 		if pending > 0
 			bytes = bytes + Socket.Receive(socket, pending)
@@ -80,7 +80,7 @@ IsFinished(bytes Numbers) Boolean
 	start = header.IndexOf("content-length: ")
 	digits = start < 0 then "" else header.Substring(start + 16, header.Length - start - 16)
 	length = digits.Split("\r\n").First to Number
-	bytes.Length - end >= (length is Error then Bodiless else length)
+	bytes.Length - end >= (length is Error then bodiless else length)
 HeaderEnd(bytes Numbers) Number
 	RemoteGeneration.HeaderEnd((13, 10, 13, 10, 65)) is 4
 	RemoteGeneration.HeaderEnd((13, 10)) is -1
@@ -89,8 +89,8 @@ HeaderEnd(bytes Numbers) Number
 	RemoteGeneration.HeaderEnd((13, 10, 10, 10, 13, 10, 13, 10)) is 8
 	RemoteGeneration.HeaderEnd((13, 10, 13, 13, 13, 10, 13, 10)) is 8
 	for bytes
-		if index + 3 < bytes.Length and bytes(index) is CarriageReturn and bytes(index + 1) is LineFeed
-			if bytes(index + 2) is CarriageReturn and bytes(index + 3) is LineFeed
+		if index + 3 < bytes.Length and bytes(index) is carriageReturn and bytes(index + 1) is lineFeed
+			if bytes(index + 2) is carriageReturn and bytes(index + 3) is lineFeed
 				return index + 4
 	Number.NotFound
 After(bytes Numbers) Numbers

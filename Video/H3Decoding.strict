@@ -1,14 +1,14 @@
 has vae VideoVae
 has sound AudioDecoder
 has tinies List(Taeh3Decoder) = List(Taeh3Decoder)
-constant Tiny = H3Decoding(VideoVae.Tiny, AudioDecoder.Tiny)
+constant tiny = H3Decoding(VideoVae.Tiny, AudioDecoder.Tiny)
 constant Fast = H3Decoding.Loaded(Taeh3Decoder.Path, "tinymodels/tinyh3audio.safetensors")
 constant Latent = VideoVae.Model.Values("latent") + AudioDecoder.Latent
-constant FastLatent = Taeh3Decoder.Latent + Taeh3Decoder.Latent + AudioDecoder.Latent
-constant Both = Tiny.Decode(Latent, (12, 3, 4))
-constant Scratch = "obj/h3test"
+constant fastLatent = Taeh3Decoder.Latent + Taeh3Decoder.Latent + AudioDecoder.Latent
+constant Both = tiny.Decode(Latent, (12, 3, 4))
+constant scratch = "obj/h3test"
 Loaded(video Text, audio Text) H3Decoding native
-	Fast.tinies.Length is 1 and Tiny.tinies.Length is 0
+	Fast.tinies.Length is 1 and tiny.tinies.Length is 0
 	audioVae = AudioDecoder.Loaded(Safetensors(audio, 32))
 	if Taeh3Decoder.IsTaeh3(video)
 		tiles = List(Taeh3Decoder) + Taeh3Decoder.Loaded(video)
@@ -17,26 +17,26 @@ Loaded(video Text, audio Text) H3Decoding native
 Decode(latent Numbers, shape Numbers) List(Numbers) native
 	Both(0).Length is VideoVae.Pixels.Length and Tensors.RelativeError(Both(0), VideoVae.Pixels) < 0.00001
 	Both(1) is AudioDecoder.Tiny.Normalize(AudioDecoder.Waveform)
-	Fast.Decode(FastLatent, (2, 2, 3))(0).Length is 5 * Taeh3Decoder.Pixels.Length
+	Fast.Decode(fastLatent, (2, 2, 3))(0).Length is 5 * Taeh3Decoder.Pixels.Length
 	count = VideoSpec.Channels * shape(0) * shape(1) * shape(2)
 	video = latent.Slice(0, count)
 	frames = tinies.Length is 1 then tinies.First.Frames(video, shape) else vae.Decode(video, shape)
 	(frames, sound.Normalize(sound.Decode(latent.Slice(count, latent.Length - count))))
 Tiled(tiling FrameTiles) H3Decoding
-	Tiny.Tiled(FrameTiles.Lean).vae.tiling is FrameTiles.Lean
-	Tiny.Tiled(FrameTiles.Lean).vae.decoder is Tiny.vae.decoder
+	tiny.Tiled(FrameTiles.Lean).vae.tiling is FrameTiles.Lean
+	tiny.Tiled(FrameTiles.Lean).vae.decoder is tiny.vae.decoder
 	H3Decoding(VideoVae(vae.decoder, tiling), sound, tinies)
 Shapes(conditions List(Safetensors)) List(Numbers)
 	Safetensors("tinymodels/h3decode.safetensors").Write(("video", "decode"), ((1, 2, 3), List(Number) + 1)) is not Error
-	Tiny.Shapes(List(Safetensors) + Safetensors("tinymodels/h3decode.safetensors")).First is (3)
-	Tiny.Shapes(List(Safetensors) + H3Sampling.Reference).First.Length is 0
+	tiny.Shapes(List(Safetensors) + Safetensors("tinymodels/h3decode.safetensors")).First is (3)
+	tiny.Shapes(List(Safetensors) + H3Sampling.Reference).First.Length is 0
 	for conditions
 		value.Entry("decode") is "" then List(Number) else VideoJob(value).VideoShape
 Write(file Text, shape Numbers, index Number) None native
-	Safetensors(Scratch + "-latent.safetensors").Write("latent", Latent) is not Error
-	Tiny.Write(Scratch, (24, 12, 3, 4), 0) is not Error
-	File(Scratch + "-decoded.rgb").Length is 359424
-	Safetensors(Scratch + "-decoded.safetensors", 32).Values("audio") is Both(1)
+	Safetensors(scratch + "-latent.safetensors").Write("latent", Latent) is not Error
+	tiny.Write(scratch, (24, 12, 3, 4), 0) is not Error
+	File(scratch + "-decoded.rgb").Length is 359424
+	Safetensors(scratch + "-decoded.safetensors", 32).Values("audio") is Both(1)
 	before = Process.Elapsed
 	decoded = Decode(Safetensors(file + "-latent.safetensors", 32).Values("latent"), shape.Slice(1, 3))
 	File(file + "-decoded.rgb").Write(FrameExport.Bytes(decoded(0)))

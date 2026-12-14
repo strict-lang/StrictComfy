@@ -1,37 +1,37 @@
 has rows Safetensors
 has loras Text
 constant Lora = "tinymodels/tinylora.safetensors"
-constant ComfyPrefix = "model.diffusion_model."
+constant comfyPrefix = "model.diffusion_model."
 constant Fours = ImageTuning(Safetensors("tinymodels/tinymossint4.safetensors", 32, "layers.0.proj."), Lora)
-constant Floats = ImageTuning(Safetensors(ImageBlock.Model.path, 32, "layers.0.proj."), Lora)
-constant Fused = ImageTuning(Safetensors("tinymodels/tinymossqkv.safetensors", 32, "layers.0.proj."), "")
-constant Unmerged = ImageBlock.Loaded(Safetensors("tinymodels/tinymossint4.safetensors"), "layers.0.", Lora)
-constant Merging = ImageBlock.Loaded(ImageBlock.Model, "layers.0.", Lora)
-constant Output = Unmerged.Output(ImageBlock.Input, ImageBlock.Modulation, ImageBlock.Rotation)
-constant Reference = Merging.Output(ImageBlock.Input, ImageBlock.Modulation, ImageBlock.Rotation)
+constant floats = ImageTuning(Safetensors(ImageBlock.Model.path, 32, "layers.0.proj."), Lora)
+constant fused = ImageTuning(Safetensors("tinymodels/tinymossqkv.safetensors", 32, "layers.0.proj."), "")
+constant unmerged = ImageBlock.Loaded(Safetensors("tinymodels/tinymossint4.safetensors"), "layers.0.", Lora)
+constant merging = ImageBlock.Loaded(ImageBlock.Model, "layers.0.", Lora)
+constant Output = unmerged.Output(ImageBlock.Input, ImageBlock.Modulation, ImageBlock.Rotation)
+constant reference = merging.Output(ImageBlock.Input, ImageBlock.Modulation, ImageBlock.Rotation)
 Deltas List(ImageLora) native
 	Fours.Deltas.Length is 4
 	ImageTuning(Fours.rows, "").Deltas.Length is 0
-	Floats.Deltas.Length is 0
-	Tensors.RelativeError(Output, Reference) < 0.1
+	floats.Deltas.Length is 0
+	Tensors.RelativeError(Output, reference) < 0.1
 	if loras is "" or rows.Entry("o.weight_scale") is "" or rows.Entry("o.weight").IndexOf("\"dtype\":\"I4\"") < 0
 		return List(ImageLora)
 	qkv = Stack("q.").Placed(0).Stacked(Stack("k.").Placed(1)).Stacked(Stack("v.").Placed(2))
 	(qkv, Stack("o."), Stack("ffn_up_gate."), Stack("ffn_down."))
 Stack(name Text) ImageLora slow
 	Fours.Stack("q.").rank is 8
-	LoraFiles(loras).Stack(rows.prefix.Replace(ComfyPrefix, "") + name)
+	LoraFiles(loras).Stack(rows.prefix.Replace(comfyPrefix, "") + name)
 Start(name Text, deltas List(ImageLora)) List(Numbers) slow
 	Fours.Start("o", Fours.Deltas).Length is 0
 	deltas.Length is 0 then ImageProjection(loras).Start(rows, name) else List(Numbers)
 Merge(name Text, deltas List(ImageLora), prepared = List(Numbers)) List(Numbers) slow
 	Fours.Merge("o", Fours.Deltas) is ImageTuning(Fours.rows, "").Merge("o", List(ImageLora))
-	prefix = rows.prefix.Replace(ComfyPrefix, "")
+	prefix = rows.prefix.Replace(comfyPrefix, "")
 	ImageProjection(deltas.Length is 0 then loras else "").Prepare(rows, name, prefix, prepared)
 Qkv(deltas List(ImageLora)) List(Numbers) slow
 	ImageBlock.Tiny.attention.Length is 768
-	ImageTuning(Floats.rows, "").Qkv(List(ImageLora)) is ImageBlock.Tiny.attention
-	Fused.Qkv(List(ImageLora)) is ImageBlock.Tiny.attention
+	ImageTuning(floats.rows, "").Qkv(List(ImageLora)) is ImageBlock.Tiny.attention
+	fused.Qkv(List(ImageLora)) is ImageBlock.Tiny.attention
 	if rows.Entry("qkv.weight") is not ""
 		return Merge("qkv", deltas)
 	k = (Start("k", deltas), Merge("q", deltas))

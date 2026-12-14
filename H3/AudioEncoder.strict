@@ -1,10 +1,10 @@
 has model Safetensors
 has problem = ""
-constant Tiny = AudioEncoder.Loaded(AudioConv.Model)
-constant Rates = (2, 4, 4, 5, 5)
-constant Dilations = (1, 3, 9)
-constant SamplesPerFrame = 800
-constant QkvChannels = 6144
+constant tiny = AudioEncoder.Loaded(AudioConv.Model)
+constant rates = (2, 4, 4, 5, 5)
+constant dilations = (1, 3, 9)
+constant samplesPerFrame = 800
+constant qkvChannels = 6144
 constant blockPart = ".block."
 constant blockPath = "encoder.block."
 constant weightSuffix = ".weight"
@@ -15,10 +15,10 @@ Loaded(weights Safetensors) AudioEncoder
 		return AudioEncoder(weights, problem = "NoAudioEncoder")
 	AudioEncoder(weights)
 Encode(waveform Numbers, frames Number) Numbers slow
-	Tiny.Encode((1, -1), 4) is Error("NoAudioEncoder")
+	tiny.Encode((1, -1), 4) is Error("NoAudioEncoder")
 	if problem is not ""
 		return Error(problem)
-	wanted = frames * SamplesPerFrame
+	wanted = frames * samplesPerFrame
 	half = waveform.Length / 2
 	left = Side(Fit(waveform.Slice(0, half), wanted))
 	right = Side(Fit(waveform.Slice(half, half), wanted))
@@ -67,13 +67,13 @@ Fit(samples Numbers, count Number) Numbers
 	drop > 0 then samples.Slice(drop, count) else Layer.Zeros(-drop) + samples
 Side(samples Numbers) Numbers slow
 	mutable state = AudioConv.Loaded(model, "encoder.block.0", 1).Output(samples)
-	for Rates
+	for rates
 		state = Block(state, index + 1, value)
 	state = Snake(state, model.Values("encoder.block.6.alpha"))
 	Project(AudioConv.Loaded(model, "encoder.block.7", 1).Output(state))
 Block(signal Numbers, block Number, stride Number) Numbers slow
 	mutable state = signal
-	for Dilations
+	for dilations
 		prefix = blockPath + block + blockPart + index + blockPart
 		first = Snake(state, model.Values(prefix + "0.alpha"))
 		second = Snake(AudioConv.Loaded(model, prefix + "1", value).Output(first), model.Values(prefix + "2.alpha"))
@@ -93,8 +93,8 @@ Norm(signal Numbers, name Text, channels Number) Numbers
 		shift = Shift(signal, (index / channels).Floor * channels, channels)
 		(signal(index) - shift(0)) / shift(1) * weight(index % channels) + bias(index % channels)
 Shift(signal Numbers with value.Bits is 32, start Number, channels Number) Numbers
-	Tiny.Shift((1, 3, 5, 9), 2, 2)(0) is 7 and Tiny.Shift((1, 3, 5, 9), 2, 2)(1).IsNearlyEqual(2.0000025)
-	Tiny.Shift((1, 3), 0, 2)(1).IsNearlyEqual(1.000005)
+	tiny.Shift((1, 3, 5, 9), 2, 2)(0) is 7 and tiny.Shift((1, 3, 5, 9), 2, 2)(1).IsNearlyEqual(2.0000025)
+	tiny.Shift((1, 3), 0, 2)(1).IsNearlyEqual(1.000005)
 	mutable sum = 0
 	mutable square = 0
 	for channels
@@ -104,7 +104,7 @@ Shift(signal Numbers with value.Bits is 32, start Number, channels Number) Numbe
 		square = square + (signal(start + index) - mean) * (signal(start + index) - mean)
 	(mean, (square / channels + 0.00001).SquareRoot)
 Attend(signal Numbers) Numbers slow
-	biased = Biase(AudioConv(model.Values("pre_block.attn.qkv.weight"), Layer.Zeros(QkvChannels), 1, 1).Output(signal))
+	biased = Biase(AudioConv(model.Values("pre_block.attn.qkv.weight"), Layer.Zeros(qkvChannels), 1, 1).Output(signal))
 	time = signal.Length / 2048
 	for signal.Length
 		Weight(biased, time, (index / 2048).Floor, index % 2048)
@@ -112,24 +112,24 @@ Biase(mixed Numbers) Numbers
 	query = model.Values("pre_block.attn.q_bias")
 	seen = model.Values("pre_block.attn.v_bias")
 	for mixed.Length
-		channel = index % QkvChannels
+		channel = index % qkvChannels
 		extra = channel < 2048 then query(channel) else (channel >= 4096 then seen(channel - 4096) else 0)
 		mixed(index) + extra
 Weight(mixed Numbers, time Number, at Number, channel Number) Number
-	Tiny.Weight(HeadRotated.Ones(QkvChannels, 0.1), 1, 0, 0).IsNearlyEqual(0.1)
-	Tiny.Weight(HeadRotated.Ones(2 * QkvChannels, 0.1), 2, 1, 5).IsNearlyEqual(0.1)
+	tiny.Weight(HeadRotated.Ones(qkvChannels, 0.1), 1, 0, 0).IsNearlyEqual(0.1)
+	tiny.Weight(HeadRotated.Ones(2 * qkvChannels, 0.1), 2, 1, 5).IsNearlyEqual(0.1)
 	mutable sum = 0
 	mutable weight = 0
 	for time
 		share = Score(mixed, at, index).Exponential
 		weight = weight + share
-		sum = sum + share * mixed(index * QkvChannels + 4096 + channel)
+		sum = sum + share * mixed(index * qkvChannels + 4096 + channel)
 	sum / (weight + 0.000000001)
 Score(mixed Numbers, at Number, other Number) Number
-	Tiny.Score(HeadRotated.Ones(QkvChannels, 1), 0, 0).IsNearlyEqual(2048.SquareRoot)
-	Tiny.Score(HeadRotated.Ones(2 * QkvChannels, 2), 1, 0).IsNearlyEqual(4 * 2048.SquareRoot)
-	first = at * QkvChannels
-	second = other * QkvChannels + 2048
+	tiny.Score(HeadRotated.Ones(qkvChannels, 1), 0, 0).IsNearlyEqual(2048.SquareRoot)
+	tiny.Score(HeadRotated.Ones(2 * qkvChannels, 2), 1, 0).IsNearlyEqual(4 * 2048.SquareRoot)
+	first = at * qkvChannels
+	second = other * qkvChannels + 2048
 	mutable sum = 0
 	for 2048
 		sum = sum + mixed(first + index) * mixed(second + index)
@@ -149,8 +149,8 @@ Normalize(side Numbers, frames Number) Numbers
 		step = have >= frames then have - frames + time else time.Clamp(0, have - 1)
 		(side(step * 32 + channel) - mean(channel)) / deviation(channel)
 Interleave(left Numbers, right Numbers, frames Number) Numbers
-	Tiny.Interleave(HeadRotated.Ones(32, 1), HeadRotated.Ones(32, 2), 1).Slice(0, 4) is (1, 2, 1, 2)
-	Tiny.Interleave(HeadRotated.Ones(64, 1), HeadRotated.Ones(64, 2), 2).Slice(0, 4) is (1, 1, 2, 2)
+	tiny.Interleave(HeadRotated.Ones(32, 1), HeadRotated.Ones(32, 2), 1).Slice(0, 4) is (1, 2, 1, 2)
+	tiny.Interleave(HeadRotated.Ones(64, 1), HeadRotated.Ones(64, 2), 2).Slice(0, 4) is (1, 1, 2, 2)
 	for 32 * 2 * frames
 		time = index % frames
 		row = (index / frames).Floor

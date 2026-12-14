@@ -6,13 +6,12 @@ has attention FluxAttention
 has blocks List(FluxResnet)
 has upsamples List(Convolution)
 has normOut GroupNorm
-constant Model = Safetensors("tinymodels/tinyvae.safetensors")
+constant modelFixture = Safetensors("tinymodels/tinyvae.safetensors")
 constant Tiny = FluxDecoder.Loaded("tinymodels/tinyvae.safetensors", 4)
-constant Latent = Model.Values("latent")
-constant Middle = FeatureMap(Model.Values("reference.mid.block_2"), 4, 16, Layer.Zeros(16))
-constant Last = Tiny.Upsample(Middle)
-constant Ends = ("post_quant_conv", "conv_in", "conv_out")
-constant TinyVae = "tinymodels/tinyvae.safetensors"
+constant Latent = modelFixture.Values("latent")
+constant Last = Tiny.Upsample(FeatureMap(modelFixture.Values("reference.mid.block_2"), 4, 16, Layer.Zeros(16)))
+constant ends = ("post_quant_conv", "conv_in", "conv_out")
+constant tinyVae = "tinymodels/tinyvae.safetensors"
 constant up = "up."
 Loaded(path Text, groups Number) FluxDecoder slow
 	Tiny.blocks.Length is 4
@@ -32,10 +31,10 @@ Deviations(variances Numbers) Numbers
 		(value + 0.0001).SquareRoot
 Convolutions(model Safetensors) List(Convolution) slow
 	Tiny.Convolutions(Safetensors("tinymodels/tinyvae.safetensors", 32, "decoder.")).Length is 3
-	for Ends
+	for ends
 		FluxResnet.Convolve(model, value)
 Upsamples(model Safetensors) List(Convolution) slow
-	Tiny.Upsamples(Safetensors(TinyVae, 32, "decoder.")).First.biases(0).IsNearlyEqual(0.092754, 0.0001)
+	Tiny.Upsamples(Safetensors(tinyVae, 32, "decoder.")).First.biases(0).IsNearlyEqual(0.092754, 0.0001)
 	for 8
 		if model.Entry(up + (7 - index) + ".upsample.conv.weight") is not ""
 			upsample = FluxResnet.Convolve(model, up + (7 - index) + ".upsample.conv")

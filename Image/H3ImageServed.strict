@@ -1,9 +1,9 @@
 has image H3ImageJob
 has arguments Texts
-constant Tiny = H3ImageServed(H3ImageJob.Tiny, List(Text))
+constant tiny = H3ImageServed(H3ImageJob.Tiny, List(Text))
 constant imageKey = "Image"
 Complete(kept H3ImageResident) H3ImageResident slow
-	Tiny.Complete(H3ImageResident.None).code is 2
+	tiny.Complete(H3ImageResident.None).code is 2
 	options = image.options
 	problem = options.Problem is "" then image.Missing else options.Problem
 	if problem is not ""

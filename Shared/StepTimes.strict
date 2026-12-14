@@ -4,8 +4,8 @@ has logged = 0
 has Paused = 0
 constant Timed = StepTimes((-1, -1, -1), (1, 1.5, 2.25))
 constant Pause = 0.002
-constant LongestInSeconds = 90
-constant Minute = 60
+constant longestInSeconds = 90
+constant minute = 60
 Started StepTimes
 	Timed.Started.stamps.Length is 1 and Timed.Started.times.Length is 1
 	StepTimes(List(Number) + GpuMemory.Stamped, List(Number) + Process.Elapsed)
@@ -29,7 +29,7 @@ Average(step Number) Number
 Lasting(seconds Number) Text
 	StepTimes.Lasting(29.4) is "29 s"
 	StepTimes.Lasting(150) is "2.5 min"
-	seconds < LongestInSeconds then seconds.Round + " s" else (seconds / Minute).Round(1) + " min"
+	seconds < longestInSeconds then seconds.Round + " s" else (seconds / minute).Round(1) + " min"
 Budget(vram Number, perGibibyte Number, unknown Number) Number
 	StepTimes.Budget(24564 * Backend.Mebibyte, 3750, 90000) is 90000
 	StepTimes.Budget(12288 * Backend.Mebibyte, 3750, 90000) is 45000

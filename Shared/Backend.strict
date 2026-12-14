@@ -1,35 +1,35 @@
 has resident Resident
 has name Text
 has coordinator = ""
-constant StartSeconds = 30
-constant PollSeconds = 0.2
-constant CheckSeconds = 5
-constant Gone = -2
-constant Unserved = -1
-constant Busy = -1
+constant startSeconds = 30
+constant pollSeconds = 0.2
+constant checkSeconds = 5
+constant gone = -2
+constant unserved = -1
+constant busy = -1
 constant Failed = 1
-constant Crashed = 1
+constant crashed = 1
 constant Clean = 0
-constant IdleSeconds = 900
-constant LowMemory = 4294967296
-constant Gigabyte = 1073741824
-constant LastShare = 20
-constant FreePercent = 8
-constant LowDevice = 536870912
+constant idleSeconds = 900
+constant lowMemory = 4294967296
+constant gigabyte = 1073741824
+constant lastShare = 20
+constant freePercent = 8
+constant lowDevice = 536870912
 constant Stopped = -3
 constant Local = "--local"
 constant Serving = "serve"
-constant KeepsModels = " backend, it keeps the models loaded for the next runs (--local runs without it)"
+constant keepsModels = " backend, it keeps the models loaded for the next runs (--local runs without it)"
 constant EncoderGrowth = 1.6
 constant Gibibyte = 1073741824
 constant Mebibyte = 1048576
 constant Nowhere = "artifacts/h3test/obj/MissingCoordinator"
 constant Sample = Backend(Resident("artifacts/h3test"), "H3Video", Nowhere)
-constant Stamping = Backend(Resident("obj/stamptest"), "H3Video", Nowhere)
-constant StampFile = "obj/stamptest" + Resident.Stamp
-constant FreeFile = "obj/stamptest" + Resident.Free
-constant Vanishing = Backend(Resident("obj/stampgone"), "H3Video", Nowhere)
-constant GoneFile = "obj/stampgone" + Resident.Stamp
+constant stamping = Backend(Resident("obj/stamptest"), "H3Video", Nowhere)
+constant stampFile = "obj/stamptest" + Resident.Stamp
+constant freeFile = "obj/stamptest" + Resident.Free
+constant vanishing = Backend(Resident("obj/stampgone"), "H3Video", Nowhere)
+constant goneFile = "obj/stampgone" + Resident.Stamp
 constant objRoute = "/obj"
 constant exit = "exit"
 IsServing(arguments Texts) Boolean
@@ -48,49 +48,49 @@ Dispatch(arguments Texts) Number slow
 		return Forwarding(resident.root, coordinator).Forward(List(Text) + Resident.Stopping)
 	Gpu.Require(name)
 	if Local is in arguments
-		return Unserved
+		return unserved
 	mutable code = Attempt(arguments)
-	for StartSeconds
+	for startSeconds
 		if code is -1 and (index is 0 or Port is not 0)
 			code = Attempt(arguments)
 	code is -1 and Port is not 0 then Cleared else code
 Attempt(arguments Texts) Number slow
 	isRunning = File(resident.root + Resident.Stamp).Exists
 	if isRunning is false and IsCrowded(0, GpuMemory.HostAvailable, GpuMemory.HostTotal)
-		return Unserved
+		return unserved
 	forwarding = Forwarding(resident.root)
 	if isRunning is false and IsRooted
-		logger.Log("Starting the " + name + KeepsModels)
+		logger.Log("Starting the " + name + keepsModels)
 		started = forwarding.Start(resident, arguments)
 		if started is not Error or started is Forwarding.Ended
-			return started is Error then Crashed else started
-		Process.Wait(PollSeconds)
-	port = Wait(StartSeconds)
+			return started is Error then crashed else started
+		Process.Wait(pollSeconds)
+	port = Wait(startSeconds)
 	answered = port > 0 then forwarding.ForwardAnswer(resident, port, arguments) else Forwarding.Unserved
-	failed = port is Gone then Crashed else Unserved
-	answered is Forwarding.Unserved then failed else (answered is Forwarding.Ended then Crashed else answered)
+	failed = port is gone then crashed else unserved
+	answered is Forwarding.Unserved then failed else (answered is Forwarding.Ended then crashed else answered)
 Wait(seconds Number) Number slow
 	Sample.Wait(0) is 0
 	started = Process.Elapsed
 	mutable isBusy = false
-	mutable polled = (0, started - CheckSeconds)
+	mutable polled = (0, started - checkSeconds)
 	for as long as polled(0) is 0 and (isBusy or Process.Elapsed - started < seconds)
 		polled = Poll(polled(1))
 		if polled(0) is -1 and isBusy is false
 			logger.Log("Waiting for the " + name + " backend to finish the run it works on")
 		isBusy = polled(0) < 0
-		polled = polled(0) > 0 or polled(0) is Gone then polled else Pause(polled(1))
+		polled = polled(0) > 0 or polled(0) is gone then polled else Pause(polled(1))
 	polled(0)
 Poll(checked Number) Numbers slow
 	Sample.Poll(0) is (0, 0)
 	port = Port
-	isDue = port < 0 and Process.Elapsed - checked >= CheckSeconds
+	isDue = port < 0 and Process.Elapsed - checked >= checkSeconds
 	nextCheck = isDue then Process.Elapsed else checked
 	((isDue and IsGone then Cleared else port), nextCheck)
 IsGone Boolean slow
 	Sample.IsGone is false
-	Directory.Create("obj/stampgone/obj") is not Error and File(GoneFile).Write("0") is not Error and Vanishing.IsGone
-	File(GoneFile).Delete is not Error and Vanishing.IsGone is false
+	Directory.Create("obj/stampgone/obj") is not Error and File(goneFile).Write("0") is not Error and vanishing.IsGone
+	File(goneFile).Delete is not Error and vanishing.IsGone is false
 	read = File(resident.root + Resident.Stamp).ReadLines
 	stamped = ((read is Error then List(Text) else read) + "").First
 	stamped is not "" and Forwarding(resident.root).IsDead(stamped to Number)
@@ -104,7 +104,7 @@ Cleared Number slow
 	kept = Print(objects + "/server.previous.log") + Print(objects + "/server.previous.errors.log")
 	if kept is 0 and Print(objects + Forwarding.Output) + Print(objects + Forwarding.Errors) is 0
 		logger.Log("(nothing in " + objects + "/server.log)")
-	killed + Gone
+	killed + gone
 Print(path Text) Number slow
 	Sample.Print("missing.log") is 0
 	if File(path).Exists is false
@@ -115,15 +115,15 @@ Print(path Text) Number slow
 	lines.Length
 Port Number slow
 	Sample.Port is 0
-	Directory.Create("obj/stamptest/obj") is not Error and File(StampFile).Write("4242") is not Error
-	File(FreeFile).Write("4242") is not Error and Stamping.Port is 4242
-	File(FreeFile).Delete is not Error and Stamping.Port is Busy
-	File(StampFile).Delete is not Error and Stamping.Port is 0
+	Directory.Create("obj/stamptest/obj") is not Error and File(stampFile).Write("4242") is not Error
+	File(freeFile).Write("4242") is not Error and stamping.Port is 4242
+	File(freeFile).Delete is not Error and stamping.Port is busy
+	File(stampFile).Delete is not Error and stamping.Port is 0
 	read = File(resident.root + Resident.Stamp).ReadLines
 	stamped = ((read is Error then List(Text) else read) + "").First
-	stamped is "" then 0 else (File(resident.root + Resident.Free).Exists then stamped to Number else Busy)
+	stamped is "" then 0 else (File(resident.root + Resident.Free).Exists then stamped to Number else busy)
 Pause(checked Number) Numbers slow
-	Process.Wait(PollSeconds)
+	Process.Wait(pollSeconds)
 	(0, checked)
 Opened Number slow
 	Gpu.Require(name)
@@ -141,28 +141,28 @@ IsRooted Boolean slow
 	Directory.Exists(parent) and Directory.Exists(resident.root) and Directory.Exists(objects)
 IsWanted(idle Number, built Number) Boolean slow
 	Sample.IsWanted(0, File(Process.Current.executable).Modified)
-	Sample.IsWanted(IdleSeconds + 1, File(Process.Current.executable).Modified) is false
+	Sample.IsWanted(idleSeconds + 1, File(Process.Current.executable).Modified) is false
 	Sample.IsWanted(0, 0) is false
 	hasRoom = IsOut(GpuMemory.HostAvailable, GpuMemory.HostTotal) is false
-	File(Process.Current.executable).Modified is built and idle < IdleSeconds and hasRoom
+	File(Process.Current.executable).Modified is built and idle < idleSeconds and hasRoom
 IsCrowded(needed Number, available Number, total Number) Boolean
-	Sample.IsCrowded(0, 10 * Gigabyte, 128 * Gigabyte)
-	Sample.IsCrowded(0, 11 * Gigabyte, 128 * Gigabyte) is false
-	Sample.IsCrowded(0, 2 * Gigabyte, 32 * Gigabyte)
-	Sample.IsCrowded(0, 3 * Gigabyte, 32 * Gigabyte) is false
-	Sample.IsCrowded(0, 0, 128 * Gigabyte) is false
-	Sample.IsCrowded(16 * Gigabyte, 18 * Gigabyte, 32 * Gigabyte)
-	Sample.IsCrowded(16 * Gigabyte, 19 * Gigabyte, 32 * Gigabyte) is false
-	Sample.IsCrowded(40 * Gigabyte, 0, 32 * Gigabyte) is false
-	available > 0 and (available - needed) * 100 < total * FreePercent
+	Sample.IsCrowded(0, 10 * gigabyte, 128 * gigabyte)
+	Sample.IsCrowded(0, 11 * gigabyte, 128 * gigabyte) is false
+	Sample.IsCrowded(0, 2 * gigabyte, 32 * gigabyte)
+	Sample.IsCrowded(0, 3 * gigabyte, 32 * gigabyte) is false
+	Sample.IsCrowded(0, 0, 128 * gigabyte) is false
+	Sample.IsCrowded(16 * gigabyte, 18 * gigabyte, 32 * gigabyte)
+	Sample.IsCrowded(16 * gigabyte, 19 * gigabyte, 32 * gigabyte) is false
+	Sample.IsCrowded(40 * gigabyte, 0, 32 * gigabyte) is false
+	available > 0 and (available - needed) * 100 < total * freePercent
 IsOut(available Number, total Number) Boolean
-	Sample.IsOut(3 * Gigabyte, 128 * Gigabyte)
-	Sample.IsOut(LowMemory, 128 * Gigabyte)
-	Sample.IsOut(5 * Gigabyte, 128 * Gigabyte) is false
-	Sample.IsOut(Gigabyte, 32 * Gigabyte)
-	Sample.IsOut(2 * Gigabyte, 32 * Gigabyte) is false
-	Sample.IsOut(0, 128 * Gigabyte) is false
-	available > 0 and available <= (total / LastShare < LowMemory then total / LastShare else LowMemory)
+	Sample.IsOut(3 * gigabyte, 128 * gigabyte)
+	Sample.IsOut(lowMemory, 128 * gigabyte)
+	Sample.IsOut(5 * gigabyte, 128 * gigabyte) is false
+	Sample.IsOut(gigabyte, 32 * gigabyte)
+	Sample.IsOut(2 * gigabyte, 32 * gigabyte) is false
+	Sample.IsOut(0, 128 * gigabyte) is false
+	available > 0 and available <= (total / lastShare < lowMemory then total / lastShare else lowMemory)
 Restore(isMoved Boolean, home Text) slow
 	Socket.Output(0)
 	if isMoved
@@ -170,7 +170,7 @@ Restore(isMoved Boolean, home Text) slow
 IsUnpressed(isBusy = false) Boolean slow
 	Sample.IsUnpressed and Sample.IsUnpressed(true)
 	available = GpuMemory.Available
-	if isBusy is false and available > 0 and available < LowDevice
+	if isBusy is false and available > 0 and available < lowDevice
 		GpuMemory.Yield
 	reply = Coordinator(coordinator).Send("holding\t0\t" + GpuMemory.Held)
 	if reply is "free"

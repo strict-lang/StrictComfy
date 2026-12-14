@@ -5,20 +5,20 @@ has denoised Numbers = List(Number)
 has change Numbers = List(Number)
 constant Toy = Solver(1, Euler(4, 5).Sigmas, (1, -2))
 constant First = Solver.Toy.Stepped((0.25, -1.25), 0)
-constant Second = Solver.First.Stepped((0.5 * 0.984375 / 0.9375 - 0.25, -0.5 * 1.921875 / 0.9375 - 0.25), 1)
-constant Quiet = Solver(2, Euler(4, 5).ScheduleSampler(0, 2), (1, -2))
-constant Started = Solver.Quiet.Stepped((0.25, -1.25), 0)
-constant Staged = Solver.Started.Stepped((0.5 * 0.046874688 / 0.9375 - 0.25, -0.5 * 0.046875313 / 0.9375 - 0.25), 1)
-constant Third = Solver.Staged.Stepped((0.5 * 0.06405185 / 0.833333313 - 0.25, -0.5 * 0.006006669 / 0.833333313 - 0.25), 2)
+constant secondFixture = Solver.First.Stepped((0.5 * 0.984375 / 0.9375 - 0.25, -0.5 * 1.921875 / 0.9375 - 0.25), 1)
+constant quiet = Solver(2, Euler(4, 5).ScheduleSampler(0, 2), (1, -2))
+constant started = quiet.Stepped((0.25, -1.25), 0)
+constant stage = started.Stepped((0.5 * 0.046874688 / 0.9375 - 0.25, -0.5 * 0.046875313 / 0.9375 - 0.25), 1)
+constant thirdFixture = stage.Stepped((0.5 * 0.06405185 / 0.833333313 - 0.25, -0.5 * 0.006006669 / 0.833333313 - 0.25), 2)
 constant Ancestor = Solver(Solver.Toy, kind = 3).Stepped((0.25, -1.25), 0, 0, (0.5, -1))
-constant Midway = Solver(4, Euler(4, 5).ScheduleSampler(0, 4), (1, -2)).Stepped((0.250010001, -1.250020002), 0, 0, (0.5, -1))
-constant IntegralSteps = 200
+constant midway = Solver(4, Euler(4, 5).ScheduleSampler(0, 4), (1, -2)).Stepped((0.250010001, -1.250020002), 0, 0, (0.5, -1))
+constant integralSteps = 200
 constant Samplers = ("euler", "res_multistep", "er_sde", "euler_ancestral", "dpmpp_2m_sde", "gradient_estimation", "lcm")
 constant SamplerHelp = "euler, res_multistep, er_sde, euler_ancestral, dpmpp_2m_sde, gradient_estimation or lcm (the last four but gradient_estimation add noise every step)"
 Stepped(output Numbers, step Number, start = 0, noise = List(Number)) Solver
 	First.latent is (0.984375, -1.921875)
-	Second.latent(0).IsNearlyEqual(0.953306216) and Second.latent(1).IsNearlyEqual(-1.78663953)
-	Solver(Quiet, sigmas = (0.5, 0)).Stepped((1, 1), 0).latent is (0.5, -2.5)
+	secondFixture.latent(0).IsNearlyEqual(0.953306216) and secondFixture.latent(1).IsNearlyEqual(-1.78663953)
+	Solver(quiet, sigmas = (0.5, 0)).Stepped((1, 1), 0).latent is (0.5, -2.5)
 	Solver(Toy, kind = 5, sigmas = (0.5, 0)).Stepped((1, 1), 0).change.Length is 0
 	predicted = Predict(output, step, start)
 	if sigmas(step + 1) is 0
@@ -43,8 +43,8 @@ Move(predicted Numbers, step Number, noise Numbers) Numbers
 Coefficients(step Number) Numbers
 	Toy.Coefficients(1) is (0.888888889, 0.111111111, 0, 0)
 	Solver(Toy, kind = 6).Coefficients(1) is (0, 0.166666667, 0, 0.833333333)
-	First.Coefficients(2) is First.Multistep(2) and Staged.Coefficients(1) is Toy.Coefficients(1)
-	Ancestor.Coefficients(1) is Ancestor.Ancestral(1) and Midway.Coefficients(1) is Midway.Midpoint(1)
+	First.Coefficients(2) is First.Multistep(2) and stage.Coefficients(1) is Toy.Coefficients(1)
+	Ancestor.Coefficients(1) is Ancestor.Ancestral(1) and midway.Coefficients(1) is midway.Midpoint(1)
 	if kind is 3
 		return Ancestral(step)
 	if kind is 4
@@ -54,7 +54,7 @@ Coefficients(step Number) Numbers
 		return (0, 1 - sigmas(step + 1), 0, sigmas(step + 1))
 	kind is 1 and denoised.Length > 0 then Multistep(step) else (decay, 1 - decay, 0, 0)
 Multistep(step Number) Numbers
-	Second.denoised(0).IsNearlyEqual(0.5 * 0.984375 + 0.25 * 0.9375)
+	secondFixture.denoised(0).IsNearlyEqual(0.5 * 0.984375 + 0.25 * 0.9375)
 	Toy.Multistep(2) is (0.75, 0.569927842, -0.319927842, 0)
 	sigma = sigmas(step)
 	size = (sigma / sigmas(step + 1)).Logarithm
@@ -71,8 +71,8 @@ Ancestral(step Number) Numbers
 	scale = (1 - following) / (1 - down)
 	(scale * ratio, scale * (1 - ratio), 0, (following ^ 2 - (down * scale) ^ 2).SquareRoot)
 Midpoint(step Number) Numbers
-	Midway.latent(1).IsNearlyEqual(-0.984937834)
-	Midway.Stepped((0.025149838, -0.775300178), 1, 0, (0.5, -1)).latent(0).IsNearlyEqual(0.616050576)
+	midway.latent(1).IsNearlyEqual(-0.984937834)
+	midway.Stepped((0.025149838, -0.775300178), 1, 0, (0.5, -1)).latent(0).IsNearlyEqual(0.616050576)
 	Solver(Toy, kind = 4).Midpoint(2) is (0.25, 0.333333333, 0, 0.589255651)
 	size = (Lambda(step) / Lambda(step + 1)).Logarithm
 	following = sigmas(step + 1)
@@ -90,24 +90,30 @@ Estimate(output Numbers, step Number, start Number) Numbers
 		slope = output(start + index)
 		value + size * (change.Length is 0 then slope else 2 * slope - change(start + index))
 Stochastic(predicted Numbers, step Number, noise Numbers) Solver
-	Started.latent(0).IsNearlyEqual(0.046874688)
-	Staged.latent(1).IsNearlyEqual(-0.006006669)
-	Third.latent(0).IsNearlyEqual(0.104872917)
-	Third.latent(1).IsNearlyEqual(0.050195447)
+	HasLatentAt(started, 0, 0.046874688)
+	HasLatentAt(stage, 1, -0.006006669)
+	HasLatentAt(thirdFixture, 0, 0.104872917)
+	HasLatentAt(thirdFixture, 1, 0.050195447)
 	ratio = Scale(Lambda(step + 1)) / Scale(Lambda(step))
 	kept = (1 - sigmas(step + 1)) / (1 - sigmas(step)) * ratio
 	changed = step is 0 then List(Number) else Change(predicted, step)
 	moved = Combine(predicted, changed, kept, Weights(step, ratio), noise)
 	Solver(value, latent = moved, denoised = predicted, change = changed)
 Change(predicted Numbers, step Number) Numbers
-	Staged.change(0).IsNearlyEqual((Staged.denoised(0) - Started.denoised(0)) / (Staged.Lambda(1) - Staged.Lambda(0)))
+	MatchesChange(stage, started)
 	spacing = Lambda(step) - Lambda(step - 1)
 	for predicted
 		(value - denoised(index)) / spacing
+HasLatentAt(solver Solver, at Number, expected Number) Boolean
+	HasLatentAt(started, 0, 0.046874688)
+	solver.latent(at).IsNearlyEqual(expected)
+MatchesChange(next Solver, prior Solver) Boolean
+	MatchesChange(stage, started)
+	next.change(0).IsNearlyEqual((next.denoised(0) - prior.denoised(0)) / (next.Lambda(1) - next.Lambda(0)))
 Weights(step Number, ratio Number) Numbers
-	Solver.Quiet.Stepped((0.25, -1.25), 0, 0, (0.5, -1)).latent(1).IsNearlyEqual(-0.984375313, 0.0001)
-	Solver(Quiet, sigmas = (0.9, 0.8, 0.6, 0.4, 0)).Weights(2, 0.25) is (0.45, -0.182669613, -0.015091014, 0.330718914)
-	Solver(Quiet, sigmas = (0.9, 0.8, 0.6, 0.4, 0.2)).Weights(1, 0.25)(2) is 0
+	quiet.Stepped((0.25, -1.25), 0, 0, (0.5, -1)).latent(1).IsNearlyEqual(-0.984375313, 0.0001)
+	Solver(quiet, sigmas = (0.9, 0.8, 0.6, 0.4, 0)).Weights(2, 0.25) is (0.45, -0.182669613, -0.015091014, 0.330718914)
+	Solver(quiet, sigmas = (0.9, 0.8, 0.6, 0.4, 0.2)).Weights(1, 0.25)(2) is 0
 	lambda = Lambda(step)
 	following = Lambda(step + 1)
 	next = 1 - sigmas(step + 1)
@@ -118,10 +124,10 @@ Weights(step Number, ratio Number) Numbers
 	(next * (1 - ratio), next * (following - lambda + integrals(0) * Scale(following)), third, next * noisy)
 Integrals(lambda Number, following Number) Numbers
 	Toy.Integrals(1, 1) is (0, 0)
-	spacing = (lambda - following) / IntegralSteps
+	spacing = (lambda - following) / integralSteps
 	mutable plain = 0
 	mutable weighted = 0
-	for IntegralSteps
+	for integralSteps
 		position = following + index * spacing
 		plain = plain + spacing / Scale(position)
 		weighted = weighted + (position - lambda) * spacing / Scale(position)

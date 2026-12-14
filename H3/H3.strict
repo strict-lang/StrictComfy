@@ -12,18 +12,18 @@ constant Model = Safetensors("tinymodels/tinyh3.safetensors", 32, "reference.")
 constant Prompt = Model.Values("token_refiner")
 constant Turned = Tiny.Rotation(VideoLayout.Tiny)
 constant Forward = Tiny.Output(Model.Values("video"), Model.Values("audio"), 0.75, Prompt, VideoLayout.Tiny, List(Number), Turned)
-constant Tuned = H3.Loaded("tinymodels/tinyh3.safetensors", LoraFiles.Half.loras)
-constant TunedForward = Tuned.Output(VideoSpectrum.Video, VideoSpectrum.Audio, 0.75, LoraFiles.Reference.Values("token_refiner"), VideoLayout.Tiny, List(Number), Turned)
-constant TunedAudio = LoraFiles.Reference.Values("audio_output")
-constant Kept = VideoLayout((1, 0, 1), List(Number) + 0, 3, 2, Size(4, 4))
-constant Keyed = Tiny.Output(Model.Values("video"), Model.Values("audio"), 0.75, Prompt, Kept, Model.Values("i2v.rows"), Tiny.Rotation(Kept))
-constant Fenced = H3(Tiny, blocks = Tiny.blocks + VideoBlock(Tiny.blocks(0), attention = List(Numbers)))
-constant Word = Prompt.Slice(0, 256)
+constant tuned = H3.Loaded("tinymodels/tinyh3.safetensors", LoraFiles.Half.loras)
+constant tunedForward = tuned.Output(VideoSpectrum.Video, VideoSpectrum.Audio, 0.75, LoraFiles.Reference.Values("token_refiner"), VideoLayout.Tiny, List(Number), Turned)
+constant tunedAudio = LoraFiles.Reference.Values("audio_output")
+constant keptFixture = VideoLayout((1, 0, 1), List(Number) + 0, 3, 2, Size(4, 4))
+constant keyed = Tiny.Output(Model.Values("video"), Model.Values("audio"), 0.75, Prompt, keptFixture, Model.Values("i2v.rows"), Tiny.Rotation(keptFixture))
+constant fenced = H3(Tiny, blocks = Tiny.blocks + VideoBlock(Tiny.blocks(0), attention = List(Numbers)))
+constant word = Prompt.Slice(0, 256)
 constant HostReserve = 6442450944
 constant blocksKey = "blocks."
 Loaded(path Text, loras = "") H3 native
 	Tiny.blocks.Length is 2
-	Tensors.RelativeError(TunedForward, LoraFiles.Reference.Values("video_output") + TunedAudio) < 0.03
+	Tensors.RelativeError(tunedForward, LoraFiles.Reference.Values("video_output") + tunedAudio) < 0.03
 	model = ModelFiles.Weights(path, 32)
 	patches = LoraFiles(loras).Dense(model, "video_patch_proj")
 	heard = LoraFiles(loras).Optional(model, "audio_patch_proj")
@@ -109,7 +109,7 @@ Hidden(latent Numbers, sound Numbers, text Numbers, layout VideoLayout, conditio
 	kept + audioPatches.Sums(Pack(sound, layout)) + videoPatches.Sums(Patch(latent, layout))
 Run(hidden Numbers, curves Numbers, starts Numbers, rotation Numbers, layout VideoLayout, first Number, last Number) Numbers native
 	Tiny.Run(Prompt, Prompt, Prompt, Turned, VideoLayout.Tiny, 1, 1) is Prompt
-	Fenced.Run(Word, Word.Slice(0, 8), List(Number) + 0, Turned.Slice(0, 256), VideoLayout.Tiny, 0, 2).Length is 256
+	fenced.Run(word, word.Slice(0, 8), List(Number) + 0, Turned.Slice(0, 256), VideoLayout.Tiny, 0, 2).Length is 256
 	mutable state = hidden
 	for last - first
 		at = first + index
@@ -120,8 +120,8 @@ Run(hidden Numbers, curves Numbers, starts Numbers, rotation Numbers, layout Vid
 Output(latent Numbers, sound Numbers, sigma Number, text Numbers, layout VideoLayout, conditions Numbers, rotation Numbers) Numbers slow
 	Forward(100).IsNearlyEqual(-2.90625, 0.05)
 	Forward(818).IsNearlyEqual(0.773438, 0.05)
-	Keyed(100).IsNearlyEqual(-3.046875, 0.05)
-	Keyed(818).IsNearlyEqual(0.808594, 0.02)
+	keyed(100).IsNearlyEqual(-3.046875, 0.05)
+	keyed(818).IsNearlyEqual(0.808594, 0.02)
 	curves = Curves(layout.Times(sigma))
 	hidden = Hidden(latent, sound, text, layout, conditions)
 	final.Output(Run(hidden, curves, layout.Rows(sigma), rotation, layout, 0, Count), curves, layout, sigma)

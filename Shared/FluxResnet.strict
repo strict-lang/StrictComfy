@@ -3,35 +3,35 @@ has first Convolution
 has secondNorm GroupNorm
 has second Convolution
 has shortcut Convolution
-constant Model = Safetensors("tinymodels/tinyvae.safetensors")
-constant Middle = FluxResnet.Loaded(Model, "decoder.mid.block_1.", 4)
-constant Upsampled = FeatureMap(Model.Values("reference.up.1.upsample"), 8, 16, Layer.Zeros(16))
-constant Input = FeatureMap(Model.Values("reference.conv_in"), 4, 16, Layer.Zeros(16))
+constant dump = Safetensors("tinymodels/tinyvae.safetensors")
+constant middle = FluxResnet.Loaded(dump, "decoder.mid.block_1.", 4)
+constant upsampled = FeatureMap(dump.Values("reference.up.1.upsample"), 8, 16, Layer.Zeros(16))
+constant Input = FeatureMap(dump.Values("reference.conv_in"), 4, 16, Layer.Zeros(16))
 constant weightSuffix = ".weight"
 constant biasSuffix = ".bias"
 Loaded(model Safetensors, prefix Text, groups Number) FluxResnet slow
-	Middle.first.biases.Length is 16
-	Middle.shortcut.biases.Length is 0
-	FluxResnet.Loaded(Model, "decoder.up.0.block.0.", 4).shortcut.weights.Length is 128
+	middle.first.biases.Length is 16
+	middle.shortcut.biases.Length is 0
+	FluxResnet.Loaded(dump, "decoder.up.0.block.0.", 4).shortcut.weights.Length is 128
 	block = Safetensors(model.path, 32, model.prefix + prefix)
 	none = Convolution(List(Number), List(Number))
 	projection = block.Entry("nin_shortcut.weight") is "" then none else Convolve(block, "nin_shortcut")
 	entry = Convolve(block, "conv1")
 	FluxResnet(Norm(block, "norm1", groups), entry, Norm(block, "norm2", groups), Convolve(block, "conv2"), projection)
 Output(map FeatureMap) FeatureMap native
-	Middle.Output(Input).Completed(0).IsNearlyEqual(-0.64259, 0.01)
-	Middle.Output(Input).Completed(128).IsNearlyEqual(-0.31808, 0.01)
-	Middle.Output(Input).Completed(383).IsNearlyEqual(0.60561, 0.01)
-	FluxResnet.Loaded(Model, "decoder.up.0.block.0.", 4).Output(Upsampled).Completed(256).IsNearlyEqual(-1.88429, 0.01)
+	middle.Output(Input).Completed(0).IsNearlyEqual(-0.64259, 0.01)
+	middle.Output(Input).Completed(128).IsNearlyEqual(-0.31808, 0.01)
+	middle.Output(Input).Completed(383).IsNearlyEqual(0.60561, 0.01)
+	FluxResnet.Loaded(dump, "decoder.up.0.block.0.", 4).Output(upsampled).Completed(256).IsNearlyEqual(-1.88429, 0.01)
 	hidden = first.Apply(map, firstNorm.Affine(map), Activation.Swish)
 	output = second.Apply(hidden, secondNorm.Affine(hidden), Activation.Swish)
 	(shortcut.biases.Length is 0 then map else shortcut.Project(map)).Plus(output)
 Norm(model Safetensors, name Text, groups Number) GroupNorm slow
-	Middle.Norm(Model, "decoder.norm_out", 4).weights.Length is 8
+	middle.Norm(dump, "decoder.norm_out", 4).weights.Length is 8
 	GroupNorm(model.Values(name + weightSuffix), model.Values(name + biasSuffix), groups)
 Convolve(model Safetensors, name Text) Convolution slow
-	Middle.Convolve(Model, "decoder.conv_in").weights(1) is Model.Values("decoder.conv_in.weight")(9)
-	Middle.Convolve(Safetensors("tinymodels/tinytaef2.safetensors"), "decoder.layers.6").biases is Layer.Zeros(8)
+	middle.Convolve(dump, "decoder.conv_in").weights(1) is dump.Values("decoder.conv_in.weight")(9)
+	middle.Convolve(Safetensors("tinymodels/tinytaef2.safetensors"), "decoder.layers.6").biases is Layer.Zeros(8)
 	shape = model.Shape(name + weightSuffix)
 	biases = model.Entry(name + biasSuffix) is "" then Layer.Zeros(shape(0)) else model.Values(name + biasSuffix)
 	Convolution(Convolution.Rearrange(model.Values(name + weightSuffix), shape(1), shape(2)), biases)

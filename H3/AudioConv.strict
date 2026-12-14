@@ -3,25 +3,25 @@ has biases Numbers
 has kernel Number
 has dilation Number
 constant Model = Safetensors("tinymodels/tinyh3audio.safetensors")
-constant Pre = AudioConv.Loaded(Model, "decoder.conv_pre", 1)
-constant Up = AudioConv.Loaded(Model, "decoder.ups.0.0", 1)
+constant pre = AudioConv.Loaded(Model, "decoder.conv_pre", 1)
+constant up = AudioConv.Loaded(Model, "decoder.ups.0.0", 1)
 constant Entered = Tensors.Transpose(Model.Values("reference.dec_in_proj"), 64)
 constant Raised = Tensors.Transpose(Model.Values("reference.conv_pre"), 128)
-constant Pair = AudioConv((1, 2), List(Number) + 0, 2, 1)
-constant Spread = AudioConv(List(Number), (0, 0), 5, 1)
-constant Ramp = (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20)
+constant pair = AudioConv((1, 2), List(Number) + 0, 2, 1)
+constant spread = AudioConv(List(Number), (0, 0), 5, 1)
+constant ramp = (1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20)
 constant biasSuffix = ".bias"
 constant weightSuffix = ".weight"
 Loaded(model Safetensors, name Text, spacing Number) AudioConv slow
-	Pre.kernel is 7
-	Up.biases.Length is 64
+	pre.kernel is 7
+	up.biases.Length is 64
 	AudioConv.Loaded(Model, "decoder.conv_post", 1).biases is (0)
 	shape = model.Shape(name + weightSuffix)
 	offsets = model.Entry(name + biasSuffix) is not "" then model.Values(name + biasSuffix) else Layer.Zeros(shape(0))
 	AudioConv(model.Values(name + weightSuffix), offsets, shape(2), spacing)
 Output(signal Numbers) Numbers native
-	Pre.Output(Entered).Length is 512
-	Pre.Output(Entered)(133).IsNearlyEqual(Model.Values("reference.conv_pre")(21), 0.01)
+	pre.Output(Entered).Length is 512
+	pre.Output(Entered)(133).IsNearlyEqual(Model.Values("reference.conv_pre")(21), 0.01)
 	inputs = weights.Length / biases.Length / kernel
 	width = inputs * kernel
 	shape = (1, signal.Length / inputs, width, biases.Length)
@@ -41,9 +41,9 @@ Biase(values Numbers) Numbers
 	for values
 		value + biases(index % biases.Length)
 Upsample(signal Numbers, stride Number) Numbers native
-	Pair.Upsample((3, 4), 2) is (3, 6, 4, 8)
-	Up.Upsample(Raised, 5).Length is 1280
-	Up.Upsample(Raised, 5)(451).IsNearlyEqual(Model.Values("reference.ups.0")(67), 0.01)
+	pair.Upsample((3, 4), 2) is (3, 6, 4, 8)
+	up.Upsample(Raised, 5).Length is 1280
+	up.Upsample(Raised, 5)(451).IsNearlyEqual(Model.Values("reference.ups.0")(67), 0.01)
 	outputs = biases.Length
 	inputs = weights.Length / outputs / kernel
 	length = signal.Length / inputs
@@ -53,9 +53,9 @@ Upsample(signal Numbers, stride Number) Numbers native
 		at = (index / outputs).Floor + (kernel - stride) / 2
 		biases(index % outputs) + Tap(products, at, index % outputs, stride, length)
 Tap(products Numbers, at Number, output Number, stride Number, length Number) Number
-	Pair.Tap((3, 6, 4, 8), 1, 0, 2, 2) is 6
-	Spread.Tap(Ramp, 5, 1, 2, 2) is 19
-	Spread.Tap(Ramp, 2, 0, 2, 2) is 14
+	pair.Tap((3, 6, 4, 8), 1, 0, 2, 2) is 6
+	spread.Tap(ramp, 5, 1, 2, 2) is 19
+	spread.Tap(ramp, 2, 0, 2, 2) is 14
 	mutable sum = 0
 	phase = at % stride
 	for (kernel / stride).Ceiling

@@ -10,18 +10,18 @@ has visions List(QwenVision) = List(QwenVision)
 has references List(Numbers) = List(Numbers)
 has referenceKey = ""
 has code = 0
-constant Tiny = H3ImageOptions.Parsed(("--model", "tinymodels/tinyh3image.safetensors", "--vae", "tinymodels/tinyh3imagevae.safetensors"))
-constant TinyFiles = H3Files.Parsed(("--text_encoder", "../Strict/NeuralNetworks/tinyqwen3vl.safetensors"))
-constant Freeing = "Freeing the text encoder"
+constant tiny = H3ImageOptions.Parsed(("--model", "tinymodels/tinyh3image.safetensors", "--vae", "tinymodels/tinyh3imagevae.safetensors"))
+constant tinyFiles = H3Files.Parsed(("--text_encoder", "../Strict/NeuralNetworks/tinyqwen3vl.safetensors"))
+constant freeing = "Freeing the text encoder"
 constant None = H3ImageResident
-constant Kept = H3ImageResident(true)
-constant Sampled = Kept.Sampling(Tiny)
-constant Encoded = Kept.Encoding(TinyFiles)
-constant Crowded = Backend.IsCrowded(File(Tiny.Checkpoint).Length, GpuMemory.HostAvailable, GpuMemory.HostTotal)
+constant kept = H3ImageResident(true)
+constant sampled = kept.Sampling(tiny)
+constant Encoded = kept.Encoding(tinyFiles)
+constant crowded = Backend.IsCrowded(File(tiny.Checkpoint).Length, GpuMemory.HostAvailable, GpuMemory.HostTotal)
 constant fromDiskIntoMemory = " from disk into memory"
 Sampling(options H3ImageOptions) H3ImageResident slow
-	Sampled.models.Length is 1 and Sampled.refiners.Length is 1
-	Sampled.Sampling(Tiny).model is Sampled.model
+	sampled.models.Length is 1 and sampled.refiners.Length is 1
+	sampled.Sampling(tiny).model is sampled.model
 	key = options.Checkpoint + "|" + options.Loras
 	if key is model and models.Length is 1
 		logger.Log("Using the loaded H3 Image " + options.Checkpoint)
@@ -31,7 +31,7 @@ Sampling(options H3ImageOptions) H3ImageResident slow
 	refiner = H3Refiner.Loaded(options.Checkpoint, options.Loras)
 	H3ImageResident(value, models = List(H3ImageModel) + loaded, refiners = List(H3Refiner) + refiner, model = key)
 Load(options H3ImageOptions) H3ImageModel native
-	None.Load(Tiny).heads.Length is 6
+	None.Load(tiny).heads.Length is 6
 	started = Process.Elapsed
 	logger.Log("Loading H3 Image " + ModelFiles("").Describe(options.Checkpoint) + fromDiskIntoMemory)
 	loaded = H3ImageModel.Loaded(options.Checkpoint, options.Loras)
@@ -39,21 +39,21 @@ Load(options H3ImageOptions) H3ImageModel native
 	logger.Log("H3 Image loaded in " + (Process.Elapsed - started).Round(1) + " s" + report)
 	loaded
 Decoding(path Text) H3ImageResident native
-	Sampled.Decoding(Tiny.Decoder).vae.decoders.Length is 1
-	Sampled.Decoding(Tiny.Decoder).Decoding(Tiny.Decoder).vae.decoderFile is Tiny.Decoder
+	sampled.Decoding(tiny.Decoder).vae.decoders.Length is 1
+	sampled.Decoding(tiny.Decoder).Decoding(tiny.Decoder).vae.decoderFile is tiny.Decoder
 	if vae.IsDecoding(path)
 		return value
 	logger.Log("Loading the H3 Image decoder " + ModelFiles("").Describe(path) + Staying)
 	H3ImageResident(value, vae = vae.Decoding(path))
 Picturing(path Text) H3ImageResident native
-	Sampled.Picturing(VideoVaeEncoder.Model.path).vae.pictures.Length is 1
+	sampled.Picturing(VideoVaeEncoder.Model.path).vae.pictures.Length is 1
 	if vae.IsPicturing(path)
 		return value
 	logger.Log("Loading the H3 Image VAE encoder" + Staying)
 	H3ImageResident(value, vae = vae.Picturing(path))
 Referencing(image H3ImageJob) H3ImageResident slow
-	Sampled.Referencing(H3ImageJob.Tiny).references.Length is 0
-	Sampled.Referencing(H3ImageJob.Tiny).vae.pictures.Length is 0
+	sampled.Referencing(H3ImageJob.Tiny).references.Length is 0
+	sampled.Referencing(H3ImageJob.Tiny).vae.pictures.Length is 0
 	path = image.options.image
 	file = File(path)
 	key = path is "" then "" else image.options.VaeEncoder + "|" + path + "|" + file.Length + "|" + file.Modified
@@ -64,7 +64,7 @@ Referencing(image H3ImageJob) H3ImageResident slow
 	picturing = Picturing(image.options.VaeEncoder)
 	H3ImageResident(picturing, references = image.UseReference(picturing.vae.pictures.First), referenceKey = key)
 Seeing(files H3Files) H3ImageResident native
-	Encoded.Seeing(TinyFiles).visions.Length is 0
+	Encoded.Seeing(tinyFiles).visions.Length is 0
 	if files.Images.Length is 0 or visions.Length is 1
 		return value
 	logger.Log("Loading the vision encoder of " + ModelFiles("").Describe(files.Encoder) + Staying)
@@ -72,7 +72,7 @@ Seeing(files H3Files) H3ImageResident native
 	H3ImageResident(value, visions = List(QwenVision) + vision)
 Encoding(files H3Files) H3ImageResident native
 	Encoded.encoders.Length is 1 and Encoded.tokenizers.Length is 1
-	Encoded.Encoding(TinyFiles).encoderFile is Encoded.encoderFile
+	Encoded.Encoding(tinyFiles).encoderFile is Encoded.encoderFile
 	if files.Encoder is encoderFile and encoders.Length is 1
 		return value
 	started = Process.Elapsed
@@ -83,17 +83,17 @@ Encoding(files H3Files) H3ImageResident native
 	encoded = H3ImageResident(value, encoders = List(Qwen3) + loaded, encoderFile = files.Encoder)
 	H3ImageResident(encoded, tokenizers = List(Gpt2Tokens) + encoder.Tokenizer, visions = List(QwenVision))
 Trimmed(options H3ImageOptions) H3ImageResident native
-	Encoded.Trimmed(Tiny).encoders.Length is (Crowded then 0 else 1)
-	H3ImageResident(Encoded, isKept = false).Trimmed(Tiny).encoders.Length is 0
+	Encoded.Trimmed(tiny).encoders.Length is (crowded then 0 else 1)
+	H3ImageResident(Encoded, isKept = false).Trimmed(tiny).encoders.Length is 0
 	Fit(options)
 	needed = models.Length is 1 then 0 else File(options.Checkpoint).Length
 	isCrowded = Backend.IsCrowded(needed, GpuMemory.HostAvailable, GpuMemory.HostTotal)
 	if encoders.Length is 0 or isKept and isCrowded is false
 		return value
-	logger.Log(isKept then "Freeing the text encoder, little memory is left, it loads again for a new prompt" else Freeing)
+	logger.Log(isKept then "Freeing the text encoder, little memory is left, it loads again for a new prompt" else freeing)
 	H3ImageResident(value, encoders = List(Qwen3), encoderFile = "", visions = List(QwenVision))
 Fit(options H3ImageOptions) native
-	Encoded.Fit(Tiny) is not Error
+	Encoded.Fit(tiny) is not Error
 	checkpoint = File(options.Checkpoint).Length
 	encoder = File(encoderFile).Length
 	if GpuMemory.Held + GpuMemory.Available < checkpoint
@@ -103,6 +103,6 @@ Fit(options H3ImageOptions) native
 	else if GpuMemory.Available < checkpoint
 		GpuMemory.Trim
 Staying Text
-	Kept.Staying.StartsWith(", it stays")
+	kept.Staying.StartsWith(", it stays")
 	H3ImageResident.Staying is ""
 	isKept then ", it stays loaded for the next runs" else ""

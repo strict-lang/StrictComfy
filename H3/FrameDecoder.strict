@@ -12,13 +12,13 @@ constant Tiny = FrameDecoder.Loaded(Model)
 constant Window = Tiny.Cut(Tiny.Denormalize(Model.Values("reference.latent")), (12, 3, 4), (0, 7, 0, 2, 0, 2))
 constant Embedding = Tiny.Embedd(Window)
 constant Turning = Tiny.Rotations(7, 2, 2)
-constant Circle = 6.283185307179586
-constant StillRows = 768
-constant PlanarHalf = 16
-constant StillBits = 8
-constant FramePosition = -0.8571428571428572
-constant Unused = Batch(List(Numbers), List(Number))
-constant None = FrameDecoder(Unused, Unused, List(Number), List(DecodeLayer), List(Number), List(Number), Unused, List(Number), List(Number))
+constant circle = 6.283185307179586
+constant stillRows = 768
+constant planarHalf = 16
+constant stillBits = 8
+constant framePosition = -0.8571428571428572
+constant unused = Batch(List(Numbers), List(Number))
+constant None = FrameDecoder(unused, unused, List(Number), List(DecodeLayer), List(Number), List(Number), unused, List(Number), List(Number))
 constant Still = FrameDecoder.Loaded(Safetensors("tinymodels/tinyh3imagevae.safetensors"))
 constant blockPath = "decoder.transformer_blocks."
 Loaded(model Safetensors) FrameDecoder slow
@@ -36,9 +36,9 @@ Loaded(model Safetensors) FrameDecoder slow
 Blocks(model Safetensors) List(DecodeLayer) native
 	Tiny.Blocks(Model).Length is 2
 	Tiny.blocks.First.half is 24 and Still.blocks.First.half is 16
-	planar = model.Shape("decoder.proj_out.weight")(0) is StillRows and model.Entry("decoder.mask_token") is not ""
-	half = planar then PlanarHalf else DecodeLayer.Decoding.half
-	bits = planar then StillBits else 32
+	planar = model.Shape("decoder.proj_out.weight")(0) is stillRows and model.Entry("decoder.mask_token") is not ""
+	half = planar then planarHalf else DecodeLayer.Decoding.half
+	bits = planar then stillBits else 32
 	for H3.FindNamed(TensorFile.Header(model.path), model.prefix + blockPath).Length
 		DecodeLayer.Loaded(model, blockPath + index + ".", half, bits)
 Split(values Numbers, width Number) List(Numbers) slow
@@ -71,13 +71,13 @@ Rotations(frames Number, height Number, width Number) Numbers slow
 	Still.Rotations(1, 2, 2).Length is 1152
 	half = blocks.First.half
 	still = Temporal is 1 then Pin(height, width) else Coordinates(frames, height, width)
-	coordinates = half is PlanarHalf then Planar(height, width) else still
-	Rope(DecodeLayer.Decoding.head, half).Table(coordinates + Layer.Zeros(3 * VideoSpec.Registers), Frequencies, Circle)
+	coordinates = half is planarHalf then Planar(height, width) else still
+	Rope(DecodeLayer.Decoding.head, half).Table(coordinates + Layer.Zeros(3 * VideoSpec.Registers), Frequencies, circle)
 Pin(height Number, width Number) Numbers slow
-	Tiny.Pin(2, 2)(0) is FramePosition
+	Tiny.Pin(2, 2)(0) is framePosition
 	Tiny.Pin(2, 2)(4) is Tiny.Coordinates(1, 2, 2)(4)
 	for Coordinates(1, height, width)
-		index % 3 is 0 then FramePosition else value
+		index % 3 is 0 then framePosition else value
 Frequencies Numbers slow
 	Tiny.Frequencies(1).IsNearlyEqual(0.5623413)
 	Tiny.Frequencies.Length is 8
@@ -147,4 +147,4 @@ Unpatch(rows Numbers, frames Number, height Number, width Number) Numbers native
 		rows((token * 3 + (index / (wide * high * frames * temporal)).Floor) * temporal * 256 + within)
 Temporal Number
 	Tiny.Temporal is 4 and Still.Temporal is 1
-	projection.weights.Length / StillRows
+	projection.weights.Length / stillRows

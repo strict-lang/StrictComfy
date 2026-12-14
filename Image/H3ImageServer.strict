@@ -1,6 +1,6 @@
 has backend Backend
-constant MinimumRam = 68719476736
-constant MinimumVram = 10737418240
+constant minimumRam = 68719476736
+constant minimumVram = 10737418240
 constant Sample = H3ImageServer(Backend(Resident("artifacts/h3imagetest"), "H3Image", Backend.Nowhere))
 constant wait = "wait"
 constant refused = "refused"
@@ -85,7 +85,7 @@ Ask(arguments Texts, forced Boolean) Text slow
 	Sample.Ask(List(Text), false).StartsWith("need\tH3Image\t")
 	use = Use(arguments, forced)
 	mode = forced then "force" else wait
-	"need\tH3Image\tH3Image\t" + MinimumRam + "\t" + use.ram + "\t" + MinimumVram + "\t" + use.vram + "\t0\t" + mode
+	"need\tH3Image\tH3Image\t" + minimumRam + "\t" + use.ram + "\t" + minimumVram + "\t" + use.vram + "\t0\t" + mode
 IsGranted(arguments Texts, forced Boolean) Boolean native
 	Sample.IsGranted(List(Text), false) is not Error
 	named = Remote.RunRemote(arguments)

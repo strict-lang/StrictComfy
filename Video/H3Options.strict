@@ -13,19 +13,19 @@ has height = 1152
 has length = 124
 has output = "H3Video.mp4"
 has preview = ""
-constant LargeClip = 60000000
-constant BestPresetHelp = "presets of model, steps, attention and Spectrum (see strict-lang.org for speed): best the model with the turbo LoRA of ComfyUI's H3 template ("
-constant TurboPresetHelp = "minimax_h3_turbo_v4_step600_ema.safetensors in models/loras, else minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors, strength 1, left out above 8 steps or with a turbo model or LoRA) 8 steps, "
-constant FastPresetsHelp = "fast with routed attention, faster with Spectrum, fastest4steps and fastest2steps 4 or 2 routed steps with the TaoMate 3 step LoRA instead (or a given turbo LoRA)"
-constant PromptHelp = ("UTF-8 prompt file, {a|b|c} picks one of them per video, or a folder of .txt prompts: an image uses the one of its name, else the next in sorted order", BestPresetHelp + TurboPresetHelp + FastPresetsHelp)
-constant StepsHelp = ("sampling steps, 0 for the ones of --quality", "blocks first:last (of 50) every other evaluated step after the first two reuses, like 5:45, 10:40 or 15:35, off for none; best uses off unless --skip is set")
-constant SamplerHelp = List(Text) + Solver.SamplerHelp
-constant SchedulerHelp = ("simple, sgm_uniform, normal, beta, beta57, linear_quadratic or hyperflow (HyperFlow's 8 step grid)", "LoRA path[:strength] in models/loras or anywhere, repeat for more")
-constant CountHelp = List(Text) + "videos per run, each with its own random seed and prompt choices unless --seed is given, 0 for one per image of an --image folder (or prompt of a --prompt folder), else 1; a folder makes N random ones"
-constant SeedHelp = ("seed of every video, -1 for a random one per video", "width in pixels, rounded down to a multiple of 32", "height in pixels, rounded down to a multiple of 32")
-constant OutputHelp = ("frames at 24 fps, snapped down to 17k+5 (120 frames, 5 s, becomes 107, 4.5 s); with --video this is only the new tail", "numbered output base (.mp4), never overwritten")
-constant PreviewHelp = List(Text) + "JPEG strip of frames written after every step (taeh3.safetensors in models/vae_approx), empty for none"
-constant Help = PromptHelp + StepsHelp + SamplerHelp + SchedulerHelp + CountHelp + SeedHelp + OutputHelp + PreviewHelp
+constant largeClip = 60000000
+constant bestPresetHelp = "presets of model, steps, attention and Spectrum (see strict-lang.org for speed): best the model with the turbo LoRA of ComfyUI's H3 template ("
+constant turboPresetHelp = "minimax_h3_turbo_v4_step600_ema.safetensors in models/loras, else minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors, strength 1, left out above 8 steps or with a turbo model or LoRA) 8 steps, "
+constant fastPresetsHelp = "fast with routed attention, faster with Spectrum, fastest4steps and fastest2steps 4 or 2 routed steps with the TaoMate 3 step LoRA instead (or a given turbo LoRA)"
+constant promptHelp = ("UTF-8 prompt file, {a|b|c} picks one of them per video, or a folder of .txt prompts: an image uses the one of its name, else the next in sorted order", bestPresetHelp + turboPresetHelp + fastPresetsHelp)
+constant stepsHelp = ("sampling steps, 0 for the ones of --quality", "blocks first:last (of 50) every other evaluated step after the first two reuses, like 5:45, 10:40 or 15:35, off for none; best uses off unless --skip is set")
+constant samplerHelp = List(Text) + Solver.SamplerHelp
+constant schedulerHelp = ("simple, sgm_uniform, normal, beta, beta57, linear_quadratic or hyperflow (HyperFlow's 8 step grid)", "LoRA path[:strength] in models/loras or anywhere, repeat for more")
+constant countHelp = List(Text) + "videos per run, each with its own random seed and prompt choices unless --seed is given, 0 for one per image of an --image folder (or prompt of a --prompt folder), else 1; a folder makes N random ones"
+constant seedHelp = ("seed of every video, -1 for a random one per video", "width in pixels, rounded down to a multiple of 32", "height in pixels, rounded down to a multiple of 32")
+constant outputHelp = ("frames at 24 fps, snapped down to 17k+5 (120 frames, 5 s, becomes 107, 4.5 s); with --video this is only the new tail", "numbered output base (.mp4), never overwritten")
+constant previewHelp = List(Text) + "JPEG strip of frames written after every step (taeh3.safetensors in models/vae_approx), empty for none"
+constant Help = promptHelp + stepsHelp + samplerHelp + schedulerHelp + countHelp + seedHelp + outputHelp + previewHelp
 constant FourStepArguments = ("--quality", "fastest4steps")
 constant TurboArguments = ("--lora", "a_turbo.safetensors")
 constant Miscounted = "--count must not be negative and --length at least 5"
@@ -113,7 +113,7 @@ IsLarge Boolean
 	H3Options.Parsed(("--length", "294")).IsLarge
 	H3Options.Parsed(("--width", "704", "--height", "1280")).IsLarge
 	H3Options(width = 600, height = 1000, length = 100).IsLarge
-	width * height * length >= LargeClip
+	width * height * length >= largeClip
 Checkpoint Text slow
 	H3Options.Parsed(("--models", ".")).Checkpoint is Error("FileNotFound:" + H3Files.BaseModel)
 	H3Options.Parsed(("--model", "tinymodels/tinyh3.safetensors")).Checkpoint is "tinymodels/tinyh3.safetensors"

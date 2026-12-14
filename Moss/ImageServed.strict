@@ -1,5 +1,5 @@
 has batch ImageBatch
-constant Twenty = ImageBatch(ImageOptions(ModelPaths.Local, solving = SamplerOptions(steps = 20)))
+constant twenty = ImageBatch(ImageOptions(ModelPaths.Local, solving = SamplerOptions(steps = 20)))
 constant image = "Image"
 Complete(kept ImageResident) ImageResident slow
 	options = batch.options
@@ -47,7 +47,7 @@ Prefetch(paths Texts, what Text)
 	if reading is not ""
 		logger.Log(reading)
 PrefetchAndFree(encoded ImageResident, encodedAny Boolean) slow
-	ImageServed(Twenty).PrefetchAndFree(ImageResident, false) is not Error
+	ImageServed(twenty).PrefetchAndFree(ImageResident, false) is not Error
 	if encoded.IsSampling(batch) is false or encodedAny
 		batch.options.files.Freed
 	else

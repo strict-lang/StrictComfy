@@ -4,21 +4,21 @@ has grows List(Convolution)
 has narrows List(Convolution)
 has exit Convolution
 constant Path = "tinymodels/tinytaeh3.safetensors"
-constant Model = Safetensors(Path, 32, "decoder.")
+constant modelFixture = Safetensors(Path, 32, "decoder.")
 constant Tiny = Taeh3Decoder.Loaded(Path)
-constant Layers = (3, 4, 5, 9, 10, 11, 15, 16, 17)
-constant GrowLayers = (7, 13, 19)
-constant NarrowLayers = (8, 14, 20)
-constant Channels = 24
+constant layers = (3, 4, 5, 9, 10, 11, 15, 16, 17)
+constant growLayers = (7, 13, 19)
+constant narrowLayers = (8, 14, 20)
+constant planes = 24
 constant Patches = 12
-constant ChunkFrames = 20
-constant TrimmedFrames = 3
-constant Corners = (0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1, 1)
+constant chunkFrames = 20
+constant trimmedFrames = 3
+constant corners = (0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1, 1)
 constant Latent = Safetensors(Path).Values("latent")
 constant Reference = Safetensors(Path).Values("reference.pixels")
 constant Pixels = Tiny.Decode(Latent, 3)
 constant Video = Tiny.Frames(Latent + Latent, (2, 2, 3))
-constant Narrow = FeatureMap(Layer.Zeros(16), 2, 4, Layer.Zeros(4))
+constant narrowFixture = FeatureMap(Layer.Zeros(16), 2, 4, Layer.Zeros(4))
 constant Started = Tiny.Enter(Latent, 3)
 Loaded(path Text) Taeh3Decoder slow
 	Tiny.blocks.Length is 9 and Tiny.grows.Length is 3 and Tiny.narrows.Length is 3
@@ -31,16 +31,16 @@ IsTaeh3(path Text) Boolean
 	Taeh3Decoder.IsTaeh3("tinymodels/tinytaef2.safetensors") is false
 	Safetensors(path).Entry("decoder.22.weight") is not ""
 Blocks(model Safetensors) List(Taef2Block) slow
-	Tiny.Blocks(Model)(8).convolutions.Length is 3
-	for Layers
+	Tiny.Blocks(modelFixture)(8).convolutions.Length is 3
+	for layers
 		Taef2Block.Loaded(model, value to Text + ".")
 Grows(model Safetensors) List(Convolution) slow
-	Tiny.Grows(Model).First.biases.Length is 8
-	for GrowLayers
+	Tiny.Grows(modelFixture).First.biases.Length is 8
+	for growLayers
 		FluxResnet.Convolve(model, value to Text + ".conv")
 Narrows(model Safetensors) List(Convolution) slow
-	Tiny.Narrows(Model).Last.biases is Layer.Zeros(4)
-	for NarrowLayers
+	Tiny.Narrows(modelFixture).Last.biases is Layer.Zeros(4)
+	for narrowLayers
 		narrow = FluxResnet.Convolve(model, value to Text)
 		Convolution(narrow.Folds, narrow.biases)
 Decode(latent Numbers, width Number) Numbers slow
@@ -63,7 +63,7 @@ Frames(latent Numbers, shape Numbers) Numbers slow
 	completion = Completion("Decoding video", third.Length * 2, Process.Elapsed)
 	mutable frames = List(Number)
 	for completion.total
-		if index % ChunkFrames >= TrimmedFrames
+		if index % chunkFrames >= trimmedFrames
 			final = narrows(2).Double(Grown(third((index / 2).Floor), 2, index % 2))
 			frames = frames + Shuffle(exit.Apply(final, final.Identity, Activation.Relu).Completed, final.width, false)
 		completion.Report(index + 1)
@@ -79,18 +79,18 @@ Slice(latent Numbers, total Number, time Number, plane Number) Numbers
 		latent(((index / plane).Floor * total + time) * plane + index % plane)
 Enter(latent Numbers, width Number) FeatureMap slow
 	Started.channels is 8
-	map = FeatureMap(Taef2Decoder.None.Clamp(Tensors.Transpose(latent, Channels)), width, Channels, Layer.Zeros(Channels))
+	map = FeatureMap(Taef2Decoder.None.Clamp(Tensors.Transpose(latent, planes)), width, planes, Layer.Zeros(planes))
 	Taef2Block.Rectify(entry.Apply(map, map.Identity, Activation.Linear))
 Pass(maps List(FeatureMap), group Number) List(FeatureMap) native
 	Tiny.Pass(List(FeatureMap) + Started, 0).First.channels is 8
-	Tiny.Pass(List(FeatureMap) + Narrow + Narrow, 2).Last.values.Length is 16
+	Tiny.Pass(List(FeatureMap) + narrowFixture + narrowFixture, 2).Last.values.Length is 16
 	mutable state = maps
 	first = group * 3
 	for 3
 		state = Step(state, blocks(first + index))
 	state
 Step(maps List(FeatureMap), block Taef2Block) List(FeatureMap) slow
-	Tiny.Step(List(FeatureMap) + Narrow + Narrow, Tiny.blocks(6)).Length is 2
+	Tiny.Step(List(FeatureMap) + narrowFixture + narrowFixture, Tiny.blocks(6)).Length is 2
 	for maps
 		block.Remember(value, index is 0 then Empty(value) else maps(index - 1))
 Expand(maps List(FeatureMap), which Number) List(FeatureMap) slow
@@ -112,7 +112,7 @@ Pick(values Numbers, total Number, start Number, count Number) Numbers
 	for values.Length / total * count
 		values((index / count).Floor * total + start + index % count)
 Shuffle(pixels Numbers, width Number, isPlanar = true) Numbers
-	Tiny.Shuffle(Corners, 1) is Corners
+	Tiny.Shuffle(corners, 1) is corners
 	plane = 4 * pixels.Length / Patches
 	wide = 2 * width
 	for 3 * plane

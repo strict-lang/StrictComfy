@@ -5,15 +5,14 @@ has columns Number
 constant Gain = 64
 constant Tiny = ImageLora.Loaded("tinymodels/tinylora.safetensors", "diffusion_model.layers.0.proj.q.")
 constant Reference = Safetensors("tinymodels/tinylora.safetensors", 32, "reference.")
-constant Query = Reference.Values("q")
-constant Latent = Reference.Values("x")
+constant query = Reference.Values("q")
 constant Lowered = Moss.Loaded("tinymodels/tinymoss.safetensors", "tinymodels/tinylora.safetensors")
 constant Words = ImageLora.Lowered.TextEmbedded(Moss.Context, 3)
-constant Output = ImageLora.Lowered.Output(Latent, 0.75, Words, ImageBlock.Rotation)
+constant Output = ImageLora.Lowered.Output(Reference.Values("x"), 0.75, Words, ImageBlock.Rotation)
 constant None = ImageLora(List(Number), List(Number), 0, 0)
-constant Fours = ImageBlock.Loaded(Safetensors("tinymodels/tinymossint4.safetensors"), "layers.0.", "")
-constant FoursOutput = Fours.Output(ImageBlock.Input, ImageBlock.Modulation, ImageBlock.Rotation)
-constant TinyLora = "tinymodels/tinylora.safetensors"
+constant fours = ImageBlock.Loaded(Safetensors("tinymodels/tinymossint4.safetensors"), "layers.0.", "")
+constant FoursOutput = fours.Output(ImageBlock.Input, ImageBlock.Modulation, ImageBlock.Rotation)
+constant tinyLora = "tinymodels/tinylora.safetensors"
 constant loraAWeight = "lora_A.weight"
 constant alpha = "alpha"
 constant loraDownWeight = "lora_down.weight"
@@ -21,7 +20,7 @@ Loaded(path Text, prefix Text, strength = 1) ImageLora slow
 	Tiny.rank is 8 and Tiny.columns is 256 and Tiny.up.Length is 2048
 	ImageLora.Loaded("tinymodels/tinyhyperflow.safetensors", "a.mlp.fc1.").up is (64, 128)
 	ImageLora.Loaded("tinymodels/tinyhyperflow.safetensors", "a.mlp.fc1.").down is (1, 2)
-	ImageLora.Loaded(TinyLora, "diffusion_model.layers.0.proj.q.", 0.5).up(0).IsNearlyEqual(-1.11, 0.01)
+	ImageLora.Loaded(tinyLora, "diffusion_model.layers.0.proj.q.", 0.5).up(0).IsNearlyEqual(-1.11, 0.01)
 	file = Safetensors(path, 32, prefix)
 	peft = file.Entry(loraAWeight) is not ""
 	shape = file.Shape(peft then loraAWeight else loraDownWeight)
@@ -43,7 +42,7 @@ Project(input Numbers) Numbers
 	Expand(DownProjected(input, rank), 0, rank)
 Delta(input Numbers) Numbers slow
 	Tiny.Delta(ImageBlock.Input).Length is 4864
-	Tensors.RelativeError(Tiny.Delta(ImageBlock.Input), Query) < 0.005
+	Tensors.RelativeError(Tiny.Delta(ImageBlock.Input), query) < 0.005
 	for Project(input)
 		value / Gain
 Dense Numbers slow
@@ -53,7 +52,7 @@ Dense Numbers slow
 		value / Gain
 Apply(loras List(ImageLora), linear Number, base Numbers, input Numbers) Numbers slow
 	ImageLora.Apply(List(ImageLora), 0, (1, 2), (3, 4)) is (1, 2)
-	Tensors.RelativeError(ImageLora.Apply(List(ImageLora) + Tiny, 0, Query, ImageBlock.Input), Query * 2) < 0.005
+	Tensors.RelativeError(ImageLora.Apply(List(ImageLora) + Tiny, 0, query, ImageBlock.Input), query * 2) < 0.005
 	ImageLora.Apply(List(ImageLora) + ImageLora(Tiny, rank = 0), 0, (1, 2), (3, 4)) is (1, 2)
 	loras.Length is 0 or loras(linear).rank is 0 then base else ScaledAdd(base, loras(linear).Project(input))
 ScaledAdd(base Numbers, delta Numbers) BFloat16s

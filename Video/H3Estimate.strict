@@ -1,52 +1,52 @@
 has options H3Options
-constant TokensPerGibibyte = 3750
-constant Unsized = 0
-constant Unknown = 90000
-constant Factors = (14, 6, 5, 3, 2)
-constant BaseSeconds = 2.1
-constant BaseTokens = 14400
-constant Growth = 1.36
-constant Twelve = H3Estimate(H3Options.Parsed(("--length", "288", "--width", "704", "--height", "1280")))
-constant SmallRequest = "GET /estimate?mode=video&width=848&height=480&length=124&quality=fast&vram=24564 HTTP/1.1"
-constant ExtendRequest = "GET /estimate?mode=extend&width=640&height=352&length=124&context=22&vram=10240 HTTP/1.1"
-constant FasterRequest = "GET /estimate?mode=video&width=848&height=480&length=48&quality=faster&steps=4 HTTP/1.1"
-constant LongerRequest = ExtendRequest.Replace("context=22", "context=39")
-constant Small = H3Estimate(H3Options.Parsed(("--length", "124", "--width", "848", "--height", "480")))
+constant tokensPerGibibyte = 3750
+constant unsized = 0
+constant unknown = 90000
+constant factors = (14, 6, 5, 3, 2)
+constant baseSeconds = 2.1
+constant baseTokens = 14400
+constant growth = 1.36
+constant twelve = H3Estimate(H3Options.Parsed(("--length", "288", "--width", "704", "--height", "1280")))
+constant smallRequest = "GET /estimate?mode=video&width=848&height=480&length=124&quality=fast&vram=24564 HTTP/1.1"
+constant extendRequest = "GET /estimate?mode=extend&width=640&height=352&length=124&context=22&vram=10240 HTTP/1.1"
+constant fasterRequest = "GET /estimate?mode=video&width=848&height=480&length=48&quality=faster&steps=4 HTTP/1.1"
+constant longerRequest = extendRequest.Replace("context=22", "context=39")
+constant small = H3Estimate(H3Options.Parsed(("--length", "124", "--width", "848", "--height", "480")))
 constant mode = "mode"
 Local Number slow
 	H3Estimate.Local > 0
-	StepTimes.Budget(MachineUse("H3Video", 0, 0).Device(0), TokensPerGibibyte, Unknown)
+	StepTimes.Budget(MachineUse("H3Video", 0, 0).Device(0), tokensPerGibibyte, unknown)
 Estimate(budget Number) Text
-	Small.Estimate(90000) is "Sampling roughly 6 x 2.1 s = 13 s, 14k of 90k video tokens"
-	Twelve.Estimate(90000).EndsWith("72k of 90k video tokens, might run much slower")
+	small.Estimate(90000) is "Sampling roughly 6 x 2.1 s = 13 s, 14k of 90k video tokens"
+	twelve.Estimate(90000).EndsWith("72k of 90k video tokens, might run much slower")
 	tokens = H3Inputs(options).Tokens
-	factor = Factors(options.QualityIndex) * options.Evaluated / options.Preset.First
+	factor = factors(options.QualityIndex) * options.Evaluated / options.Preset.First
 	step = StepSeconds(tokens, budget)
 	sampling = "Sampling roughly " + factor.Round(1) + " x " + step.Round(1) + " s = " + StepTimes.Lasting(factor * step)
 	sampling + ", " + (tokens / 1000).Round + "k of " + (budget / 1000).Round + "k video tokens" + Caution(tokens, budget)
 StepSeconds(tokens Number, budget Number) Number
-	Small.StepSeconds(14400, 90000) is BaseSeconds
-	Small.StepSeconds(63360, 90000).Round is 31
-	Small.StepSeconds(75480, 90000).Round is 56
+	small.StepSeconds(14400, 90000) is baseSeconds
+	small.StepSeconds(63360, 90000).Round is 31
+	small.StepSeconds(75480, 90000).Round is 56
 	knee = budget / 2
 	crowded = tokens > knee then (tokens / knee) ^ 2 else 1
-	BaseSeconds * (tokens / BaseTokens) ^ Growth * crowded
+	baseSeconds * (tokens / baseTokens) ^ growth * crowded
 Caution(tokens Number, budget Number) Text
-	Small.Caution(100, 90) is ", more than this GPU handles, H3 refuses it"
-	Small.Caution(68, 90) is ", might run much slower"
-	Small.Caution(50, 90) is ", slight slowdown expected"
-	Small.Caution(45, 90) is ", slight slowdown expected"
-	Small.Caution(40, 90) is ""
+	small.Caution(100, 90) is ", more than this GPU handles, H3 refuses it"
+	small.Caution(68, 90) is ", might run much slower"
+	small.Caution(50, 90) is ", slight slowdown expected"
+	small.Caution(45, 90) is ", slight slowdown expected"
+	small.Caution(40, 90) is ""
 	if tokens > budget
 		return ", more than this GPU handles, H3 refuses it"
 	if tokens >= budget * 3 / 4
 		return ", might run much slower"
 	tokens >= budget / 2 then ", slight slowdown expected" else ""
 Told(raw Text) Text
-	H3Estimate.Told(SmallRequest) is "Sampling roughly 6 x 2.1 s = 13 s, 14k of 90k video tokens"
-	H3Estimate.Told(ExtendRequest) is "Sampling roughly 6 x 1.4 s = 8 s, 11k of 38k video tokens"
-	H3Estimate.Told(LongerRequest) is "Sampling roughly 6 x 1.8 s = 11 s, 13k of 38k video tokens"
-	H3Estimate.Told(FasterRequest) is "Sampling roughly 2.5 x 0.5 s = 1 s, 5k of 90k video tokens"
+	H3Estimate.Told(smallRequest) is "Sampling roughly 6 x 2.1 s = 13 s, 14k of 90k video tokens"
+	H3Estimate.Told(extendRequest) is "Sampling roughly 6 x 1.4 s = 8 s, 11k of 38k video tokens"
+	H3Estimate.Told(longerRequest) is "Sampling roughly 6 x 1.8 s = 11 s, 13k of 38k video tokens"
+	H3Estimate.Told(fasterRequest) is "Sampling roughly 2.5 x 0.5 s = 1 s, 5k of 90k video tokens"
 	H3Estimate.Told(ImageEstimate.ImageRequest).StartsWith("Sampling roughly 5 x 0.15 s")
 	if DashboardHttp.Query(raw, mode) is "image"
 		return ImageEstimate.Told(raw)
@@ -56,5 +56,5 @@ Told(raw Text) Text
 	video = ("--video", "a.mp4", "--context", DashboardHttp.Query(raw, "context"))
 	vram = DashboardHttp.Query(raw, "vram") to Number
 	parsed = H3Options.Parsed(chosen + (DashboardHttp.Query(raw, mode) is "extend" then video else List(Text)))
-	budget = StepTimes.Budget(vram is Error then Unsized else vram * Backend.Mebibyte, TokensPerGibibyte, Unknown)
+	budget = StepTimes.Budget(vram is Error then unsized else vram * Backend.Mebibyte, tokensPerGibibyte, unknown)
 	H3Estimate(parsed).Estimate(budget)

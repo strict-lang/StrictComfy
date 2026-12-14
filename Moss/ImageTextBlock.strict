@@ -7,14 +7,14 @@ has projection Batch
 has gate Batch
 has up Batch
 has down Batch
-constant Model = Safetensors("tinymodels/tinymoss.safetensors")
-constant Tiny = ImageTextBlock.Loaded(Model, "text_embedder.blocks.0.")
-constant Input = Safetensors.Part(Model.Values("reference.text_embedder"), 0, 768, 1)
+constant modelFixture = Safetensors("tinymodels/tinymoss.safetensors")
+constant tiny = ImageTextBlock.Loaded(modelFixture, "text_embedder.blocks.0.")
+constant Input = Safetensors.Part(modelFixture.Values("reference.text_embedder"), 0, 768, 1)
 constant weightSuffix = ".weight"
 constant biasSuffix = ".bias"
 Loaded(model Safetensors, prefix Text) ImageTextBlock slow
-	Tiny.attention.weights.Length is 768
-	Tiny.down.biases.Length is 256
+	tiny.attention.weights.Length is 768
+	tiny.down.biases.Length is 256
 	block = Safetensors(model.path, model.bits, model.prefix + prefix)
 	first = block.Values("norm1.weight")
 	second = block.Values("norm2.weight")
@@ -25,9 +25,9 @@ Loaded(model Safetensors, prefix Text) ImageTextBlock slow
 	raised = Dense(block, "ffn_up")
 	ImageTextBlock(first, second, queried, keyed, attended, Dense(block, "proj"), gated, raised, Dense(block, "ffn_down"))
 Dense(block Safetensors, name Text) Batch slow
-	Tiny.Dense(Safetensors(Model.path, 32, "text_embedder."), "proj").weights.First.Length is 64
-	Tiny.Dense(Model, "final_linear_video").biases is (0)
-	Tiny.Dense(Model, "layers.0.proj.ffn_down") is Error("UnsupportedQuantizedLayer:layers.0.proj.ffn_down")
+	tiny.Dense(Safetensors(modelFixture.path, 32, "text_embedder."), "proj").weights.First.Length is 64
+	tiny.Dense(modelFixture, "final_linear_video").biases is (0)
+	tiny.Dense(modelFixture, "layers.0.proj.ffn_down") is Error("UnsupportedQuantizedLayer:layers.0.proj.ffn_down")
 	entry = block.Entry(name + weightSuffix)
 	kind = entry.IndexOf("\"dtype\":\"BF16\"") >= 0 or entry.IndexOf("\"dtype\":\"F32\"") >= 0
 	if entry is not "" and kind is false and entry.IndexOf("\"dtype\":\"F16\"") < 0
@@ -35,16 +35,16 @@ Dense(block Safetensors, name Text) Batch slow
 	biased = block.Entry(name + biasSuffix) is not ""
 	Batch(block.Rows(name + weightSuffix), biased then block.Values(name + biasSuffix) else List(Number) + 0)
 Output(input Numbers, rotation Numbers) Numbers native
-	Tiny.Output(Input, ImageBlock.Rotations(0, 0, 3, 128)).Length is 768
+	tiny.Output(Input, ImageBlock.Rotations(0, 0, 3, 128)).Length is 768
 	normed = Qwen3Block.Normalize(input, 0, input.Length, firstNorm)
 	attended = Add(input, projection.Sums(ImageBlock.Merge(attention.Sums(normed), rotation, queryNorm, keyNorm)))
 	fed = Qwen3Block.Normalize(attended, 0, attended.Length, secondNorm)
 	Add(attended, down.Sums(Activate(up.Sums(fed), gate.Sums(fed))))
 Activate(hidden Numbers, gates Numbers) Numbers slow
-	Tiny.Activate((2, 1), (3, 0)) is (ImageBlock.Situ(2, 3), 0)
+	tiny.Activate((2, 1), (3, 0)) is (ImageBlock.Situ(2, 3), 0)
 	for hidden.Length
 		ImageBlock.Situ(hidden(index), gates(index))
 Add(first Numbers, second Numbers) Numbers slow
-	Tiny.Add((1, 2), (3, 4)) is (4, 6)
+	tiny.Add((1, 2), (3, 4)) is (4, 6)
 	for first.Length
 		first(index) + second(index)
