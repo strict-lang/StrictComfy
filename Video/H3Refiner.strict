@@ -1,5 +1,5 @@
 has condition Batch
-has refiner List(H3Block)
+has refiner List(VideoBlock)
 has refinedNorm Numbers
 has quantized Boolean
 constant Tiny = H3Refiner.Loaded("tinymodels/tinyh3.safetensors")
@@ -20,7 +20,7 @@ Refine(context Numbers) Numbers native
 	mutable hidden = condition.Sums(context)
 	for refiner
 		hidden = value.Refine(hidden, unturned, quantized)
-	H3Block.Normalize(hidden, refinedNorm)
+	VideoBlock.Normalize(hidden, refinedNorm)
 Texts(conditions List(Safetensors)) List(Numbers) native
 	Tiny.Texts(List(Safetensors) + H3.Model)(0) is Tiny.Refine(H3.Model.Values("context"))
 	for conditions

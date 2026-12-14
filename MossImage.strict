@@ -3,9 +3,18 @@ constant Reference = Safetensors("tinymodels/tinymoss.safetensors", 32, "referen
 constant Decoding = Safetensors("tinymodels/tinyvae.safetensors", 32, "reference.")
 constant Positional = "ComfyUI node backend arguments: - model loras spectrum, diagnostic arguments: dumps model lora vae"
 constant TinyMoss = "tinymodels/tinymoss.safetensors"
+constant negative = "negative"
+constant noise = "noise"
+constant spanKey = "span"
+constant samplerKey = "sampler"
+constant schedulerKey = "scheduler"
+constant contextKey = "context"
+constant latentKey = "latent"
+constant imageKey = "image"
+constant firstState = "x.0"
 Run(arguments Texts) Number
 	if "--help" is in arguments
-		logger.Log("MossImage.exe [options] makes Moss images, " + Positional + "\n" + MossOptions.Usage)
+		logger.Log("MossImage.exe [options] makes Moss images, " + Positional + "\n" + ImageOptions.Usage)
 		return 0
 	if arguments.Length is 4 and arguments(0) is "-"
 		return HasServed(Load(arguments(1), arguments(2)), arguments(3)) then 0 else 1
@@ -14,7 +23,7 @@ Run(arguments Texts) Number
 		return 0
 	Route(arguments)
 Route(arguments Texts) Number slow
-	server = MossServer(MossServer.Backended)
+	server = ImageServer(ImageServer.Backended)
 	if "coordinator" is in arguments
 		return Coordinator.Serve is Error then Backend.Failed else 0
 	Backend.IsServing(arguments) then server.Run(arguments) else server.Local(arguments).code
@@ -29,7 +38,7 @@ HasServed(moss Moss, mode Text) Boolean slow
 	for as long as dumps is not ""
 		made = Generations(moss, Safetensors(dumps + "/generation.safetensors", 32), mode, dumps)
 		GpuMemory.Evict
-		if MossFiles.AreFailedTexts(made)
+		if ModelPaths.AreFailedTexts(made)
 			return false
 		dumps = Process.InputLine
 	true
@@ -40,13 +49,13 @@ Generations(moss Moss, data Safetensors, mode Text, dumps Text) Texts slow
 		before = Process.Elapsed
 		path = dumps + "/strict-" + mode + (count > 1 then "-" + index else "") + "-latent.safetensors"
 		latent = Denoise(moss, sampling, GenerationCommand.Job(data, dumps, index), "Generation " + (index + 1) + "/" + count)
-		Safetensors(path).Write("latent", latent)
+		Safetensors(path).Write(latentKey, latent)
 		logger.Log("generation " + index + " in " + ((Process.Elapsed - before) * 1000).Round + " ms")
 		GpuMemory.Trim
 		path
-Denoise(moss Moss, sampling MossSampling, job Safetensors, label Text) Numbers slow
-	empty = job.Entry("negative") is "" then List(Number) else job.Values("negative")
-	sampling.Sample(moss, job.Values("noise"), job.Values("context"), label, empty, Noises(job, sampling.steps))
+Denoise(moss Moss, sampling ImageSampling, job Safetensors, label Text) Numbers slow
+	empty = job.Entry(negative) is "" then List(Number) else job.Values(negative)
+	sampling.Sample(moss, job.Values(noise), job.Values(contextKey), label, empty, Noises(job, sampling.steps))
 Noises(job Safetensors, steps Number) Numbers
 	MossImage.Noises(Reference, 2).Length is 0
 	if job.Entry("noise.0") is "" or steps <= 1
@@ -55,53 +64,53 @@ Noises(job Safetensors, steps Number) Numbers
 	for steps - 1
 		all = all + job.Values("noise." + index)
 	all
-Configure(data Safetensors, mode Text) MossSampling
-	columns = data.Shape("noise").Last
+Configure(data Safetensors, mode Text) ImageSampling
+	columns = data.Shape(noise).Last
 	steps = data.Values("steps").First
 	guidance = data.Values("guidance").First
-	span = data.Entry("span") is "" then MossSpan.Off else MossSpan(data.Values("span")(0), data.Values("span")(1))
-	sampler = data.Entry("sampler") is "" then 0 else data.Values("sampler").First
-	scheduler = data.Entry("scheduler") is "" then (steps > 8 then 2 else 0) else data.Values("scheduler").First
-	base = MossSampling(columns, steps, guidance, mode, data.Values("warmup").First, data.Values("period").First, span)
-	MossSampling(base, sampler = sampler, scheduler = scheduler)
+	span = data.Entry(spanKey) is "" then ImageSpan.Off else ImageSpan(data.Values(spanKey)(0), data.Values(spanKey)(1))
+	sampler = data.Entry(samplerKey) is "" then 0 else data.Values(samplerKey).First
+	scheduler = data.Entry(schedulerKey) is "" then (steps > 8 then 2 else 0) else data.Values(schedulerKey).First
+	base = ImageSampling(columns, steps, guidance, mode, data.Values("warmup").First, data.Values("period").First, span)
+	ImageSampling(base, sampler = sampler, scheduler = scheduler)
 ComparedRun(dumps Text, model Text, lora Text, vae Text)
 	steps = Safetensors(dumps + "/steps.safetensors", 64)
-	context = Safetensors(dumps + "/conditioning.safetensors", 64).Values("context")
-	sized = MossImage(steps.Shape("noise").Last)
+	context = Safetensors(dumps + "/conditioning.safetensors", 64).Values(contextKey)
+	sized = MossImage(steps.Shape(noise).Last)
 	first = Safetensors(dumps + "/step0.safetensors", 64)
 	sampled = sized.Generate(model, lora, Euler(8, 5), steps, first, context)
-	logger.Log("latent error " + Tensors.RelativeError(sampled, steps.Values("latent")))
-	if MossFiles.IsFailedNumber(sized.Save(sampled, steps, FluxDecoder.Loaded(vae, 32), dumps + "/moss-strict.png"))
+	logger.Log("latent error " + Tensors.RelativeError(sampled, steps.Values(latentKey)))
+	if ModelPaths.IsFailedNumber(sized.Save(sampled, steps, FluxDecoder.Loaded(vae, 32), dumps + "/moss-strict.png"))
 		return
 Generate(model Text, lora Text, euler Euler, steps Safetensors, step Safetensors, context Numbers) Numbers native
 	MossImage(4).Generate(TinyMoss, "", Euler(1, 5), Reference, Reference, Moss.Context).Length > 0
 	moss = Load(model, lora)
-	MossFiles.IsFailedNumber(Compare(moss, step)) then List(Number) else Sample(moss, euler, steps, context)
+	ModelPaths.IsFailedNumber(Compare(moss, step)) then List(Number) else Sample(moss, euler, steps, context)
 Save(latent Numbers, steps Safetensors, decoder FluxDecoder, path Text) Number native
 	MossImage(2).Save(FluxDecoder.Latent, Decoding, FluxDecoder.Tiny, "") > 40
 	before = Process.Elapsed
 	image = decoder.Decode(latent, width)
-	psnr = FluxImage.Psnr(image, steps.Values("image"))
+	psnr = FluxImage.Psnr(image, steps.Values(imageKey))
 	logger.Log("decoded in " + ((Process.Elapsed - before) * 1000).Round + " ms, PSNR " + psnr.Round(2) + " dB")
-	shape = steps.Shape("image")
+	shape = steps.Shape(imageKey)
 	if path is not ""
 		ImageSaver(path).Save(Image(Size(shape(2), shape(1)), FluxImage.Colors(image)))
 	psnr
 Sample(moss Moss, euler Euler, steps Safetensors, context Numbers) Numbers native
 	MossImage(4).Sample(Moss.Tiny, Euler(1, 5), Reference, Moss.Context).Length is 256
-	mutable latent = steps.Values(steps.Entry("x.0") is "" then "x" else "x.0")
+	mutable latent = steps.Values(steps.Entry(firstState) is "" then "x" else firstState)
 	text = moss.TextEmbedded(context, context.Length / moss.textProjection.weights.First.Length)
 	sigmas = euler.Sigmas
 	rotation = moss.Rotation(latent, text, width)
 	for euler.steps
 		before = Process.Elapsed
 		latent = euler.Step(latent, moss.Output(latent, sigmas(index), text, rotation), sigmas, index)
-		MossTiming.Measure(index, before, latent, steps)
+		ImageTiming.Measure(index, before, latent, steps)
 	latent
 Compare(moss Moss, step Safetensors) Number native
 	MossImage(4).Compare(Moss.Tiny, Reference) < 0.05
-	MossImage(4).Compare(MossLora.Lowered, MossLora.Reference) < 0.02
-	context = step.Values("context")
+	MossImage(4).Compare(ImageLora.Lowered, ImageLora.Reference) < 0.02
+	context = step.Values(contextKey)
 	vector = moss.TimeEmbedded(step.Values("timestep").First)
 	modulation = moss.blockModulation.Sums(vector)
 	logger.Log("time embedding error " + Tensors.RelativeError(vector, step.Values("time_embedding")))
@@ -112,9 +121,9 @@ Compare(moss Moss, step Safetensors) Number native
 	logger.Log("video embedder error " + Tensors.RelativeError(video, step.Values("video_embedder")))
 	Layer(moss, step, video + text, modulation)
 Layer(moss Moss, step Safetensors, hidden Numbers, modulation Numbers) Number native
-	MossImage(4).Layer(Moss.Tiny, Reference, MossBlock.Input, MossBlock.Modulation) < 0.05
-	text = step.Values("context").Length / moss.textProjection.weights.First.Length
-	rotation = MossBlock.Rotations((hidden.Length / moss.finalNorm.Length - text) / width, width, text, 128)
+	MossImage(4).Layer(Moss.Tiny, Reference, ImageBlock.Input, ImageBlock.Modulation) < 0.05
+	text = step.Values(contextKey).Length / moss.textProjection.weights.First.Length
+	rotation = ImageBlock.Rotations((hidden.Length / moss.finalNorm.Length - text) / width, width, text, 128)
 	mutable state = hidden
 	mutable error = 0
 	for moss.layers

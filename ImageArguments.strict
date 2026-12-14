@@ -1,0 +1,41 @@
+constant Edit = "{\"mode\":\"h3image\",\"prompt\":\"night\",\"width\":1024,\"height\":1024,\"quality\":\"fast\",\"steps\":6,\"skip\":\"5:45\",\"image\":\"fox.png\",\"sampler\":\"lcm\",\"seed\":7,\"count\":2,\"vae\":\"v.safetensors\"}"
+constant Full = "{\"output\":\"o.png\",\"models\":\"m\",\"textEncoder\":\"t\",\"model\":\"d\",\"loras\":[{\"path\":\"l\",\"strength\":1}]}"
+constant Filed = ("--lora", "l:1", "--output", "output/o.png", "--models", "m", "--text_encoder", "t", "--model", "d")
+constant Expected = ("--width", "1024", "--height", "1024", "--prompt", "artifacts/StrictGenPrompt.txt", "--image", "fox.png", "--steps", "6", "--seed", "7", "--count", "2", "--output", "output/H3Image.jpg", "--vae", "v.safetensors")
+constant image = "image"
+constant imageFile = "H3Image.jpg"
+constant yes = "true"
+Arguments(json Json) Texts
+	ImageArguments.Arguments(Json(Edit)) is Expected.Slice(6, 12)
+	ImageArguments.Arguments(Json("{\"steps\":0,\"local\":\"true\"}")) is ("--output", "output/H3Image.jpg", "--local")
+	ImageArguments.Arguments(Json(Full)) is Filed
+	steps = json.get("steps") to Text
+	counted = steps is "0" then List(Text) else JobForm.Pair("--steps", steps)
+	numbers = PairOption(json, "--image", image) + counted + Read(json)
+	files = Output(json, imageFile) + PairOption(json, "--models", "models")
+	models = PairOption(json, "--text_encoder", "textEncoder") + PairOption(json, "--model", "model")
+	numbers + JobForm.Loras(json) + files + models + JobForm.Vae(json) + Flags(json)
+Output(json Json, named Text) Texts
+	ImageArguments.Output(Json("{}"), "MossImage.jpg") is ("--output", "output/MossImage.jpg")
+	ImageArguments.Output(Json("{\"output\":\"a.mp4\"}"), "H3Video.mp4") is ("--output", "output/a.mp4")
+	ImageArguments.Output(Json("{\"output\":\"x/b.png\"}"), "H3Image.jpg") is ("--output", "x/b.png")
+	given = json.get("output") to Text
+	file = given is "" then named else given
+	JobForm.Pair("--output", Path(file).PathOnly.text is "" then DashboardHttp.Outputs + "/" + file else file)
+Default(mode Text) Text
+	ImageArguments.Default("image") is "MossImage.jpg" and ImageArguments.Default("h3image") is "H3Image.jpg"
+	ImageArguments.Default("extend") is "H3Video.mp4"
+	mode is image then "MossImage.jpg" else (mode is "h3image" then imageFile else "H3Video.mp4")
+PairOption(json Json, option Text, field Text) Texts
+	ImageArguments.PairOption(Json("{\"vae\":\"v\"}"), "--vae", "vae") is ("--vae", "v")
+	JobForm.Pair(option, json.get(field) to Text)
+Read(json Json) Texts
+	ImageArguments.Read(Json("{\"seed\":-1,\"count\":1}")).Length is 0
+	ImageArguments.Read(Json("{\"seed\":7,\"count\":3}")) is ("--seed", "7", "--count", "3")
+	seed = json.get("seed") to Text
+	count = json.get("count") to Text
+	JobForm.Pair("--seed", seed is "-1" then "" else seed) + JobForm.Pair("--count", count is "1" then "" else count)
+Flags(json Json) Texts
+	ImageArguments.Flags(Json("{\"force\":\"true\",\"local\":\"true\"}")) is ("--force", "--local")
+	flag = json.get("force") to Text is yes then List(Text) + "--force" else List(Text)
+	flag + (json.get("local") to Text is yes then List(Text) + "--local" else List(Text))

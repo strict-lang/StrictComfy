@@ -1,13 +1,15 @@
 constant Expected = Safetensors("tinymodels/tinyvae.safetensors", 32, "reference.").Values("image")
+constant latentKey = "latent"
+constant imageKey = "image"
 Run(dumps = "Dumps", model = "Dumps/flux2-vae.safetensors")
 	decoder = FluxDecoder.Loaded(model, 32)
 	steps = Safetensors(dumps + "/steps.safetensors")
 	logger.Log("loaded in " + Process.Elapsed.Round(2) + " s")
-	latent = steps.Values("latent")
-	width = steps.Shape("latent")(3)
-	first = Decode(decoder, latent, width, steps.Values("image"), "decoded")
-	image = first.Length > 0 then Decode(decoder, latent, width, steps.Values("image"), "decoded again") else first
-	shape = steps.Shape("image")
+	latent = steps.Values(latentKey)
+	width = steps.Shape(latentKey)(3)
+	first = Decode(decoder, latent, width, steps.Values(imageKey), "decoded")
+	image = first.Length > 0 then Decode(decoder, latent, width, steps.Values(imageKey), "decoded again") else first
+	shape = steps.Shape(imageKey)
 	ImageSaver(dumps + "/strict.png").Save(Image(Size(shape(2), shape(1)), Colors(image)))
 Decode(decoder FluxDecoder, latent Numbers, width Number, expected Numbers, label Text) Numbers native
 	FluxImage.Decode(FluxDecoder.Tiny, FluxDecoder.Latent, 2, Expected, "decoded").Length is 288

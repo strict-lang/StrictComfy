@@ -1,0 +1,90 @@
+has path Text
+has decoders List(Taeh3Decoder)
+constant None = VideoPreviewer("", List(Taeh3Decoder))
+constant Frames = 32
+constant JpegQuality = 60
+constant Flat = 0.001
+constant Tiny = VideoPreviewer("artifacts/h3previewer-test.jpg", List(Taeh3Decoder) + Taeh3Decoder.Tiny)
+constant Shape = (24, 2, 3, 2)
+constant Clip = Taeh3Decoder.Latent + Taeh3Decoder.Latent
+Loaded(file Text, models Text) VideoPreviewer slow
+	VideoPreviewer.Loaded("", ".").decoders.Length is 0
+	VideoPreviewer.Loaded("a.jpg", ".").decoders.Length is 0
+	if file is ""
+		return None
+	tiny = ModelFiles(models).Locate("taeh3.safetensors", "vae_approx")
+	if tiny is Error or Taeh3Decoder.IsTaeh3(tiny) is false
+		return None
+	VideoPreviewer(file, List(Taeh3Decoder) + Taeh3Decoder.Loaded(tiny))
+Write(latent Numbers, shape Numbers) None native
+	Tiny.Write(Clip, Shape) is not Error
+	File(Tiny.path).Exists
+	if decoders.Length is 0 or latent.Length is 0
+		return
+	picked = Pick(shape(1))
+	wide = picked.Length * shape(3)
+	patches = decoders.First.Patch(Tile(Level(latent, shape), shape, picked), wide)
+	Save(Shrunk(patches, shape(2) * 8 * wide * 8), wide * 8)
+Save(pixels Numbers, width Number) slow
+	part = path + ".part"
+	ImageCodec.SaveJpeg(part, pixels, width, JpegQuality)
+	if File(path).Exists
+		File(path).Delete
+	File(part).Rename(path)
+Pick(count Number) Numbers
+	Tiny.Pick(2) is (0, 1)
+	Tiny.Pick(64).Length is Frames and Tiny.Pick(31).Last is 30
+	used = count.Clamp(1, Frames)
+	for used
+		(index * count / used).Floor
+Tile(latent Numbers, shape Numbers, picked Numbers) Numbers
+	Tiny.Tile((1, 2, 3, 4), (2, 2, 1, 1), (0, 1)) is (1, 2, 3, 4)
+	Tiny.Tile((1, 3, 5, 7), (1, 2, 2, 1), List(Number) + 1) is (5, 7)
+	wide = picked.Length * shape(3)
+	plane = shape(2) * shape(3)
+	cells = shape(2) * wide
+	for shape(0) * cells
+		frame = picked((index % wide / shape(3)).Floor)
+		start = ((index / cells).Floor * shape(1) + frame) * plane
+		latent(start + (index / wide).Floor % shape(2) * shape(3) + index % wide % shape(3))
+Level(latent Numbers, shape Numbers) Numbers
+	Tiny.Level((1, 3, 5, 7), (1, 2, 2, 1)) is (3, 5, 3, 5)
+	means = Means(latent, shape)
+	gains = Gains(Spreads(latent, shape, means), shape(1))
+	offsets = Offsets(means, gains, shape(1))
+	plane = shape(2) * shape(3)
+	for latent
+		value * gains((index / plane).Floor) + offsets((index / plane).Floor)
+Means(latent Numbers, shape Numbers) Numbers
+	Tiny.Means((1, 3, 5, 7), (1, 2, 2, 1)) is (2, 6)
+	plane = shape(2) * shape(3)
+	for shape(0) * shape(1)
+		latent.Slice(index * plane, plane).Sum / plane
+Spreads(latent Numbers, shape Numbers, means Numbers) Numbers
+	Tiny.Spreads((1, 3, 5, 7), (1, 2, 2, 1), (2, 6)) is (1, 1)
+	Tiny.Spreads((2, 2), (1, 1, 2, 1), List(Number) + 2) is List(Number) + Flat
+	plane = shape(2) * shape(3)
+	for means
+		squares = Square(latent.Slice(index * plane, plane)).Sum / plane
+		(squares - value * value).Clamp(0, squares + 1).SquareRoot.Maximum(Flat)
+Gains(spreads Numbers, frames Number) Numbers
+	Tiny.Gains((1, 3, 10, 30), 2) is (2, 2 / 3, 2, 2 / 3)
+	for spreads
+		Typical(spreads, frames, index) / value
+Offsets(means Numbers, gains Numbers, frames Number) Numbers
+	Tiny.Offsets((1, 3, 10, 30), (1, 1, 1, 1), 2) is (1, -1, 10, -10)
+	for means
+		Typical(means, frames, index) - value * gains(index)
+Square(values Numbers) Numbers
+	Tiny.Square((1, 2, 3)) is (1, 4, 9)
+	for values
+		value * value
+Typical(values Numbers, every Number, wanted Number) Number
+	Tiny.Typical((1, 3, 10, 30), 2, 0) is 2
+	Tiny.Typical((1, 3, 10, 30), 2, 3) is 20
+	values.Slice((wanted / every).Floor * every, every).Sum / every
+Shrunk(patches Numbers, cells Number) Numbers
+	Tiny.Shrunk((0, 0.2, 0.4, 0.6, 1, 1, 1, 1, 0, 0, 0, 2), 1) is (0.3, 1, 0.5)
+	for 3 * cells
+		at = (index / 3).Floor * Taeh3Decoder.Patches + index % 3 * 4
+		((patches(at) + patches(at + 1) + patches(at + 2) + patches(at + 3)) / 4).Clamp(0, 1)

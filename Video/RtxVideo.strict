@@ -12,14 +12,16 @@ constant Pythons = ("/../python_embeded/python.exe", "/venv/Scripts/python.exe",
 constant Packages = ("/../python_embeded/Lib/site-packages/nvvfx", "/venv/Lib/site-packages/nvvfx", "/.venv/Lib/site-packages/nvvfx", "/venv/lib", "/.venv/lib")
 constant Unfound = ""
 constant Missing = "RTX Video Super Resolution needs nvidia-vfx in ComfyUI's Python (ComfyUI_Nvidia_VFX_Nodes installs it), the video keeps its size"
+constant parentPath = "/.."
+constant loopback = "127.0.0.1"
 Python Text slow
 	Tiny.Python is ""
 	folder = ModelFiles(options.files.models).Folder
 	if folder is Error
 		return Unfound
 	for Pythons
-		if File(folder + "/.." + value).Exists and Directory.Exists(folder + "/.." + Packages(index))
-			return folder + "/.." + value
+		if File(folder + parentPath + value).Exists and Directory.Exists(folder + parentPath + Packages(index))
+			return folder + parentPath + value
 	""
 Script Text slow
 	Tiny.Script.EndsWith(Named)
@@ -54,7 +56,7 @@ Detach(python Text, script Text, isWindows Boolean) Text
 End slow
 	if File(Stamp).Exists is false
 		return
-	if StrictGenRemote.Post("127.0.0.1", Port, "/quit", "") is ""
+	if RemoteGeneration.Post(loopback, Port, "/quit", "") is ""
 		File(Stamp).Delete
 Upscale(path Text, isLast Boolean) slow
 	if IsAvailable is false
@@ -79,7 +81,7 @@ Poll(route Text, path Text, pending Text, seconds Number) Text slow
 	mutable answer = pending
 	mutable waited = 0
 	for as long as answer is pending and waited < seconds
-		answer = StrictGenRemote.Post("127.0.0.1", Port, route, path)
+		answer = RemoteGeneration.Post(loopback, Port, route, path)
 		if answer is pending
 			Process.Wait(PollSeconds)
 		waited = waited + PollSeconds

@@ -1,0 +1,184 @@
+constant Picture = "{\"mode\":\"image\",\"prompt\":\"a fox\",\"width\":480,\"height\":848,\"quality\":\"fastest\",\"steps\":0,\"skip\":\"off\",\"count\":1,\"seed\":-1,\"decoder\":\"taef2\"}"
+constant Clip = "{\"mode\":\"extend\",\"prompt\":\"go on\",\"width\":640,\"height\":1152,\"quality\":\"fast\",\"steps\":0,\"skip\":\"5:45\",\"length\":24,\"context\":39,\"video\":\"in.mp4\",\"count\":1,\"seed\":7}"
+constant PromptFile = "artifacts/StrictGenPrompt.txt"
+constant ExpectedPicture = ("--width", "480", "--height", "848", "--quality", "fastest", "--prompt", PromptFile, "--vae", "taef2.safetensors", "--skip", "off") + PictureOutput
+constant ExpectedClip = ("--width", "640", "--height", "1152", "--quality", "fast", "--prompt", PromptFile, "--length", "24", "--context", "39", "--video", "in.mp4", "--skip", "5:45", "--seed", "7") + ClipOutput
+constant PictureOutput = ("--output", "output/MossImage.jpg")
+constant ClipOutput = ("--output", "output/H3Video.mp4")
+constant Forced = "{\"force\":\"true\",\"local\":\"true\",\"seed\":7}"
+constant Sampled = "{\"spectrum\":\"s\",\"sampler\":\"lcm\",\"scheduler\":\"beta57\"}"
+constant Modeled = "{\"models\":\"m\",\"textEncoder\":\"t\",\"model\":\"x\",\"vision\":\"off\"}"
+constant Listed = ("--width", "480", "--height", "848", "--seed", "7", "--quality", "fast", "--prompt", "p", "--image", "a", "--model", "m")
+constant ListedJson = "{\"mode\":\"image\",\"width\":480,\"height\":848,\"seed\":7,\"quality\":\"fast\",\"prompt\":\"p\",\"image\":\"a\",\"model\":\"m\"}"
+constant Unlisted = "{\"mode\":\"video\",\"width\":0,\"height\":0,\"seed\":-1,\"quality\":\"\",\"prompt\":\"\",\"image\":\"\",\"model\":\"\"}"
+constant promptArg = "--prompt"
+constant extend = "extend"
+constant videoKey = "video"
+constant imageVideo = "imagevideo"
+constant yes = "true"
+constant tensorExt = ".safetensors"
+constant imageKey = "image"
+constant imageArg = "--image"
+constant mossKey = "moss"
+constant widthArg = "--width"
+constant heightArg = "--height"
+constant qualityArg = "--quality"
+constant modelArg = "--model"
+Arguments(body Text) Texts slow
+	Directory.Create(GenerationJob.Artifacts) is not Error and JobForm.Arguments(Picture) is ExpectedPicture
+	JobForm.Arguments(Clip) is ExpectedClip
+	JobForm.Arguments(ImageArguments.Edit) is ImageArguments.Expected
+	json = Json(body)
+	mode = json.get("mode") to Text
+	prompt = json.get("prompt") to Text
+	Directory.Create(GenerationJob.Artifacts)
+	File(PromptFile).Write(prompt.Split("\n"))
+	sized = (widthArg, json.get("width") to Text, heightArg, json.get("height") to Text)
+	if mode is "h3image"
+		return sized + promptArg + PromptFile + ImageArguments.Arguments(json)
+	base = sized + Pair(qualityArg, json.get("quality") to Text) + promptArg + PromptFile
+	base + Optional(json, mode) + Loras(json) + Remote(json) + ImageArguments.Output(json, ImageArguments.Default(mode))
+Optional(json Json, mode Text) Texts slow
+	JobForm.Optional(Json(Picture), "image") is ("--vae", "taef2.safetensors", "--skip", "off")
+	JobForm.Optional(Json(Clip), "extend") is ExpectedClip.Slice(8, 8)
+	video = mode is videoKey or mode is extend or mode is imageVideo
+	length = video then Pair("--length", json.get("length") to Text) + Switches(json) else List(Text)
+	context = mode is extend then Pair("--context", json.get("context") to Text) else List(Text)
+	clip = mode is extend then Pair("--video", json.get(videoKey) to Text) else List(Text)
+	still = ClipTail.Still(json.get(imageKey) to Text, json.get("zoom") to Text)
+	image = mode is imageVideo then Pair(imageArg, still) else List(Text)
+	steps = json.get("steps") to Text
+	counted = steps is "" or steps is "0" then List(Text) else Pair("--steps", steps)
+	tail = Vae(json) + Pair("--audio_vae", json.get("audioVae") to Text) + Pair("--skip", json.get("skip") to Text)
+	length + context + clip + image + counted + tail
+Switches(json Json) Texts
+	JobForm.Switches(Json("{\"upscale\":true}")) is ("--upscale")
+	JobForm.Switches(Json("{\"upscale\":false,\"noTurbo\":true}")) is ("--no_turbo")
+	JobForm.Switches(Json("{}")).Length is 0
+	upscale = json.get("upscale") to Text is yes then List(Text) + "--upscale" else List(Text)
+	upscale + (json.get("noTurbo") to Text is yes then List(Text) + "--no_turbo" else List(Text))
+Loras(json Json) Texts
+	JobForm.Loras(Json("{\"loras\":[{\"path\":\"a\",\"strength\":0.5}]}")) is ("--lora", "a:0.5")
+	JobForm.Loras(Json("{}")).Length is 0
+	JobForm.Loras(Json("{\"loras\":[{\"path\":\"\",\"strength\":0.5}]}")).Length is 0
+	mutable words = List(Text)
+	for json.get("loras").Elements
+		path = value.get("path") to Text
+		if path is not ""
+			words = words + "--lora" + (path + ":" + value.get("strength") to Text)
+	words
+Remote(json Json) Texts
+	JobForm.Remote(Json("{\"remote\":\"any\"}")).Length is 0
+	JobForm.Remote(Json("{\"remote\":\"\"}")).Length is 0
+	JobForm.Remote(Json("{\"force\":\"true\"}")) is ("--force")
+	JobForm.Remote(Json("{\"local\":\"true\"}")) is ("--local")
+	JobForm.Remote(Json(Forced)) is ("--force", "--local", "--seed", "7")
+	ImageArguments.Flags(json) + More(json)
+More(json Json) Texts
+	JobForm.More(Json("{\"seed\":7,\"guidance\":2.5}")) is ("--seed", "7", "--guidance", "2.5")
+	JobForm.More(Json("{\"negative\":\"blur\"}")) is ("--negative", "blur")
+	JobForm.More(Json("{\"guidance\":0}")).Length is 0 and JobForm.More(Json("{}")).Length is 0
+	JobForm.More(Json(Sampled)) is ("--spectrum", "s", "--sampler", "lcm", "--scheduler", "beta57")
+	JobForm.More(Json("{\"seed\":7,\"model\":\"x\"}")) is ("--seed", "7", "--model", "x")
+	guidance = json.get("guidance") to Text
+	neg = Pair("--negative", json.get("negative") to Text)
+	numbers = ImageArguments.Read(json) + neg + Pair("--guidance", guidance is "0" then "" else guidance)
+	sampling = Pair("--spectrum", json.get("spectrum") to Text) + Pair("--sampler", json.get("sampler") to Text)
+	numbers + sampling + Pair("--scheduler", json.get("scheduler") to Text) + Files(json)
+Files(json Json) Texts
+	JobForm.Files(Json("{\"output\":\"a.mp4\",\"crop\":\"false\"}")) is ("--crop=false")
+	JobForm.Files(Json(Modeled)) is ("--models", "m", "--text_encoder", "t", "--model", "x", "--vision", "off")
+	JobForm.Files(Json("{\"vision\":\"768\",\"crop\":\"true\"}")).Length is 0
+	output = Pair("--models", json.get("models") to Text)
+	models = Pair("--text_encoder", json.get("textEncoder") to Text) + Pair(modelArg, json.get("model") to Text)
+	output + models + Crop(json) + Pair("--vision", Vision(json.get("vision") to Text))
+Crop(json Json) Texts
+	JobForm.Crop(Json("{\"crop\":\"false\"}")) is ("--crop=false")
+	JobForm.Crop(Json("{}")).Length is 0
+	json.get("crop") to Text is "false" then List(Text) + "--crop=false" else List(Text)
+Vision(text Text) Text
+	JobForm.Vision("768") is ""
+	JobForm.Vision("off") is "off"
+	JobForm.Vision("") is ""
+	text is "768" then "" else text
+Vae(json Json) Texts
+	JobForm.Vae(Json("{\"decoder\":\"taef2\"}")) is ("--vae", "taef2.safetensors")
+	JobForm.Vae(Json("{\"decoder\":\"flux2-small-vae\"}")) is ("--vae", "full_encoder_small_decoder.safetensors")
+	JobForm.Vae(Json("{\"vae\":\"v.safetensors\",\"decoder\":\"taef2\"}")) is ("--vae", "v.safetensors")
+	JobForm.Vae(Json("{\"decoder\":\"\"}")).Length is 0
+	given = json.get("vae") to Text
+	name = given is "" then json.get("decoder") to Text else given
+	named = name is "" or name.EndsWith(tensorExt) then name else name + tensorExt
+	Pair("--vae", named is "flux2-small-vae.safetensors" then "full_encoder_small_decoder.safetensors" else named)
+Pair(name Text, text Text) Texts
+	JobForm.Pair("--seed", "").Length is 0
+	JobForm.Pair("--seed", "7") is ("--seed", "7")
+	text is "" then List(Text) else List(Text) + name + text
+Select(kind Text, arguments Texts) Text
+	JobForm.Select("moss", List(Text)) is "image"
+	JobForm.Select("h3", List(Text)) is "video"
+	JobForm.Select("h3", ("--image", "a.png")) is "imagevideo"
+	JobForm.Select("h3", ("--last_image", "b.png")) is "imagevideo"
+	if kind is mossKey
+		return imageKey
+	imageArg is in arguments or "--last_image" is in arguments then imageVideo else videoKey
+Import(path Text) Text slow
+	JobForm.Import("tinymossworkflow.json").IndexOf("\"mode\":\"image\",") >= 0
+	JobForm.Import("tinyh3strictworkflow.json").IndexOf("\"mode\":\"imagevideo\"") >= 0
+	File("obj/importcutworkflow.json").Write("{\"nodes\": [{\"id\": 1") is not Error
+	JobForm.Import("obj/importcutworkflow.json") is "{\"error\":\"JsonNotValid: obj/importcutworkflow.json\"}"
+	JobForm.Import("obj/missingworkflow.json").StartsWith("{\"error\":\"")
+	JobForm.Import("obj/missingworkflow.json").EndsWith("obj/missingworkflow.json\"}")
+	graph = ComfyGraph.Read(path, List(Text))
+	if graph is Error
+		return "{\"error\":" + (graph to Text).Lines.First.Replace("Error: ", "").Code + "}"
+	text = Text.Combine(File(path).ReadLines, "\n")
+	isCustom = text.IndexOf("SamplerCustomAdvanced") >= 0
+	h3 = text.IndexOf("StrictH3") >= 0 or text.IndexOf("MiniMax") >= 0 or isCustom
+	moss = ImageWorkflow(ComfyGraph.Read(path, ImageWorkflow.Known), ".").Arguments
+	arguments = h3 then H3Workflow(ComfyGraph.Read(path, H3Workflow.Known), ".").Arguments else moss
+	Describe(Select(h3 then "h3" else mossKey, arguments), arguments)
+Describe(mode Text, arguments Texts) Text
+	JobForm.Describe("image", ("--width", "480", "--height", "848", "--seed", "7")).IndexOf("\"width\":480") >= 0
+	JobForm.Describe("image", Listed) is ListedJson
+	JobForm.Describe("video", List(Text)) is Unlisted
+	width = Take(arguments, widthArg)
+	height = Take(arguments, heightArg)
+	seed = Take(arguments, "--seed")
+	size = (width is "" then "0" else width) + ",\"height\":" + (height is "" then "0" else height)
+	head = "{\"mode\":" + mode.Code + ",\"width\":" + size + ",\"seed\":" + (seed is "" then "-1" else seed)
+	body = ",\"quality\":" + Take(arguments, qualityArg).Code + ",\"prompt\":" + Take(arguments, promptArg).Code
+	head + body + ",\"image\":" + Take(arguments, imageArg).Code + ",\"model\":" + Take(arguments, modelArg).Code + "}"
+Take(arguments Texts, name Text) Text
+	JobForm.Take(("--width", "480", "--height", "848"), "--width") is "480"
+	JobForm.Take(("--width", "480"), "--height") is ""
+	JobForm.Take(List(Text) + "--width", "--width") is "" and JobForm.Take(("a", "--w", "5"), "--w") is "5"
+	at = arguments.Index(name)
+	at < 0 or at + 1 is arguments.Length then "" else arguments(at + 1)
+Neighbor(paths Texts, current Text, step Number) Text
+	JobForm.Neighbor(("a.png", "b.png", "c.png"), "b.png", 1) is "c.png"
+	JobForm.Neighbor(("a.png", "b.png", "c.png"), "b.png", -1) is "a.png"
+	JobForm.Neighbor(("a.png", "b.png"), "a.png", -1) is "a.png"
+	JobForm.Neighbor(List(Text), "a.png", 1) is ""
+	JobForm.Neighbor(("b.png", "a.png"), "x.png", -1) is "b.png"
+	JobForm.Neighbor(("a.png", "b.png"), "x.png", 1) is "a.png"
+	JobForm.Neighbor(("a.png", "b.png"), "b.png", 1) is "b.png"
+	files = paths.Sorted
+	if files.Length is 0
+		return ""
+	at = files.Index(current)
+	files(at < 0 then (step < 0 then files.Length - 1 else 0) else (at + step).Clamp(0, files.Length - 1))
+FindFiles(folder Text, extensions Texts) Texts slow
+	Text.Combine(JobForm.FindFiles(".", List(Text) + "strict"), " ").IndexOf("StrictGenForm.strict") >= 0
+	mutable files = List(Mutable(Text))
+	for Directory.Files(folder)
+		if extensions.Index(value.Lower.Split(".").Last) >= 0
+			files.Add(value)
+	files.Sorted
+Step(path Text, step Number) Text slow
+	JobForm.Step("", 1) is ""
+	if path is ""
+		return ""
+	folder = Path(path).PathOnly.text
+	extension = path.Lower.Split(".").Last
+	Neighbor(FindFiles(folder is "" then "." else folder, List(Text) + extension), path, step)

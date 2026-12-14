@@ -1,0 +1,118 @@
+has file Safetensors
+has video Numbers = List(Number)
+has audio Numbers = List(Number)
+has shape Numbers = List(Number)
+has seed = -1
+has rows Numbers = List(Number)
+has keyframes Numbers = List(Number)
+has motion ClipExtension = ClipExtension.None
+has previewer = VideoPreviewer.None
+constant Reference = VideoJob(Safetensors("tinymodels/tinyh3.safetensors", 32, "reference."))
+constant Noisy = VideoJob(Safetensors(""), Layer.Zeros(32), Layer.Zeros(64), (2, 4, 2, 2), 3)
+constant Keyframe = Safetensors("tinymodels/tinyh3.safetensors", 32, "reference.i2v.")
+constant Latent = Keyframe.Values("keyframe")
+constant Patchified = Keyframe.Values("rows")
+constant Twice = (Latent, Latent)
+constant Patches = Noisy.Patch(Latent, Keyframe.Shape("keyframe"), MersenneTwister.Seeded(0).Normals(384))
+constant Dumped = VideoJob(Safetensors("tinymodels/h3job.safetensors"))
+constant Moving = VideoJob(Noisy, motion = ClipExtension(ClipExtension.None, video = (5, 6), audio = (7, 8), frames = 1, sound = 1))
+constant JobFile = "tinymodels/h3job.safetensors"
+constant videoKey = "video"
+constant audioKey = "audio"
+constant sigmasKey = "sigmas"
+constant tensorExt = ".safetensors"
+constant rowsKey = "rows"
+Video Numbers
+	Reference.Video.Length is 768
+	Noisy.Video.Length is 32
+	video.Length > 0 then video else file.Values(Stream(videoKey))
+Audio Numbers
+	Reference.Audio.Length is 192
+	Noisy.Audio.Length is 64
+	video.Length > 0 then audio else file.Values(Stream(audioKey))
+VideoShape Numbers
+	Reference.VideoShape is (24, 2, 4, 4)
+	Noisy.VideoShape is (2, 4, 2, 2)
+	video.Length > 0 then shape else file.Shape(Stream(videoKey))
+AudioShape Numbers
+	Reference.AudioShape is (32, 2, 3)
+	Noisy.AudioShape is (32, 2, 1)
+	video.Length > 0 then (32, 2, audio.Length / 64) else file.Shape(Stream(audioKey))
+Stream(name Text) Text
+	Reference.Stream("audio") is "audio"
+	Reference.Stream("blocks") is "blocks.0"
+	file.Entry(name + ".0") is "" then name else name + ".0"
+Count Number
+	Reference.Count is 1
+	Noisy.Count is 1
+	Safetensors(JobFile).Write(("sigmas", "video.noise.2"), ((1, 0.6, 0.3, 0), (0.5, -1.5))) is not Error
+	Dumped.Count is 3
+	video.Length > 0 then 1 else file.Entry(sigmasKey) is "" then 1 else file.Values(sigmasKey).Length - 1
+Noise(stream Text, step Number) Numbers
+	Reference.Noise("video", 0) is List(Number)
+	Noisy.Noise("audio", 1).Length is 64
+	VideoJob(Noisy, seed = -1).Noise("video", 0) is List(Number)
+	Dumped.Noise("video", 2) is (0.5, -1.5)
+	if video.Length > 0
+		return seed < 0 then List(Number) else Drawn(stream, step)
+	name = stream + ".noise." + step
+	file.Entry(name) is "" then List(Number) else file.Values(name)
+Drawn(stream Text, step Number) Numbers
+	Noisy.Drawn("video", 0).Length is 32
+	Noisy.Drawn("video", 0) is not Noisy.Drawn("video", 1)
+	Noisy.Drawn("video", 1) is not Noisy.Drawn("audio", 0)
+	Noisy.Drawn("video", 2) is MersenneTwister.Seeded(8).Normals(32)
+	Noisy.Drawn("audio", 1) is MersenneTwister.Seeded(7).Normals(64)
+	count = stream is videoKey then video.Length else audio.Length
+	MersenneTwister.Seeded((seed + 2 * step + (stream is videoKey then 1 else 2)) % PromptBatch.SeedRange).Normals(count)
+Preview(step Number) Text
+	Reference.Preview(0) is ""
+	Noisy.Preview(0) is ""
+	VideoJob(Safetensors("tinymodels/h3preview.safetensors")).Preview(6) is "tinymodels/h3preview-step6.safetensors"
+	if video.Length > 0
+		return ""
+	file.Entry("preview") is "" then "" else file.path.Replace(tensorExt, "-step" + step + tensorExt)
+Patch(latent Numbers, size Numbers, noise Numbers) Numbers
+	Reference.Patch((0, 1, 2, 3, 4, 5, 6, 7), (1, 1, 2, 4), Layer.Zeros(8))(4).IsNearlyEqual(1.998)
+	Patches(0).IsNearlyEqual(Patchified(0), 0.0001) and Patches(383).IsNearlyEqual(Patchified(383), 0.0001)
+	Reference.Patch(Latent, (12, 2, 4, 4), Layer.Zeros(384))(200).IsNearlyEqual(0.999 * Latent(80))
+	columns = 4 * size(0)
+	half = size(3) / 2
+	for latent.Length
+		row = (index / columns).Floor
+		column = index % columns
+		y = 2 * ((row / half).Floor % (size(2) / 2)) + (column % 4 / 2).Floor
+		x = 2 * (row % half) + column % 2
+		plane = ((column / 4).Floor * size(1) + (row / (size(2) / 2 * half)).Floor) * size(2)
+		VideoLayout.Pinned * latent((plane + y) * size(3) + x) + (1 - VideoLayout.Pinned) * noise(index)
+Rows(condition Safetensors) Numbers
+	VideoJob(Noisy, rows = (1, 2)).Rows(Keyframe) is (1, 2)
+	Noisy.Rows(Keyframe).Length is 384
+	Noisy.Rows(Reference.file) is List(Number)
+	rows.Length > 0 then rows else condition.Entry(rowsKey) is "" then List(Number) else condition.Values(rowsKey)
+Keyframes(given Numbers) Numbers
+	VideoJob(Noisy, keyframes = (0, 123)).Keyframes(List(Number) + 5) is (0, 123)
+	Noisy.Keyframes(List(Number) + 5) is (5)
+	keyframes.Length > 0 then keyframes else given
+HeldVideo(solver Solver, step Number) Solver
+	Noisy.HeldVideo(Solver.Toy, 0).latent is (1, -2)
+	Moving.HeldVideo(Solver.Toy, 0).latent is (0, 0)
+	if motion.frames is 0
+		return solver
+	plane = shape(2) * shape(3)
+	mixed = motion.Mix(solver.latent, motion.video, video, shape(1), motion.frames, plane, solver.sigmas(step))
+	Solver(solver, latent = mixed)
+HeldAudio(solver Solver, step Number) Solver
+	Noisy.HeldAudio(Solver.Toy, 0).latent is (1, -2)
+	Moving.HeldAudio(Solver.Toy, 0).latent is (0, 0)
+	if motion.sound is 0
+		return solver
+	mixed = motion.Mix(solver.latent, motion.audio, audio, audio.Length / 64, motion.sound, 1, solver.sigmas(step))
+	Solver(solver, latent = mixed)
+Key(latents List(Numbers), size Numbers, base Number) Numbers slow
+	Reference.Key(List(Numbers) + Keyframe.Values("keyframe"), Keyframe.Shape("keyframe"), 0)(5) is Patches(5)
+	Reference.Key(Twice, Keyframe.Shape("keyframe"), 0)(389) is Patches(5)
+	mutable joined = List(Number)
+	for latents
+		joined = joined + Patch(value, size, MersenneTwister.Seeded(base).Normals(value.Length))
+	joined

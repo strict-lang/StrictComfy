@@ -1,5 +1,6 @@
 has arguments Texts
 constant Job = "artifacts/h3encoding.safetensors"
+constant txt = ".txt"
 Start(prompts Texts, images Texts, paths Texts) Number slow
 	noun = prompts.Length is 1 then " prompt" else " prompts"
 	logger.Log("Starting the text encoder in its own process for " + prompts.Length + noun)
@@ -16,14 +17,14 @@ Write(prompts Texts, images Texts, paths Texts) slow
 	H3Encoding(List(Text)).Write(List(Text) + "a fox\nin snow", List(Text) + "", List(Text) + Job) is not Error
 	H3Encoding(List(Text)).Jobs(List(Text) + Job) is List(Texts) + ("", "a fox\nin snow")
 	for paths
-		File(value + ".txt").Write(List(Text) + images(index) + prompts(index))
+		File(value + txt).Write(List(Text) + images(index) + prompts(index))
 Jobs(paths Texts) List(Texts) slow
 	H3Encoding(List(Text)).Jobs(List(Text)).Length is 0
 	H3Encoding(List(Text)).Jobs(List(Text) + "missing.txt") is Error("FileNotFound:missing.txt.txt")
 	for paths
-		if File(value + ".txt").Exists is false
-			return Error("FileNotFound:" + value + ".txt")
-		lines = File(value + ".txt").ReadLines
+		if File(value + txt).Exists is false
+			return Error("FileNotFound:" + value + txt)
+		lines = File(value + txt).ReadLines
 		(lines.First, Text.Combine(lines.Slice(1, lines.Length - 1), "\n"))
 Encoded Number slow
 	rest = arguments.Slice(2, arguments.Length - 2)

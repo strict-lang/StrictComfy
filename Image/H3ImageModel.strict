@@ -15,7 +15,7 @@ Loaded(path Text, loras = "") H3ImageModel slow
 	H3ImageModel(loaded, Heads(loaded.final.video), Grid(TensorFile.Header(path)))
 Heads(video Batch) List(Batch) slow
 	Tiny.Heads(Tiny.h3.final.video)(1).weights(0) is Tiny.h3.final.video.weights(96)
-	size = H3Format.Channels * 4
+	size = VideoSpec.Channels * 4
 	for video.weights.Length / size
 		Batch(video.weights.Slice(index * size, size), video.biases.Slice(index * size, size))
 Grid(header Text) Numbers
@@ -51,8 +51,8 @@ Condition(latents List(Numbers), layout H3ImageLayout, seed Number) Numbers slow
 	Rows(191).IsNearlyEqual(Model.Values("edit.rows")(191), 0.0001)
 	mutable rows = List(Number)
 	for latents
-		size = (H3Format.Channels, 1, layout.references(2 * index), layout.references(2 * index + 1))
-		rows = rows + H3Job.Patch(value, size, MersenneTwister.Seeded(seed).Normals(value.Length))
+		size = (VideoSpec.Channels, 1, layout.references(2 * index), layout.references(2 * index + 1))
+		rows = rows + VideoJob.Patch(value, size, MersenneTwister.Seeded(seed).Normals(value.Length))
 	rows
 Rotation(layout H3ImageLayout) Numbers slow
 	Tiny.Rotation(H3ImageLayout.Tiny).Length is 2304
@@ -78,7 +78,7 @@ Final(hidden Numbers, curves Numbers, layout H3ImageLayout, weights Numbers) Num
 	width = h3.final.norm.Length
 	first = (layout.Words + layout.Conditions) * width
 	target = Safetensors.Part(hidden, first, hidden.Length - first, 1)
-	normed = H3Block.Modulate(target, h3.final.norm, h3.final.modulation.Sums(curves), Layer.Zeros(layout.Patches), 0)
+	normed = VideoBlock.Modulate(target, h3.final.norm, h3.final.modulation.Sums(curves), Layer.Zeros(layout.Patches), 0)
 	for h3.final.Unpatch(Head(normed, weights), layout.Grid(layout.Size))
 		-value
 Head(normed Numbers, weights Numbers) Numbers slow

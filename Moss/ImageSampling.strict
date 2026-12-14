@@ -1,0 +1,126 @@
+has width Number = 45
+has steps Number = 8
+has guidance Number = 1
+has mode Text = "off"
+has warmup Number = 8
+has period Number = 2
+has span ImageSpan = ImageSpan.Off
+has preview = ""
+has previewer = Taef2Decoder.None
+has finale = false
+has sampler = 0
+has scheduler = 0
+constant Presets = ((8, 1, 0, 2), (8, 1, 3, 3), (8, 1, 2, 3), (4, 1, 2, 2), (2, 1, 0, 2), (25, 3, 0, 2), (50, 3, 0, 2))
+constant Spanned = ImageSpectrum(ImageSpectrum.Tiny, span = ImageSpan(ImageSpan(6, 36), reused = 2))
+constant Forecasting = ImageSpectrum(ImageSpectrum.Tiny, forecasts = 3)
+constant Shown = 1
+constant plain = ImageSampling
+constant Forecaster = ImageSampling(mode = "on")
+constant Guided = ImageSampling(guidance = 3)
+constant Latent = ImageSpectrum.Latent
+constant Words = ImageSpectrum.Words
+constant Unstepped = Solver(1, (0.75, 0), Latent)
+constant ms = " ms"
+Guid(positive Numbers, negative Numbers) Numbers
+	ImageSampling(guidance = 3).Guid((2, 4), (1, 2)) is (4, 8)
+	ImageSampling.Guid((2, 4), List(Number)) is (2, 4)
+	if guidance is 1
+		return positive
+	for positive.Length
+		negative(index) + guidance * (positive(index) - negative(index))
+Sample(moss Moss, noise Numbers, context Numbers, label Text, empty = List(Number), stepNoises = List(Number)) Numbers slow
+	text = EmbedText(moss, context)
+	negative = guidance is 1 then text else EmbedText(moss, empty.Length > 0 then empty else context * 0)
+	rotation = moss.Rotation(noise, text, width)
+	other = guidance is 1 or empty.Length is 0 then rotation else moss.Rotation(noise, negative, width)
+	Loop(moss, noise, (text, negative), (rotation, other), label, stepNoises)
+EmbedText(moss Moss, context Numbers) Numbers native
+	ImageSampling.EmbedText(Moss.Tiny, Moss.Context)(0).IsNearlyEqual(0.0557, 0.02)
+	moss.TextEmbedded(context, context.Length / moss.textProjection.weights.First.Length)
+Loop(moss Moss, noise Numbers, texts List(Numbers), rotations List(Numbers), label Text, stepNoises = List(Number)) Numbers slow
+	mutable state = Solver(sampler, Euler(steps, 5).ScheduleSampler(scheduler, sampler), noise)
+	mutable positive = State
+	mutable unconditional = State
+	mutable seen = StepTimes.Timed.Started
+	for steps
+		positive = positive.Advanced(moss, state.latent, state.sigmas(index), texts(0), rotations(0), index)
+		unconditional = Uncondition(unconditional, moss, state, texts(1), rotations(1), index)
+		state = Next(state, positive.output, unconditional.output, index, stepNoises)
+		seen = Note(seen, index, state.latent, positive.output, state.sigmas(index + 1))
+	End(label, seen, positive, state.latent)
+Next(solver Solver, positive Numbers, negative Numbers, step Number, stepNoises Numbers) Solver
+	ImageSampling.Next(Solver.Toy, (0.25, -1.25), (9, 9), 0, List(Number)) is Solver.First
+	Guided.Next(Solver.Toy, (0.5, -1), (0.625, -0.875), 0, List(Number)) is Solver.First
+	ImageSampling.Next(Solver(Solver.Toy, kind = 3), (0.25, -1.25), (0, 0), 0, (0.5, -1, 7, 7)) is Solver.Ancestor
+	ImageSampling.Next(Solver.Ancestor, (1, 1), (0, 0), 1, (9, 9, 1, -1)) is Solver.Ancestor.Stepped((1, 1), 1, 0, (1, -1))
+	ImageSampling.Next(Solver.Ancestor, (1, 1), (0, 0), 1, (0.5, -1, 2)) is Solver.Ancestor.Stepped((1, 1), 1)
+	size = solver.latent.Length
+	noise = stepNoises.Length >= (step + 1) * size then stepNoises.Slice(step * size, size) else List(Number)
+	solver.Stepped(Guid(positive, negative), step, 0, noise)
+End(label Text, seen StepTimes, positive ImageSpectrum, latent Numbers) Numbers slow
+	elapsed = (preview is "" then Process.Elapsed else seen.times.Last) - seen.times.First - seen.Paused
+	logger.Log(Summary(label, elapsed, positive))
+	latent
+Note(seen StepTimes, step Number, latent Numbers, output Numbers, sigma Number) StepTimes slow
+	ImageSampling.Note(StepTimes.Timed, 0, (1, 2), (1, 2), 0).logged >= 2
+	if preview is ""
+		next = seen.Stepped
+		return StepTimes(next, logged = LogStep(next, step + 1 >= steps))
+	ReportProgress(seen, step, latent, output, sigma)
+LogStep(seen StepTimes, waiting Boolean) Number slow
+	ImageSampling.LogStep(StepTimes.Timed, true) is 2
+	mutable count = seen.logged
+	for as long as count < seen.times.Length - 1 and (waiting or seen.IsDone(count))
+		if seen.IsDone(count)
+			logger.Log(Progress(count, seen.Took(count), seen.Average(count)))
+			count = count + 1
+		else
+			Process.Wait(StepTimes.Pause)
+	count
+ReportProgress(seen StepTimes, step Number, latent Numbers, output Numbers, sigma Number) StepTimes slow
+	GpuMemory.Finish
+	now = Process.Elapsed
+	logger.Log(Progress(step, now - seen.times.Last, (now - seen.times.First - seen.Paused) / (step + 1)))
+	if preview is "" or IsPreviewing(step, now - seen.times.Last) is false
+		return StepTimes(seen, times = seen.times + now)
+	pixels = previewer.Preview(Denoise(latent, output, sigma), width)
+	part = preview + ".part"
+	ImageCodec.SaveJpeg(part, pixels, previewer.Shrunk(2 * width) * 8, ImageBatch.JpegQuality)
+	if File(preview).Exists
+		File(preview).Delete
+	File(part).Rename(preview)
+	done = Process.Elapsed
+	StepTimes(seen, times = seen.times + done, Paused = seen.Paused + done - now)
+IsPreviewing(step Number, took = Shown) Boolean
+	ImageSampling.IsPreviewing(0, 0.1) and ImageSampling.IsPreviewing(4, 0.1)
+	ImageSampling.IsPreviewing(1, 0.1) is false and ImageSampling.IsPreviewing(5, 0.1) is false
+	ImageSampling.IsPreviewing(6, 0.1) and ImageSampling(finale = true).IsPreviewing(7, 0.1)
+	ImageSampling.IsPreviewing(1) and ImageSampling.IsPreviewing(6, 2)
+	ImageSampling.IsPreviewing(7) is false and ImageSampling.IsPreviewing(7, 0.1) is false
+	ImageSampling(steps = 4).IsPreviewing(2, 0.1) and ImageSampling(steps = 4).IsPreviewing(3, 0.1) is false
+	ImageSampling(steps = 2).IsPreviewing(0, 0.1) and ImageSampling(steps = 2).IsPreviewing(1, 0.1) is false
+	early = took >= Shown or step is 0 or step is (steps / 2).Floor or step is steps - 2
+	step >= steps - 1 then finale else early
+Progress(step Number, last Number, average Number) Text
+	ImageSampling.Progress(2, 0.1514, 0.1496) is "Step 3/8 in 151 ms, average 150 ms"
+	"Step " + (step + 1) + "/" + steps + " in " + (last * 1000).Round + " ms, average " + (average * 1000).Round + ms
+Summary(label Text, seconds Number, state ImageSpectrum) Text
+	ImageSampling.Summary("Image 1/3 M1.jpg", 2.9774, ImageSpectrum.Tiny) is "Image 1/3 M1.jpg sampled in 2977 ms"
+	ImageSampling.Summary("A", 1, Forecasting) is "A sampled in 1000 ms, 3 of 8 steps forecast"
+	ImageSampling.Summary("A", 1, Spanned) is "A sampled in 1000 ms, layers 6-36 reused in 2 steps"
+	forecast = state.forecasts > 0 then ", " + state.forecasts + " of " + steps + " steps forecast" else ""
+	layers = ", layers " + state.span.first + "-" + state.span.last + " reused in " + state.span.reused + " steps"
+	label + " sampled in " + (seconds * 1000).Round + ms + forecast + (state.span.reused > 0 then layers else "")
+Uncondition(state ImageSpectrum, moss Moss, solver Solver, text Numbers, rotation Numbers, step Number) ImageSpectrum native
+	plain.Uncondition(ImageSpectrum.Tiny, Moss.Tiny, Unstepped, Words, ImageBlock.Rotation, 0) is ImageSpectrum.Tiny
+	Guided.Uncondition(ImageSpectrum.Tiny, Moss.Tiny, Unstepped, Words, ImageBlock.Rotation, 0).output.Length is 256
+	guidance is 1 then state else state.Advanced(moss, solver.latent, solver.sigmas(step), text, rotation, step)
+State ImageSpectrum
+	ImageSampling(warmup = 3).State.history.fit.degree is 2
+	ImageSampling(warmup = 2).State.history.fit.degree is 1
+	ImageSampling(warmup = 8).State.history.fit.degree is 4
+	ImageSpectrum(ImageSpectrum.Configured(width, mode, steps, warmup, period, (warmup - 1).Clamp(1, 4)), span = span)
+Denoise(latent Numbers, output Numbers, sigma Number) Float32s
+	ImageSampling.Denoise((1, 2), (2, 2), 0.5) is (0, 1)
+	for latent
+		value - sigma * output(index)

@@ -2,6 +2,7 @@ has file Text
 has arguments Texts
 constant Sample = H3Commands("tinyh3commands.txt", ("--models", "."))
 constant Sized = "--length 5 --width 32 --height 32"
+constant command = "Command "
 IsCompleted Boolean slow
 	lines = Lines
 	if lines.Length is 0
@@ -46,11 +47,11 @@ Problem(batches List(H3Batch)) Text slow
 	for batches
 		problem = H3Inputs(value.options).Problem
 		if problem is not ""
-			return "Command " + (index + 1) + ": " + problem
+			return command + (index + 1) + ": " + problem
 	""
 Plan(batches List(H3Batch)) List(H3Plan) slow
 	for batches
-		logger.Log("Command " + (index + 1) + "/" + batches.Length + ": " + Text.Combine(value.commandLine, " "))
+		logger.Log(command + (index + 1) + "/" + batches.Length + ": " + Text.Combine(value.commandLine, " "))
 		value.Planned
 Encode(plans List(H3Plan)) Number slow
 	mutable keys = List(Text)
@@ -108,7 +109,7 @@ SampledWith(plans List(H3Plan), model Text) Number slow
 	mutable videos = 0
 	for plans
 		if Model(value) is model
-			logger.Log("Command " + (index + 1) + "/" + plans.Length)
+			logger.Log(command + (index + 1) + "/" + plans.Length)
 			latents = H3Artifacts(value.batch.options).Latents(value.seeds.Length, Prefix(index))
 			value.batch.RunSampling(h3, refiner, value, H3Artifacts(value.batch.options).Read(value.paths), latents, videos is 0)
 			videos = videos + value.seeds.Length
@@ -122,7 +123,7 @@ Decode(plans List(H3Plan)) None slow
 		wanted = (options.files.Decoder, options.files.Sound)
 		decodings = wanted is vaes then decodings else H3Sampling.Decoding(List(H3Decoding), wanted)
 		vaes = wanted
-		logger.Log("Command " + (index + 1) + "/" + plans.Length)
+		logger.Log(command + (index + 1) + "/" + plans.Length)
 		latents = H3Artifacts(options).Latents(value.seeds.Length, Prefix(index))
 		value.batch.DecodedWith(decodings.First, latents, value.images)
 Prefix(index Number) Text

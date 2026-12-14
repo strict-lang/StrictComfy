@@ -30,6 +30,8 @@ constant StampFile = "obj/stamptest" + Resident.Stamp
 constant FreeFile = "obj/stamptest" + Resident.Free
 constant Vanishing = Backend(Resident("obj/stampgone"), "H3Video", Nowhere)
 constant GoneFile = "obj/stampgone" + Resident.Stamp
+constant objRoute = "/obj"
+constant exit = "exit"
 IsServing(arguments Texts) Boolean
 	Backend.IsServing(List(Text))
 	Backend.IsServing(("--prompt", "a.txt"))
@@ -93,7 +95,7 @@ IsGone Boolean slow
 	stamped = ((read is Error then List(Text) else read) + "").First
 	stamped is not "" and Forwarding(resident.root).IsDead(stamped to Number)
 Cleared Number slow
-	objects = resident.root + "/obj"
+	objects = resident.root + objRoute
 	forwarding = Forwarding(resident.root)
 	killed = forwarding.Killed
 	forwarding.Keep(objects, Forwarding.Output)
@@ -129,7 +131,7 @@ Opened Number slow
 IsRooted Boolean slow
 	Sample.IsRooted
 	parent = Path(resident.root).PathOnly.text
-	objects = resident.root + "/obj"
+	objects = resident.root + objRoute
 	if Directory.Exists(parent) is false
 		Directory.Create(parent)
 	if Directory.Exists(resident.root) is false
@@ -173,11 +175,11 @@ IsUnpressed(isBusy = false) Boolean slow
 	reply = Coordinator(coordinator).Send("holding\t0\t" + GpuMemory.Held)
 	if reply is "free"
 		GpuMemory.Yield
-	reply is not "exit"
+	reply is not exit
 IsFreed(request Text, isGone = true) Boolean slow
 	Sample.IsFreed("broken")
 	Sample.IsFreed("broken", false) is false
 	if isGone
 		GpuMemory.Yield
 	resident.FreePort(request)
-	Coordinator(coordinator).Send("done") is "exit" or isGone
+	Coordinator(coordinator).Send("done") is exit or isGone

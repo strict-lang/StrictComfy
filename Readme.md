@@ -112,7 +112,7 @@ StrictGen.exe
 
 **H3Image** makes images with MiniMax H3 Image and with `--image` edits that image: the prompt is the edit instruction and can call the image `<Picture 1>`. It needs `diffusion_models/minimax_h3_image_pruned_int8_convrot.safetensors` and `vae/minimax_h3_image_vae_fp16.safetensors` of ComfyUI's H3 Image templates and the same text encoder as H3Video. The default is 6 steps at 2048x2048, or the edited image's size with its short side between 1024 and 2048; `--width`, `--height`, `--steps`, `--count`, `--seed` and `--lora` change that. `--vae` picks the decoder: the H3 Image VAE (default), `p-h3-image_vae_int8_convrot.safetensors` (cleaner faces, slower) or `taeh3.safetensors` (draft). Images are saved as .jpg unless `--output` ends with .png.
 
-**StrictGen** serves a local browser page (`http://localhost:8001`, `--port` changes it) for Moss Image, H3 Video, H3 Video Extend, H3 Image to Video and H3 Image, with live step previews, time and token budget estimates, a run queue and automatic discovery of other StrictGen PCs on the local network. `StrictGen.exe stop` ends it and the running backends.
+**StrictGen** serves a local browser page (`http://localhost:8001`, `--port` changes it) for Moss Image, H3 Video, H3 Video Extend, H3 Image to Video and H3 Image, with live step previews, time and token budget estimates, a run queue and automatic discovery of other StrictGen PCs on the local network. `StrictGen.exe stop` ends it and the running backends. Current source builds produce `MediaGenerator.exe`, which takes the same arguments.
 
 ### Backends and memory
 
@@ -132,9 +132,9 @@ With [Strict](https://github.com/strict-lang/Strict) on the PATH, in this folder
 strict build MossImage windows
 strict build H3Video windows
 strict build H3Image windows
-strict build StrictGen windows
+strict build MediaGenerator windows
 ```
 
-and the same with `linux` for the Linux programs. The programs are in this folder, the types they use in the packages `Shared`, `Moss`, `H3`, `Video` and `Image` ([Packages.md](Packages.md)).
+and the same with `linux` for the Linux programs. When distributing the dashboard, place `MediaGenerator.shell.html` beside the executable. The programs are in this folder, the types they use in the packages `Shared`, `Moss`, `H3`, `Video` and `Image` ([Packages.md](Packages.md)).
 
 Tests: `python test_generate.py` with ComfyUI's Python, `strict test MossImage.strict`, `strict check .`

@@ -1,0 +1,130 @@
+has options ImageOptions
+has prompted = ""
+constant JpegQuality = 85
+constant Sample = ImageBatch(ImageOptions.Parsed(("--models", ".", "--steps", "20", "--model", "tinymodels/tinymoss.safetensors")))
+constant Workflowed = ImageBatch(ImageOptions.Parsed(("--models", ".", "--workflow", "tinymossworkflow.json")))
+constant Previewing = ImageBatch(ImageOptions.Parsed(("--preview", "p.jpg")))
+constant CutWorkflow = ImageBatch(ImageOptions.Parsed(("--workflow", "obj/batchcutworkflow.json")))
+constant Prompted = ("--models", ".", "--prompt", "a cat")
+constant ExamplePerson = "closeup of a {young|24 year old|35 year old|middle-aged|elderly} {asian|european|african|american|} {woman|man} "
+constant ExampleStreet = "walking with friends on a busy street in {New York|Hollywood|Miami|Tokyo|Paris|London|Seoul} at {noon|dusk|night}, candid street photo"
+constant Example = ExamplePerson + ExampleStreet
+constant Template = "<|im_start|>user\n{prompt}<|im_end|>\n<|im_start|>assistant\n<think>\n"
+constant modelLanguageModel = "model.language_model."
+constant imageKey = "Image"
+constant ms = " ms"
+Templated Text slow
+	ImageBatch(ImageOptions(prompt = "missing.txt")).Templated is Error("FileNotFound:missing.txt")
+	if options.prompt is "prompt.txt" and File(options.prompt).Exists is false
+		return Example
+	PromptBatch(imageKey).Template(options.prompt)
+Contexts(prompts Texts) List(Numbers) slow
+	before = Process.Elapsed
+	ids = Tokenize(Tokenizer, prompts)
+	encoder = Encoder(Pick(ids))
+	logger.Log("Text encoder loaded in " + (Process.Elapsed - before).Round(1) + " s")
+	Encode(encoder, ids, prompts)
+Encode(encoder Qwen3, ids List(Numbers), prompts Texts) List(Numbers) slow
+	for ids
+		shown = prompts(index) is "" then "(empty negative prompt)" else prompts(index)
+		logger.Log("Encoded prompt " + (index + 1) + "/" + prompts.Length + ": " + shown)
+		raw = encoder.Prefilled(value, 0).hidden
+		Qwen3Block.Normalize(raw, 0, raw.Length, encoder.norm)
+Tokenizer Gpt2Tokens slow
+	Gpt2Tokens.Folder(options.files.Tokenizer)
+Tokenize(tokens Gpt2Tokens, prompts Texts) List(Numbers) slow
+	for prompts
+		tokens.Encode(Template.Replace("{prompt}", value))
+Pick(ids List(Numbers)) Numbers
+	Sample.Pick(((1, 2), (3, 4))) is (1, 2, 3, 4)
+	mutable picked = List(Number)
+	for ids
+		picked = picked + value
+	picked
+Encoder(picked Numbers) Qwen3 slow
+	path = options.files.Encoder
+	logger.Log("Loading text encoder " + ModelFiles("").Describe(path) + " from disk into memory")
+	loading = QwenSafetensors(Safetensors(path, 32, modelLanguageModel), 64, 256, 1, "Loading text encoder")
+	path.EndsWith(".gguf") then Qwen3.Loaded(path, 4, false) else loading.Load(10000000, picked)
+Reword(encoder Qwen3, picked Numbers) Qwen3 slow
+	Qwen3(encoder, tokens = Safetensors(options.files.Encoder, 32, modelLanguageModel).Host("embed_tokens", picked))
+Images(kept ImageResident, seeds Numbers, prompts Texts, contexts List(Numbers), empty = List(Number)) Number slow
+	outputs = PromptBatch(imageKey).Outputs(options.output, seeds.Length)
+	ImageRun(value, kept, Preview(options.Sampling, kept.previewers), seeds, prompts, contexts, outputs, empty).Images
+Loading(loras Text) Text slow
+	Sample.Loading("") is "Loading Moss from tinymodels/tinymoss.safetensors"
+	Sample.Loading("a=1;b=0.5").EndsWith("tinymoss.safetensors and merging the LoRAs a=1, b=0.5 into it")
+	merging = loras is "" then "" else " and merging the LoRAs " + loras.Replace(";", ", ") + " into it"
+	"Loading Moss from " + options.files.Checkpoint + merging
+Decode(kept ImageResident, latents List(Numbers), seeds Numbers, prompts Texts, outputs Texts) Texts slow
+	logger.Log("Decoding with " + kept.decoderFile)
+	batch = ImageBatch(options, prompted)
+	if kept.taefs.Length is 1
+		return ImageDecoding(batch, kept.taefs.First).Save(latents, seeds, prompts, outputs)
+	ImageDecoding(batch, kept.fluxes.First).Save(latents, seeds, prompts, outputs)
+Preview(sampling ImageSampling, previewers List(Taef2Decoder)) ImageSampling
+	Sample.Preview(Sample.options.Sampling, List(Taef2Decoder)).preview is ""
+	Sample.Preview(Sample.options.Sampling, List(Taef2Decoder) + Taef2Decoder.None).preview is ""
+	Previewing.Preview(Sample.options.Sampling, List(Taef2Decoder)).preview is ""
+	Previewing.Preview(Sample.options.Sampling, List(Taef2Decoder) + Taef2Decoder.None).preview is "p.jpg"
+	if options.preview is "" or previewers.Length is 0
+		return sampling
+	ImageSampling(sampling, preview = options.preview, previewer = previewers.First)
+RunSampling(moss Moss, sampling ImageSampling, seed Number, context Numbers, label Text, empty = List(Number)) Numbers slow
+	noise = MersenneTwister.Seeded(seed).Normals(128 * options.height / 16 * options.width / 16)
+	noisySteps = sampling.sampler is in (2, 3, 4, 6) then sampling.steps - 1 else 0
+	stepNoises = noisySteps > 0 then MersenneTwister.Seeded(seed + 1).Normals(noisySteps * noise.Length) else List(Number)
+	sampling.Sample(moss, noise, context, label, empty, stepNoises)
+Save(image Numbers, started Number, seed Number, prompt Text, planned Text, decoding = 0) Text slow
+	path = PromptBatch(imageKey).Saving(planned, options.output)
+	if path.EndsWith(".png")
+		ImageCodec.SavePng(path, Rgba(image), options.width)
+	else
+		ImageCodec.SaveJpeg(path, image, options.width, JpegQuality)
+	if options.JsonOutput
+		File(path + ".json").Write(List(Text) + Describe(seed, prompt))
+	decoded = decoding > 0 then ", decoded in " + (decoding * 1000).Round + ms else ""
+	logger.Log("Saved " + path + " in " + ((Process.Elapsed - started) * 1000).Round + ms + decoded)
+	path
+Rgba(rgb Numbers) Numbers
+	Sample.Rgba((0.2, 0.4, 0.6)) is (0.2, 0.4, 0.6, 1)
+	Sample.Rgba((0.1, 0.2, 0.3, 0.4, 0.5, 0.6)) is (0.1, 0.2, 0.3, 1, 0.4, 0.5, 0.6, 1)
+	for rgb.Length / 3 * 4
+		channel = index % 4
+		channel is 3 then 1 else rgb((index / 4).Floor * 3 + channel)
+Describe(seed Number, prompt Text) Text slow
+	Sample.Describe(5, "a \"b\"").StartsWith("{\"seed\": 5, \"prompt\": \"a \\\"b\\\"\", ")
+	sampling = options.Sampling
+	settings = ", \"steps\": " + sampling.steps + ", \"guidance\": " + sampling.guidance + ", \"spectrum\": "
+	described = "{\"seed\": " + seed + ", \"prompt\": " + prompt.Code + settings + sampling.mode.Code
+	described + ", \"model\": " + options.files.Checkpoint.Code + ", \"loras\": " + options.Loras.Code + "}"
+Expanded(arguments Texts) ImageBatch slow
+	Sample.Expanded(List(Text)).prompted is "" and Workflowed.Expanded(Prompted).prompted is ""
+	Workflowed.Expanded(("--models", ".", "--count", "3")).options.count is 3
+	Workflowed.Expanded(("--models", ".")).prompted is "a {red|blue} fox"
+	File("obj/batchcutworkflow.json").Write("{\"nodes\": [{\"id\": 1") is not Error
+	logger.Capture(true) is ""
+	CutWorkflow.Expanded(List(Text)) is Error("JsonNotValid: obj/batchcutworkflow.json")
+	logger.Capture(false).IndexOf("Workflow settings") is -1
+	if options.files.workflow is ""
+		return ImageBatch(Noted)
+	graph = ComfyGraph.Read(options.files.Workflow, ImageWorkflow.Known)
+	workflow = ImageWorkflow(graph, ModelFiles(options.files.models).ComfyUI)
+	settings = workflow.Arguments
+	logger.Log("Workflow settings: " + Text.Combine(settings, " "))
+	logger.Log("Skipped nodes (not needed or unsupported): " + Text.Combine(graph.Skipped, ", "))
+	prompt = "--prompt" is in arguments then "" else workflow.Prompt
+	ImageBatch(ImageBatch(ImageOptions.Parsed(settings + arguments)).Noted, prompt)
+Noted ImageOptions
+	logger.Capture(true) is ""
+	Sample.Noted.width is 704
+	logger.Capture(false).IndexOf("Moss size") is -1 and logger.Capture(true) is ""
+	ImageBatch(ImageOptions.Parsed(("--width", "720"))).Noted.width is 704
+	logger.Capture(false).IndexOf("Moss size 720x1280 changed to 704x1280") >= 0 and logger.Capture(true) is ""
+	ImageBatch(ImageOptions.Parsed(("--height", "500"))).Noted.height is 480
+	logger.Capture(false).IndexOf("Moss size 704x500 changed to 704x480") >= 0
+	fitted = options.Fitted
+	if fitted.width is options.width and fitted.height is options.height
+		return fitted
+	logger.Log("Moss size " + options.width + "x" + options.height + " changed to " + fitted.width + "x" + fitted.height)
+	fitted

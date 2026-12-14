@@ -1,0 +1,91 @@
+has firstNorm Numbers
+has secondNorm Numbers
+has attention Batch
+has output Batch
+has up Batch
+has down Batch
+has firstScale Numbers
+has secondScale Numbers
+has rotated Boolean
+has half Number = 24
+constant Model = Safetensors("tinymodels/tinyh3vae.safetensors")
+constant Tiny = DecodeLayer.Loaded(Model, "decoder.transformer_blocks.0.")
+constant Decoding = Rope(64, 24)
+constant Ones = Decoding.Even(1)
+constant Roots = Decoding.Even(2.SquareRoot)
+Loaded(model Safetensors, prefix Text, pairs = 24, bits = 32) DecodeLayer slow
+	Tiny.rotated is false
+	rows = Safetensors(model.path, 32, model.prefix + prefix)
+	first = rows.Values("norm1.weight")
+	second = rows.Values("norm2.weight")
+	attended = Interleave(Projection(rows, "attn.to_qkv", bits))
+	projected = Projection(rows, "attn.to_out", bits)
+	raised = Projection(rows, "ff.w1", bits)
+	lowered = Projection(rows, "ff.w2", bits)
+	quantized = rows.Entry("attn.to_qkv.comfy_quant") is not ""
+	scaled = rows.Values("scale1")
+	DecodeLayer(first, second, attended, projected, raised, lowered, scaled, rows.Values("scale2"), quantized, pairs)
+Projection(rows Safetensors, name Text, bits = 32) Batch slow
+	Tiny.Projection(Safetensors(Model.path, 32, "decoder.transformer_blocks.0."), "ff.w2").weights.Length is 256
+	Tiny.Projection(Safetensors(Model.path, 32, "decoder.transformer_blocks.0."), "ff.w2", 8).weights.Length is 256
+	Batch(VideoBlock.Projection(Safetensors(rows.path, bits, rows.prefix), name), rows.Values(name + ".bias"))
+Interleave(batch Batch) Batch slow
+	Tiny.attention.biases(64) is Model.Values("decoder.transformer_blocks.0.attn.to_qkv.bias")(192)
+	order = Order(batch.weights.Length)
+	Batch(Rows(batch, order), Biases(batch, order))
+Order(count Number) Numbers slow
+	Tiny.Order(384)(64) is 192
+	Tiny.Order(384)(128) is 64
+	Tiny.Order(384)(200) is 264
+	third = count / 3
+	for count
+		within = index % third
+		(within / Decoding.head).Floor * 3 * Decoding.head + (index / third).Floor * Decoding.head + within % Decoding.head
+Rows(batch Batch, order Numbers) List(Numbers) slow
+	Tiny.Rows(Batch(((1), (2)), (0, 0)), (1, 0)) is ((2), (1))
+	for order
+		batch.weights(value)
+Biases(batch Batch, order Numbers) Numbers slow
+	Tiny.Biases(Batch(((1), (2)), (3, 4)), (1, 0)) is (4, 3)
+	for order
+		batch.biases(value)
+Output(input Numbers, rotation Numbers) Numbers native
+	Tiny.Output(FrameDecoder.Embedding, FrameDecoder.Turning).Length is 8448
+	attended = Scale(input, Attend(VideoBlock.Normalize(input, firstNorm), rotation), firstScale)
+	Scale(attended, Fed(VideoBlock.Normalize(attended, secondNorm)), secondScale)
+Attend(normed Numbers, rotation Numbers) Numbers native
+	Tiny.Attend(FrameDecoder.Embedding, FrameDecoder.Turning).Length is 8448
+	combined = Project(attention, normed)
+	width = combined.Length / (rotation.Length / 2 / Decoding.head) / 3
+	queries = Rotate(combined, 0, width, rotation, Roots)
+	keys = Rotate(combined, width, width, rotation, Ones)
+	values = Widen(Batch.Columns(combined, 3 * width, 2 * width, width), 1)
+	heads = width / Decoding.head
+	eights = Attention(queries, keys, values, heads, heads, 2 * Decoding.head, 1, false, 0, 0, true)
+	Project(output, Narrow(eights.Merged))
+Rotate(combined Numbers, start Number, width Number, rotation Numbers, weights Numbers) BFloat16s slow
+	Tiny.Rotate(Layer.Zeros(64) + 1 + Layer.Zeros(127), 0, 64, FrameDecoder.Turning, Ones)(127) is 0
+	Tiny.Rotate(Layer.Zeros(64) + 1 + Layer.Zeros(127), 64, 64, FrameDecoder.Turning, Roots).Length is 128
+	RopeRotated(combined, start, width, weights, rotation, half, 2 * Decoding.head, VideoBlock.Epsilon).Rotated
+Widen(numbers Numbers, factor Number) Numbers slow
+	Tiny.Widen(Layer.Zeros(63) + 1, 2)(63) is 2
+	Tiny.Widen(Layer.Zeros(64), 1).Length is 128
+	wide = 2 * Decoding.head
+	for numbers.Length * 2
+		column = index % wide
+		column < Decoding.head then numbers((index / wide).Floor * Decoding.head + column) * factor else 0
+Narrow(numbers Numbers) Numbers slow
+	Tiny.Narrow(Layer.Zeros(64) + 1 + Layer.Zeros(63))(0) is 0
+	Tiny.Narrow(Layer.Zeros(128)).Length is 64
+	for numbers.Length / 2
+		numbers((index / Decoding.head).Floor * 2 * Decoding.head + index % Decoding.head)
+Fed(normed Numbers) Numbers native
+	Tiny.Fed(FrameDecoder.Embedding).Length is 8448
+	Project(down, VideoBlock.Activate(Project(up, normed), down.weights.First.Length))
+Scale(input Numbers, update Numbers, scale Numbers) Numbers slow
+	Tiny.Scale((1, 2), (3, 4), (2, 0.5)) is (7, 4)
+	for input.Length
+		input(index) + update(index) * scale(index % scale.Length)
+Project(batch Batch, input Numbers) Numbers slow
+	Tiny.Project(Batch(((1, 2), (3, 4)), (1, 0)), (1, 1)) is (4, 7)
+	rotated then batch.Sums(Convrot(input).Rotated) else batch.Sums(input)

@@ -6,16 +6,17 @@ constant Label = "Picture #: "
 constant Reference = 42
 constant Tiny = H3ImageJob(H3ImageOptions.Parsed(("--models", ".", "--width", "64", "--height", "64", "--steps", "2")))
 constant Edit = H3ImageJob(H3ImageOptions.Parsed(("--image", "tinyframe.png")))
+constant errorKey = "Error: "
 Missing Text slow
 	Tiny.Missing.EndsWith("FileNotFound:" + H3ImageOptions.Base)
 	checkpoint = options.Checkpoint
 	decoder = options.Decoder
 	encoder = options.Encoder
 	if checkpoint is Error
-		return (checkpoint to Text).Lines.First.Replace("Error: ", "")
+		return (checkpoint to Text).Lines.First.Replace(errorKey, "")
 	if decoder is Error
-		return (decoder to Text).Lines.First.Replace("Error: ", "")
-	encoder is Error then (encoder to Text).Lines.First.Replace("Error: ", "") else ""
+		return (decoder to Text).Lines.First.Replace(errorKey, "")
+	encoder is Error then (encoder to Text).Lines.First.Replace(errorKey, "") else ""
 Encode(arguments Texts) Number slow
 	paths = arguments(1).Split(";")
 	jobs = H3Encoding(List(Text)).Jobs(paths)
@@ -59,13 +60,13 @@ Original Numbers slow
 	H3ImageJob(Edit.options, (4, 8)).Original is (4, 8)
 	Edit.Original is (2, 4)
 	measured.Length is 2 then measured else options.Original
-UseReference(picture H3Picture) List(Numbers) slow
-	Tiny.UseReference(H3Picture.Tiny).Length is 0
+UseReference(picture PictureEncoding) List(Numbers) slow
+	Tiny.UseReference(PictureEncoding.Tiny).Length is 0
 	size = Pictured
 	if size.Length is 0
 		return List(Numbers)
 	logger.Log("Encoding " + options.image + " at " + size(1) * 16 + "x" + size(0) * 16 + " with the H3 Image VAE")
-	noise = MersenneTwister.Seeded(Reference).Normals(H3Format.Channels * size(0) * size(1))
+	noise = MersenneTwister.Seeded(Reference).Normals(VideoSpec.Channels * size(0) * size(1))
 	pixels = (size(0) * 16, size(1) * 16)
 	List(Numbers) + picture.Encode(picture.Frame(options.image, pixels, false), pixels, noise)
 Sample(loaded H3ImageResident, contexts List(Safetensors), paths Texts, seeds Numbers) List(Numbers) slow
@@ -87,7 +88,7 @@ Generate(model H3ImageModel, text Numbers, tags Numbers, seed Number, references
 	conditions = model.Condition(references, layout, seed)
 	sigmas = model.Sigmas(options.steps)
 	completion = Completion("Sampling", options.steps, Process.Elapsed)
-	mutable solver = Solver(0, sigmas, MersenneTwister.Seeded(seed).Normals(H3Format.Channels * layout.Patches * 4))
+	mutable solver = Solver(0, sigmas, MersenneTwister.Seeded(seed).Normals(VideoSpec.Channels * layout.Patches * 4))
 	for options.steps
 		completion.Report(index)
 		output = model.Output(solver.latent, sigmas(index), sigmas(index + 1), text, layout, conditions)
@@ -107,9 +108,9 @@ Write(path Text, pixels Numbers, size Numbers)
 	Tiny.Write("artifacts/H3ImageTest.png", (0, 1, 0.5, 0.25, 0, 1), (1, 2)) is not Error
 	interleaved = Interleave(pixels, size(0) * size(1))
 	if path.Lower.EndsWith(".png")
-		ImageCodec.SavePng(path, MossBatch.Sample.Rgba(interleaved), size(1))
+		ImageCodec.SavePng(path, ImageBatch.Sample.Rgba(interleaved), size(1))
 	else
-		ImageCodec.SaveJpeg(path, interleaved, size(1), MossBatch.JpegQuality)
+		ImageCodec.SaveJpeg(path, interleaved, size(1), ImageBatch.JpegQuality)
 Interleave(pixels Numbers, plane Number) Numbers
 	Tiny.Interleave((1, 2, 3, 4, 5, 6), 2) is (1, 3, 5, 2, 4, 6)
 	for pixels.Length

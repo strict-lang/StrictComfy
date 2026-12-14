@@ -4,6 +4,8 @@ constant ActivationRoom = 65536
 constant PromptTip = " (--prompt expects a .txt file or folder)"
 constant QualityChoices = "--quality must be best, fast, faster, fastest4steps or fastest2steps"
 constant Sample = H3Client("artifacts/h3test", Backend.Nowhere)
+constant videoProgram = "H3Video"
+constant errorKey = "Error: "
 Run(given Texts) Number slow
 	if given is (Backend.Serving)
 		return H3Server(Backended).Served
@@ -21,7 +23,7 @@ Run(given Texts) Number slow
 	forwarded >= 0 then forwarded else (H3Batch(H3Options.Parsed(rest)).Expanded(rest).IsCompleted then 0 else 2)
 Backended Backend
 	Sample.Backended.name is "H3Video"
-	Backend(Resident(root), "H3Video", coordinator)
+	Backend(Resident(root), videoProgram, coordinator)
 Ask(arguments Texts, forced Boolean) Text slow
 	Sample.Ask(List(Text), false).StartsWith("need\tH3Video\t")
 	Use(arguments, forced).Needed
@@ -60,10 +62,10 @@ Use(arguments Texts, forced Boolean) MachineUse slow
 	options = Options(arguments)
 	files = options.files
 	bytes = (File(files.Checkpoint).Length, File(files.Encoder).Length)
-	MachineUse.Models("H3Video", bytes(0), bytes(1), Backend.EncoderGrowth, forced, MinimumVram(options))
+	MachineUse.Models(videoProgram, bytes(0), bytes(1), Backend.EncoderGrowth, forced, MinimumVram(options))
 MinimumVram(options H3Options) Number slow
 	Sample.MinimumVram(H3Resident.Sized).Clamp(0, ActivationRoom) > 0
-	block = (File(options.files.Checkpoint).Length / H3Format.Blocks).Ceiling
+	block = (File(options.files.Checkpoint).Length / VideoSpec.Blocks).Ceiling
 	vae = File(options.files.Decoder).Length + File(options.files.Sound).Length + H3Files.DecodeRoom
 	block + H3Inputs(options).Tokens * ActivationRoom + vae
 Validate(arguments Texts, isLocal Boolean) Text slow
@@ -78,7 +80,7 @@ Validate(arguments Texts, isLocal Boolean) Text slow
 	if options.files.workflow is not ""
 		wf = ComfyGraph.Read(options.files.Workflow, H3Workflow.Known)
 		if wf is Error
-			return (wf to Text).Lines.First.Replace("Error: ", "")
+			return (wf to Text).Lines.First.Replace(errorKey, "")
 		return "--prompt" is in arguments then MissingPrompt(H3Inputs(options)) else ""
 	inputs = H3Inputs(options)
 	problem = inputs.Problem is "" then MissingPrompt(inputs) else inputs.Problem
@@ -92,9 +94,7 @@ MissingFiles(options H3Options) Text slow
 	loras = H3Turbo(options).Loras
 	early = ckpt is Error then ckpt to Text else (decoder is Error then decoder to Text else "")
 	problem = early + (encoder is Error then encoder to Text else (loras is Error then loras to Text else ""))
-	if problem is ""
-		return ""
-	problem.Lines.First.Replace("Error: ", "").Replace("FileNotFound:", "Model file not found: ")
+	problem is "" then "" else problem.Lines.First.Replace(errorKey, "").Replace("FileNotFound:", "Model file not found: ")
 MissingPrompt(inputs H3Inputs) Text slow
 	Sample.MissingPrompt(H3Inputs(H3Options.Parsed(("--prompt", "Video/H3Client.strict")))) is ""
 	Sample.MissingPrompt(H3Inputs(H3Options.Parsed(("--prompt", "a red fox")))).EndsWith(PromptTip)
@@ -109,7 +109,7 @@ Unparse(arguments Texts) Text
 	Sample.Unparse(("--colour", "red")) is "--colour is not an option of H3Video, see H3Video --help"
 	Sample.Unparse(("--count", "many")) is "--count many must be a number"
 	parsed = H3Options.Parsed(arguments)
-	parsed is Error then Explain((parsed to Text).Lines.First.Replace("Error: ", "")) else ""
+	parsed is Error then Explain((parsed to Text).Lines.First.Replace(errorKey, "")) else ""
 Explain(problem Text) Text
 	Sample.Explain("UnknownChoice:--quality") is QualityChoices
 	Sample.Explain("InvalidNumber:--count") is "--count must be a number"

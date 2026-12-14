@@ -27,7 +27,7 @@ Tokens Number
 	Twelve.Tokens is 72160
 	H3Inputs(H3Options.Parsed(("--video", "a.mp4", "--length", "24"))).Tokens is 13680
 	shapes = options.Shapes
-	guides = options.files.video is "" then 0 else StrictGenExtend.None.LatentCount(options.files.context)
+	guides = options.files.video is "" then 0 else ClipExtension.None.LatentCount(options.files.context)
 	(shapes(0) + guides) * shapes(1) * shapes(2) / 4
 Oversize(budget Number) Text
 	Long.Oversize(90000) is "704x1280 with 396 frames is 102960 video tokens, more than the 90000" + TooMany + Slowdown
@@ -99,7 +99,7 @@ Keyframes(pictured List(Numbers), image Text, images Texts) List(Numbers)
 Indices Numbers
 	Sample.Indices.Length is 0
 	H3Inputs(H3Options.Parsed(("--image", "a.png", "--last_image", "b.png", "--length", "22"))).Indices is (0, 21)
-	last = (options.Shapes(0) - 2) / 5 * H3Format.FrameGroup + 4
+	last = (options.Shapes(0) - 2) / 5 * VideoSpec.FrameGroup + 4
 	first = options.files.image is "" then List(Number) else List(Number) + 0
 	options.files.lastImage is "" then first else first + last
 Output(image Text) Text slow

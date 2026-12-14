@@ -1,18 +1,19 @@
-has job H3Job
+has job VideoJob
 has stamps Numbers = List(Number)
 has times Numbers = List(Number)
 has notes Texts = List(Text)
 has logged = 0
-constant Tiny = H3StepLog(H3Job.Reference)
-constant Stepping = H3StepLog(H3Job(Safetensors("tinymodels/tinyh3steps.safetensors", 32)))
-constant Timed = H3StepLog(H3Job.Reference, (-1, -1, -1), (1, 1.5, 2.25), (", forecasts 0", ", forecasts 1"))
+constant Tiny = H3StepLog(VideoJob.Reference)
+constant Stepping = H3StepLog(VideoJob(Safetensors("tinymodels/tinyh3steps.safetensors", 32)))
+constant Timed = H3StepLog(VideoJob.Reference, (-1, -1, -1), (1, 1.5, 2.25), (", forecasts 0", ", forecasts 1"))
+constant videoKey = "video."
 Started H3StepLog
 	Tiny.Started.stamps.Length is 1
 	Tiny.Started.times.Length is 1
 	H3StepLog(value, stamps = List(Number) + GpuMemory.Stamped, times = List(Number) + Process.Elapsed)
-Stepped(step Number, state H3Spectrum, video Solver, audio Numbers) H3StepLog slow
-	Tiny.Started.Stepped(0, H3Spectrum(H3Spectrum.Tiny, steps = 1), Solver.Toy, (3, 4)).logged is 1
-	Tiny.Started.Stepped(0, H3Spectrum.Tiny, Solver.Toy, (3, 4)).notes is (", forecasts 0")
+Stepped(step Number, state VideoSpectrum, video Solver, audio Numbers) H3StepLog slow
+	Tiny.Started.Stepped(0, VideoSpectrum(VideoSpectrum.Tiny, steps = 1), Solver.Toy, (3, 4)).logged is 1
+	Tiny.Started.Stepped(0, VideoSpectrum.Tiny, Solver.Toy, (3, 4)).notes is (", forecasts 0")
 	job.previewer.Write(video.denoised, job.shape)
 	note = ", forecasts " + state.forecasts + Errors(step + 1, state.steps, video.latent, audio)
 	next = H3StepLog(value, stamps = stamps + GpuMemory.Stamped, times = times + Process.Elapsed, notes = notes + note)
@@ -53,12 +54,12 @@ Line(step Number, took Number) Text
 	"step " + step + " " + (took < 0 then host else took).Round + " ms" + notes(step)
 Errors(step Number, count Number, video Numbers, audio Numbers) Text slow
 	Tiny.Errors(1, 1, (1, 2), (3, 4)) is ""
-	H3StepLog(H3Job.Noisy).Errors(1, 1, (1, 2), (3, 4)) is ""
+	H3StepLog(VideoJob.Noisy).Errors(1, 1, (1, 2), (3, 4)) is ""
 	Stepping.Errors(1, 2, (2, 0), (3, 0)) is ", video error 1, audio error 0.5"
 	Stepping.Errors(1, 3, (2, 0), (3, 0)) is ""
 	if job.video.Length > 0
 		return ""
-	if job.file.Entry("video." + step) is "" or job.Count is not count
+	if job.file.Entry(videoKey + step) is "" or job.Count is not count
 		return ""
-	seen = Tensors.RelativeError(video, job.file.Values("video." + step))
+	seen = Tensors.RelativeError(video, job.file.Values(videoKey + step))
 	", video error " + seen + ", audio error " + Tensors.RelativeError(audio, job.file.Values("audio." + step))

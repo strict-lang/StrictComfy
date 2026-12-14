@@ -1,4 +1,5 @@
 constant Positional = "dumps model name loras steps shift period warmup degree routing first last sampler scheduler"
+constant video = "video"
 Run(arguments Texts) Number
 	if "--help" is in arguments
 		Help
@@ -41,7 +42,7 @@ Job(h3 H3, refiner H3Refiner, loaded List(H3Decoding), dumps Text, arguments Tex
 	decodings
 ParseNumbers(arguments Texts) Numbers
 	H3Video.ParseNumbers(("dumps", "model", "name", "", "3")) is (3, 12, 0, 1, 1, 0, 0, 0, 0, 0)
-	for (0, H3Format.Shift, 0, 1, 1, 0, 0, 0, 0, 0)
+	for (0, VideoSpec.Shift, 0, 1, 1, 0, 0, 0, 0, 0)
 		arguments.Length > index + 4 then arguments(index + 4) to Number else value
 Conditions(dumps Text) List(Safetensors) slow
 	H3Video.Conditions(".").Length is 1
@@ -55,9 +56,9 @@ Generations(h3 H3, conditions List(Safetensors), texts List(Numbers), dumps Text
 	name = GenerationCommand.Option(arguments, 2, "strict")
 	for conditions
 		before = Process.Elapsed
-		steps = value.Entry("video") is "" then Safetensors(dumps + "/steps.safetensors", 64) else value
-		sampled = H3Sampling.Generate(h3, value, H3Job(steps), texts(index), numbers, dumps)
-		file = dumps + "/" + (value.Entry("video") is "" then name else name + "-" + index)
+		steps = value.Entry(video) is "" then Safetensors(dumps + "/steps.safetensors", 64) else value
+		sampled = H3Sampling.Generate(h3, value, VideoJob(steps), texts(index), numbers, dumps)
+		file = dumps + "/" + (value.Entry(video) is "" then name else name + "-" + index)
 		Safetensors(file + "-latent.safetensors").Write("latent", sampled)
 		logger.Log("generation " + index + " in " + ((Process.Elapsed - before) * 1000).Round + " ms")
 		GpuMemory.Trim

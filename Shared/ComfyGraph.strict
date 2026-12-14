@@ -7,6 +7,10 @@ constant H3LoadingNodes = ("MiniMaxH3ImageToVideo", "LoadImage", "EnhancementUti
 constant H3Nodes = H3SamplingNodes + H3LoadingNodes
 constant Tiny = ComfyGraph.Read("tinyh3workflow.json", H3Nodes)
 constant Wild = ComfyGraph.Read("tinywildworkflow.json", List(Text))
+constant linkKey = "link"
+constant mode = "mode"
+constant null = "null"
+constant nameKey = "name"
 Read(path Text, supported Texts) ComfyGraph slow
 	Tiny.nodes.Length is 26
 	Tiny.links.Length is 29
@@ -26,7 +30,7 @@ Active(types Texts) Jsons
 	Tiny.Active(List(Text) + "LoraLoaderModelOnly").Length is 0
 	Tiny.Active(("UNETLoader", "KSamplerSelect")).Length is 2
 	for nodes
-		if value("mode") to Number is 0 and Type(value) is in types
+		if value(mode) to Number is 0 and Type(value) is in types
 			value
 Widget(node Json, name Text, position Number) Json
 	Tiny.Widget(Tiny.Node(1), "unet_name", 0) to Text is "tinyh3.safetensors"
@@ -45,8 +49,8 @@ Input(node Json, name Text) Json
 	Tiny.Input(Tiny.Node(9), "model").Elements(0) to Number is 8
 	Tiny.Input(Tiny.Node(15), "last_frame").text is ""
 	for Inputs(node)
-		if value("name") to Text is name and value("link") to Text is not "null"
-			return Linking(value("link") to Number)
+		if value(nameKey) to Text is name and value(linkKey) to Text is not null
+			return Linking(value(linkKey) to Number)
 	Json("")
 Linking(id Number) Json
 	Tiny.Linking(14).Elements(1) to Number is 15
@@ -64,7 +68,7 @@ Producer(link Json) Json
 	Tiny.Producer(Tiny.Linking(2)).Elements(0) to Number is 3
 	origin = Origin(link)
 	type = Type(origin)
-	if origin("mode") to Number is 0 and (type is in known or type is in Values)
+	if origin(mode) to Number is 0 and (type is in known or type is in Values)
 		return link
 	Producer(Pass(origin, link.Elements(5) to Text))
 Pass(node Json, type Text) Json
@@ -74,8 +78,8 @@ Pass(node Json, type Text) Json
 	Tiny.Pass(Tiny.Node(5), "INT") is Error("UnsupportedNode:RandomNumber")
 	Wild.Pass(Wild.Node(3), "STRING") is Error("UnsupportedNode:Any_Switch")
 	for Inputs(node)
-		if value("link") to Text is not "null"
-			link = Linking(value("link") to Number)
+		if value(linkKey) to Text is not null
+			link = Linking(value(linkKey) to Number)
 			linked = link.Elements(5) to Text
 			if linked is type or linked is "*" or type is "*"
 				return link
@@ -87,7 +91,7 @@ Skipped Texts
 	mutable skipped = List(Text)
 	for nodes
 		type = Type(value)
-		if value("mode") to Number is 0 and type is not in known and type is not in Values and type is not in skipped
+		if value(mode) to Number is 0 and type is not in known and type is not in Values and type is not in skipped
 			skipped = skipped + type
 	skipped
 Text(node Json, name Text, position Number) Text
@@ -121,7 +125,7 @@ Express(node Json, slot Number) Number
 	Wild.Express(Wild.Node(9), 0) is 70
 	mutable values = List(Number)
 	for Inputs(node)
-		if (value("name") to Text).StartsWith("values.") and value("link") to Text is not "null"
-			values = values + Value(Producer(Linking(value("link") to Number))) to Number
+		if (value(nameKey) to Text).StartsWith("values.") and value(linkKey) to Text is not null
+			values = values + Value(Producer(Linking(value(linkKey) to Number))) to Number
 	result = MathExpression(Widget(node, "expression", 0) to Text, values).Result
 	slot is 1 then result.Truncated else result

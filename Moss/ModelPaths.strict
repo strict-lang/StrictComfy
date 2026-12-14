@@ -1,0 +1,111 @@
+has model = ""
+has vae = ""
+has textEncoder = ""
+has models = ""
+has workflow = ""
+has Warm = false
+constant FourSteps = "moss/moss_sft_4step_rank_64_lora_comfyui.safetensors"
+constant Spare = 4294967296
+constant Dmd = "moss/8-steps-dmd2-lora.safetensors"
+constant DmdFallback = "moss/MOSS_Image_SFT_8_steps_dmd_Latest.safetensors"
+constant DmdOther = "moss/MOSS_Image_SFT_8_steps_dmd_v0.1.safetensors"
+constant LegacyDmd = "moss/dmd_turbo_lora.safetensors"
+constant ModelKindsHelp = "Moss int8 Convrot model file or a 4 bit .gguf (LoRAs merged, like moss_image_sft_turbo-Q4_K_M.gguf for 8 steps), "
+constant ModelNamesHelp = "a name in models/diffusion_models or a path, empty for moss-image-sft-dit-int8-convrot.safetensors"
+constant DecoderKindsHelp = "image decoder: the Flux 2 VAE flux2-vae.safetensors, taef2.safetensors (tiny, faster) or the FLUX.2 small decoder (its full_encoder_small_decoder.safetensors), "
+constant DecoderNamesHelp = "a name in models/vae or models/vae_approx or a path, empty for flux2-vae.safetensors (taef2.safetensors from models/vae_approx with fastest and fastest2steps or without the Flux 2 VAE)"
+constant EncoderKindsHelp = "Qwen3.5 9B text encoder file (int8 Convrot or a .gguf like Qwen3.5-9B-Q4_K_M.gguf), a name in models/text_encoders or a path, "
+constant EncoderNamesHelp = "empty for qwen3.5_9b_int8_convrot.safetensors; its tokenizer folder qwen35_tokenizer is used from next to it, else from ComfyUI"
+constant ModelHelp = (ModelKindsHelp + ModelNamesHelp, DecoderKindsHelp + DecoderNamesHelp, EncoderKindsHelp + EncoderNamesHelp)
+constant FolderHelp = List(Text) + "ComfyUI models folder for files given by name, empty for D: or C:/ComfyUI_windows_portable/ComfyUI/models"
+constant WorkflowHelp = List(Text) + "ComfyUI image workflow (.json saved in ComfyUI, a path or a name in user/default/workflows) whose model, LoRAs, prompt, size, seed and steps this run uses, options after it change them"
+constant WarmHelp = List(Text) + "only load the text encoder, Moss and the decoder into the backend, the next image starts at once"
+constant Help = ModelHelp + FolderHelp + WorkflowHelp + WarmHelp
+constant Encoding = ModelPaths.Parsed(("--model", "tinymodels/tinymoss.safetensors", "--text_encoder", "tinymodels/tinymoss.safetensors", "--models", "."))
+constant Local = ModelPaths.Parsed(("--model", "tinymodels/tinymoss.safetensors", "--vae", "tinymodels/tinyvae.safetensors", "--models", "."))
+constant TinyMoss = "tinymodels/tinymoss.safetensors"
+constant missingPreview = "FileNotFound:h3_preview.js"
+constant vaeKey = "vae"
+Found Text slow
+	Local.Found is "."
+	if models is not ""
+		return models
+	found = ModelFiles("").Found
+	found is "" then ModelFiles.Infer((model, vae, textEncoder)) else found
+Folder Text slow
+	Local.Folder is "."
+	Found is "" then Error("ModelsFolderNotFound") else Found
+Locate(name Text, folder Text) Text slow
+	Local.Locate("tinymodels/tinymoss.safetensors", "diffusion_models") is "tinymodels/tinymoss.safetensors"
+	Local.Locate("x.y", "loras") is Error("FileNotFound:x.y")
+	File(name).Exists then name else ModelFiles(Folder).Locate(name, folder)
+TurboLora(candidates Texts) Text slow
+	Local.TurboLora(("tinymodels/tinylora.safetensors", "missing.safetensors")) is "tinymodels/tinylora.safetensors"
+	Local.TurboLora(List(Text) + "missing.safetensors") is "missing.safetensors"
+	found = Found
+	folder = found is "" then "" else found + "/loras/"
+	for candidates
+		if File(value).Exists or folder is not "" and File(folder + value).Exists
+			return value
+	candidates.First
+Checkpoint Text slow
+	Local.Checkpoint is "tinymodels/tinymoss.safetensors"
+	ModelPaths.Parsed(("--models", ".")).Checkpoint is Error("FileNotFound:moss-image-sft-dit-int8-convrot.safetensors")
+	ModelPaths.Parsed(("--models", "web", "--model", "h3_preview.js")).Checkpoint is Error(missingPreview)
+	Locate(model is "" then "moss-image-sft-dit-int8-convrot.safetensors" else model, "diffusion_models")
+Decoder Text slow
+	Local.Decoder is "tinymodels/tinyvae.safetensors"
+	ModelPaths.Parsed(("--models", ".")).Decoder is Error("FileNotFound:flux2-vae.safetensors")
+	if vae is not ""
+		return Locate(vae, File(Folder + "/vae_approx/" + vae).Exists then "vae_approx" else vaeKey)
+	full = Locate("flux2-vae.safetensors", vaeKey)
+	full is Error and File(Tiny).Exists then Tiny else full
+Tiny Text slow
+	Local.Tiny is "./vae_approx/taef2.safetensors"
+	Folder + "/vae_approx/taef2.safetensors"
+Fast Text slow
+	Local.Fast is "tinymodels/tinyvae.safetensors"
+	ModelPaths.Parsed(("--models", ".")).Fast is Error("FileNotFound:flux2-vae.safetensors")
+	vae is "" and File(Tiny).Exists then Tiny else Decoder
+Encoder Text slow
+	Local.Encoder is Error("FileNotFound:qwen3.5_9b_int8_convrot.safetensors")
+	ModelPaths.Parsed(("--text_encoder", TinyMoss, "--models", ".")).Encoder is TinyMoss
+	ModelPaths.Parsed(("--models", "web", "--text_encoder", "h3_preview.js")).Encoder is Error(missingPreview)
+	Locate(textEncoder is "" then "qwen3.5_9b_int8_convrot.safetensors" else textEncoder, "text_encoders")
+Tokenizer Text slow
+	ModelPaths.Parsed(("--text_encoder", TinyMoss, "--models", ".")).Tokenizer is Error("TokenizerNotFound")
+	beside = Path(Encoder).PathOnly.text
+	next = (beside is "" then "." else beside) + "/qwen35_tokenizer"
+	if Directory.Exists(next)
+		return next
+	installed = ModelFiles(Folder).ComfyUI + "/comfy/text_encoders/qwen35_tokenizer"
+	Directory.Exists(installed) then installed else Error("TokenizerNotFound")
+Workflow Text slow
+	ModelPaths.Parsed(("--workflow", "tinymossworkflow.json")).Workflow is "tinymossworkflow.json"
+	ModelPaths.Parsed(("--models", ".", "--workflow", "a.json")).Workflow is "./../user/default/workflows/a.json"
+	ModelFiles(Folder).Workflow(workflow)
+Room(needed Number) slow
+	Encoding.Room(0) is not Error
+	if GpuMemory.Available >= needed
+		return
+	if GpuMemory.Held + GpuMemory.Available <= needed
+		GpuMemory.Evict
+	else
+		GpuMemory.Trim
+		GpuMemory.Freed(needed)
+Freed slow
+	Encoding.Freed is not Error
+	Room(File(Checkpoint).Length + Spare)
+Ease slow
+	Encoding.Ease is not Error
+	GpuMemory.Trim
+	if GpuMemory.Available < Spare / 2
+		Room(Spare / 2)
+IsFailedNumber(number Number) Boolean
+	ModelPaths.IsFailedNumber(Error("x"))
+	ModelPaths.IsFailedNumber(0) is false
+	number is Error
+AreFailedTexts(texts Texts) Boolean
+	ModelPaths.AreFailedTexts(Error("x"))
+	ModelPaths.AreFailedTexts(List(Text)) is false
+	texts is Error

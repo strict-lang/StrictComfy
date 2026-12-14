@@ -1,0 +1,109 @@
+constant ReadPolls = 2000
+constant Closing = "\r\nConnection: close\r\n\r\n"
+constant CarriageReturn = 13
+constant LineFeed = 10
+constant Bodiless = 0
+constant errorReply = "error\t"
+constant hostHeader = " HTTP/1.1\r\nHost: "
+Deliver(endpoint Text, body Text) Text slow
+	parts = endpoint.Split(":")
+	if parts.Length < 2
+		return errorReply + endpoint
+	prepared = Prepare(parts(0), parts(1) to Number, body)
+	response = Post(parts(0), parts(1) to Number, "/run", Mark(prepared))
+	if response is ""
+		return errorReply + endpoint + " did not answer"
+	accepted = Json(response).get("accepted") to Text
+	accepted is "" or accepted is "-1" then "error\tThe other StrictGen did not queue the job" else accepted
+Prepare(host Text, port Number, body Text) Text slow
+	json = Json(body)
+	video = json.get("video") to Text
+	image = json.get("image") to Text
+	sent = video is "" then body else Rewritten(body, video, Upload(host, port, video))
+	image is "" then sent else Rewritten(sent, image, Upload(host, port, image))
+Upload(host Text, port Number, path Text) Text slow
+	if path is "" or File(path).Exists is false
+		return path
+	saved = Send(host, port, "/inbox?name=" + Path(path).FileName.text, File(path).ReadBytes)
+	saved is "" then path else saved
+Ask(endpoint Text, id Number) Text slow
+	parts = endpoint.Split(":")
+	parts.Length < 2 then "error\tmissing" else Post(parts(0), parts(1) to Number, "/job?id=" + id, "")
+Save(endpoint Text, path Text) Text slow
+	parts = endpoint.Split(":")
+	if parts.Length < 2 or path is ""
+		return ""
+	bytes = Gotten(parts(0), parts(1) to Number, "/file?path=" + Escape(path))
+	if bytes.Length is 0
+		return ""
+	Directory.Create(DashboardHttp.Outputs)
+	local = DashboardHttp.Outputs + "/" + Path(path).FileName.text
+	File(local).Write(bytes)
+	local
+Post(host Text, port Number, path Text, body Text) Text slow
+	Send(host, port, path, DashboardHttp.Encode(body))
+Send(host Text, port Number, path Text, payload Numbers) Text slow
+	header = "POST " + path + hostHeader + host + "\r\nContent-Length: " + payload.Length + Closing
+	DashboardHttp.Decode(After(Exchange(host, port, DashboardHttp.Encode(header) + payload)))
+Gotten(host Text, port Number, path Text) Numbers slow
+	After(Exchange(host, port, DashboardHttp.Encode("GET " + path + hostHeader + host + Closing)))
+Exchange(host Text, port Number, bytes Numbers) Numbers slow
+	socket = Socket.Try(host, port, 2)
+	if socket is Error
+		return List(Number)
+	if Socket.Send(socket, bytes) is Error
+		Socket.Close(socket)
+		return List(Number)
+	response = Read(socket)
+	Socket.Close(socket)
+	response
+Read(socket Number) Numbers slow
+	mutable bytes = List(Mutable(Number))
+	for Range(0, ReadPolls)
+		pending = Socket.Pending(socket)
+		if pending > 0
+			bytes = bytes + Socket.Receive(socket, pending)
+		if IsFinished(bytes)
+			return bytes
+		Process.Wait(0.01)
+	bytes
+IsFinished(bytes Numbers) Boolean
+	RemoteGeneration.IsFinished((13, 10)) is false and RemoteGeneration.IsFinished((65, 13, 10, 13, 10))
+	RemoteGeneration.IsFinished(DashboardHttp.Encode("HTTP/1.1 200\r\nContent-Length: 2\r\n\r\na")) is false
+	RemoteGeneration.IsFinished(DashboardHttp.Encode("HTTP/1.1 200\r\nContent-Length: 2\r\n\r\nab"))
+	RemoteGeneration.IsFinished(DashboardHttp.Encode("HTTP/1.1 200\r\nContent-Length: 2\r\n\r\nabc"))
+	RemoteGeneration.IsFinished(DashboardHttp.Encode("HTTP/1.1 200\r\nContent-Length: x\r\n\r\n"))
+	end = HeaderEnd(bytes)
+	if end < 0
+		return false
+	header = DashboardHttp.Decode(bytes.Slice(0, end)).Lower
+	start = header.IndexOf("content-length: ")
+	digits = start < 0 then "" else header.Substring(start + 16, header.Length - start - 16)
+	length = digits.Split("\r\n").First to Number
+	bytes.Length - end >= (length is Error then Bodiless else length)
+HeaderEnd(bytes Numbers) Number
+	RemoteGeneration.HeaderEnd((13, 10, 13, 10, 65)) is 4
+	RemoteGeneration.HeaderEnd((13, 10)) is -1
+	RemoteGeneration.HeaderEnd((10, 10, 13, 10, 13, 10)) is 6
+	RemoteGeneration.HeaderEnd((13, 13, 13, 10, 13, 10)) is 6
+	RemoteGeneration.HeaderEnd((13, 10, 10, 10, 13, 10, 13, 10)) is 8
+	RemoteGeneration.HeaderEnd((13, 10, 13, 13, 13, 10, 13, 10)) is 8
+	for bytes
+		if index + 3 < bytes.Length and bytes(index) is CarriageReturn and bytes(index + 1) is LineFeed
+			if bytes(index + 2) is CarriageReturn and bytes(index + 3) is LineFeed
+				return index + 4
+	Number.NotFound
+After(bytes Numbers) Numbers
+	RemoteGeneration.After((13, 10, 13, 10, 65)) is List(Number) + 65 and RemoteGeneration.After((13, 10)).Length is 0
+	end = HeaderEnd(bytes)
+	end < 0 then List(Number) else bytes.Slice(end, bytes.Length - end)
+Mark(body Text) Text
+	RemoteGeneration.Mark("{\"a\":1}") is "{\"placed\":true,\"a\":1}"
+	body.StartsWith("{") then "{\"placed\":true," + body.Substring(1) else body
+Rewritten(body Text, path Text, saved Text) Text
+	RemoteGeneration.Rewritten("a b", "a", "") is "a b" and RemoteGeneration.Rewritten("x a", "a", "a") is "x a"
+	RemoteGeneration.Rewritten("{\"p\":\"a\"}", "a", "b") is "{\"p\":\"b\"}"
+	saved is "" then body else body.Replace(Escape(path), Escape(saved))
+Escape(path Text) Text
+	RemoteGeneration.Escape("C:\\a\"b") is "C:\\\\a\\\"b"
+	path.Replace("\\", "\\\\").Replace("\"", "\\\"")

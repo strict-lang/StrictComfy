@@ -18,6 +18,7 @@ constant Kept = H3ImageResident(true)
 constant Sampled = Kept.Sampling(Tiny)
 constant Encoded = Kept.Encoding(TinyFiles)
 constant Crowded = Backend.IsCrowded(File(Tiny.Checkpoint).Length, GpuMemory.HostAvailable, GpuMemory.HostTotal)
+constant fromDiskIntoMemory = " from disk into memory"
 Sampling(options H3ImageOptions) H3ImageResident slow
 	Sampled.models.Length is 1 and Sampled.refiners.Length is 1
 	Sampled.Sampling(Tiny).model is Sampled.model
@@ -32,7 +33,7 @@ Sampling(options H3ImageOptions) H3ImageResident slow
 Load(options H3ImageOptions) H3ImageModel native
 	None.Load(Tiny).heads.Length is 6
 	started = Process.Elapsed
-	logger.Log("Loading H3 Image " + ModelFiles("").Describe(options.Checkpoint) + " from disk into memory")
+	logger.Log("Loading H3 Image " + ModelFiles("").Describe(options.Checkpoint) + fromDiskIntoMemory)
 	loaded = H3ImageModel.Loaded(options.Checkpoint, options.Loras)
 	report = LoraFiles(options.Loras).Report + Staying
 	logger.Log("H3 Image loaded in " + (Process.Elapsed - started).Round(1) + " s" + report)
@@ -45,7 +46,7 @@ Decoding(path Text) H3ImageResident native
 	logger.Log("Loading the H3 Image decoder " + ModelFiles("").Describe(path) + Staying)
 	H3ImageResident(value, vae = vae.Decoding(path))
 Picturing(path Text) H3ImageResident native
-	Sampled.Picturing(H3VaeEncoder.Model.path).vae.pictures.Length is 1
+	Sampled.Picturing(VideoVaeEncoder.Model.path).vae.pictures.Length is 1
 	if vae.IsPicturing(path)
 		return value
 	logger.Log("Loading the H3 Image VAE encoder" + Staying)
@@ -75,7 +76,7 @@ Encoding(files H3Files) H3ImageResident native
 	if files.Encoder is encoderFile and encoders.Length is 1
 		return value
 	started = Process.Elapsed
-	logger.Log("Loading text encoder " + ModelFiles("").Describe(files.Encoder) + " from disk into memory")
+	logger.Log("Loading text encoder " + ModelFiles("").Describe(files.Encoder) + fromDiskIntoMemory)
 	encoder = H3Encoder(files)
 	loaded = encoder.Loaded
 	logger.Log("Text encoder loaded in " + (Process.Elapsed - started).Round(1) + " s" + Staying)

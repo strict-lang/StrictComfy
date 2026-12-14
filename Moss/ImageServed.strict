@@ -1,0 +1,64 @@
+has batch ImageBatch
+constant Twenty = ImageBatch(ImageOptions(ModelPaths.Local, solving = SamplerOptions(steps = 20)))
+constant image = "Image"
+Complete(kept ImageResident) ImageResident slow
+	options = batch.options
+	problem = options.Problem is "" then options.Located else options.Problem
+	if problem is not ""
+		logger.Log(problem)
+		return ImageResident(kept, code = 2)
+	options.files.Warm then Warm(kept) else RunPrompt(kept, Process.Elapsed)
+RunPrompt(kept ImageResident, started Number) ImageResident slow
+	options = batch.options
+	seeds = PromptBatch(image).Seeds(options.seed, options.count)
+	template = batch.prompted is "" then batch.Templated else batch.prompted
+	if template is Error
+		logger.Log((template to Text).Lines.First.Replace("Error: ", ""))
+		return ImageResident(kept, code = 2)
+	logger.Log(ImageEstimate(options).Estimate(ImageEstimate.Local))
+	Prompt(kept, seeds, PromptBatch(image).Prompts(List(Text) + template, seeds), started)
+Prompt(kept ImageResident, seeds Numbers, prompts Texts, started Number) ImageResident slow
+	wantsNegative = batch.options.Sampling.guidance is 1 is false
+	unique = prompts.Unique
+	all = wantsNegative then (unique + batch.options.solving.negative).Unique else unique
+	missing = kept.Missing(all)
+	wantsImage = batch.options.output.EndsWith(".safetensors") is false
+	if wantsImage and kept.IsSampling(batch) is false and missing.Length > 0
+		Prefetch(List(Text) + batch.options.files.Checkpoint + LoraPaths, "Moss and its LoRAs")
+	encoded = kept.Encoded(batch, all)
+	c = encoded.Contexts(unique)
+	empty = wantsNegative then encoded.Contexts(List(Text) + batch.options.solving.negative).First else List(Number)
+	if wantsImage is false
+		Safetensors(batch.options.output).Write("context", c.First)
+		return ImageResident(encoded, code = 0)
+	PrefetchAndFree(encoded, missing.Length > 0)
+	decoding = encoded.Sampling(batch).Decoders(batch.options.Decoder).Previewing(batch)
+	made = batch.Images(decoding, seeds, prompts, c, empty)
+	batch.options.files.Ease
+	logger.Log("Total " + (Process.Elapsed - started).Round(2) + " s for " + made + " images")
+	ImageResident(decoding, code = 0)
+LoraPaths Texts slow
+	ImageServed(ImageBatch.Sample).LoraPaths.Length is 0
+	for batch.options.Loras is "" then List(Text) else batch.options.Loras.Split(";")
+		value.Split("=").First
+Prefetch(paths Texts, what Text)
+	ImageServed(ImageBatch.Sample).Prefetch(List(Text) + "tinymodels/tinyqkvlora.safetensors", "LoRA") is not Error
+	reading = ModelFiles("").Prefetching(paths, what)
+	if reading is not ""
+		logger.Log(reading)
+PrefetchAndFree(encoded ImageResident, encodedAny Boolean) slow
+	ImageServed(Twenty).PrefetchAndFree(ImageResident, false) is not Error
+	if encoded.IsSampling(batch) is false or encodedAny
+		batch.options.files.Freed
+	else
+		batch.options.files.Ease
+	decoder = batch.options.Decoder
+	if decoder is not Error and encoded.decoderFile is not decoder
+		Prefetch(List(Text) + decoder, "the decoder")
+Warm(kept ImageResident) ImageResident slow
+	started = Process.Elapsed
+	encoding = kept.Switched(batch.options.files.Encoder).Tokenizing(batch).Encoding(batch, List(Numbers))
+	batch.options.files.Ease
+	decoding = encoding.Sampling(batch).Decoders(batch.options.Decoder)
+	logger.Log("Moss is ready after " + (Process.Elapsed - started).Round(1) + " s, the next image starts at once")
+	ImageResident(decoding, code = 0)

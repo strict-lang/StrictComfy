@@ -1,0 +1,122 @@
+has tags Numbers
+has keyframes Numbers
+has audio Number
+has frames Number
+has Size
+has shift Number = 12
+has routing Number = 0
+constant Tiny = VideoLayout((1, 1, 1), List(Number), 3, 2, Size(4, 4))
+constant Keyframed = VideoLayout(Tiny, keyframes = List(Number) + 0)
+constant Pinning = (24, 24, 24, 36, 36, 36, 36, 12, 12, 12, 12, 12, 12, 18, 18, 18, 18, 18, 18, 18, 18)
+constant Inverse = Safetensors("tinymodels/tinyh3.safetensors").Values("rope.inv_freq")
+constant Chunk = 32768
+constant Pinned = 0.999
+constant AudioShift = 3
+Words Number
+	Tiny.Words is 3
+	tags.Length
+Conditions Number
+	Tiny.Conditions is 0
+	VideoLayout(Tiny, keyframes = (0, 5)).Conditions is 8
+	keyframes.Length * Patches
+Tokens Number
+	Tiny.Tokens is 17
+	VideoLayout(Tiny, keyframes = List(Number) + 0).Tokens is 21
+	Words + Conditions + 2 * audio + frames * Patches
+Patches Number
+	Tiny.Patches is 4
+	Height * Width / 4
+Positions Numbers
+	Tiny.Positions.Length is 51
+	Tiny.Positions(20) is 16
+	Tiny.Positions(39).IsNearlyEqual(4.666667)
+	for Tokens * 3
+		Position((index / 3).Floor, index % 3)
+Position(token Number, axis Number) Number
+	Tiny.Position(7, 0) is 4 and Tiny.Position(2, 0) is 2 and Tiny.Position(2, 1) is 0
+	VideoLayout(Tiny, keyframes = List(Number) + 0).Position(6, 1) is 16 and Tiny.Position(12, 2) is 16
+	VideoLayout(Tiny, keyframes = List(Number) + 5).Position(3, 0).IsNearlyEqual(11.333333)
+	VideoLayout(Tiny, keyframes = List(Number) + 0).Position(17, 0).IsNearlyEqual(4.666667)
+	if token < Words
+		return axis is 0 then token else 0
+	row = token - Words
+	if row < Conditions
+		return Seen(row % Patches, axis, Words + keyframes((row / Patches).Floor) * 5 / 3)
+	heard = row - Conditions
+	seen = heard - 2 * audio
+	heard < 2 * audio then Heard(heard, axis) else Seen(seen % Patches, axis, Words + FrameTime((seen / Patches).Floor))
+Heard(row Number, axis Number) Number
+	Tiny.Heard(3, 0) is 3 and Tiny.Heard(3, 1) is 0
+	Tiny.Heard(3, 2) is 16
+	VideoLayout((1, 1, 1), List(Number), 3, 2, Size(104, 60)).Heard(0, 2).IsNearlyEqual(-5.064979)
+	side = row < audio then 0 else Width / 2 - 1
+	axis is 0 then Words + row % audio else (axis is 1 then 0 else Axis(Width, Height, side))
+Seen(patch Number, axis Number, time Number) Number
+	Tiny.Seen(0, 0, 4.5) is 4.5
+	Tiny.Seen(3, 1, 0) is 16
+	Tiny.Seen(1, 2, 0) is 16
+	Tiny.Seen(2, 1, 0) is 16
+	across = Width / 2
+	if axis is 0
+		return time
+	axis is 1 then Axis(Height, Width, (patch / across).Floor) else Axis(Width, Height, patch % across)
+Axis(size Number, other Number, at Number) Number
+	Tiny.Axis(4, 4, 1) is 16
+	Tiny.Axis(104, 60, 0).IsNearlyEqual(-5.064979)
+	Tiny.Axis(60, 104, 0).IsNearlyEqual(3.847128)
+	Tiny.Axis(104, 60, 51).IsNearlyEqual(36.254787)
+	ratio = size / (size * other).SquareRoot
+	(at * ratio * 2 / size + (1 - ratio) / 2) * 32
+FrameTime(frame Number) Number
+	Tiny.FrameTime(0) is 0
+	Tiny.FrameTime(1).IsNearlyEqual(5 / 3)
+	Tiny.FrameTime(6).IsNearlyEqual(30)
+	(4 * frame - 3 * ((frame + 4) / 5).Floor) * 5 / 3
+Rows(sigma Number) Numbers
+	Tiny.Rows(0.75).Slice(2, 2) is (6, 30)
+	Tiny.Rows(1)(3) is 12
+	VideoLayout((1, 0, 1), List(Number) + 0, 3, 2, Size(4, 4)).Rows(0.75)(1) is 0
+	VideoLayout((1, 0, 1), List(Number) + 0, 3, 2, Size(4, 4)).Rows(0.75)(3) is 36
+	VideoLayout(Keyframed, shift = 1).Rows(0.75) is Pinning and VideoLayout(Keyframed, shift = 1).Rows(0.0005)(3) is 18
+	times = Times(sigma)
+	seen = times.Index(1 - sigma) * 3
+	heard = (times.Index(1 - AudioSigma(sigma)) * 3 + 2) * 6
+	pinned = times.Index(1 - sigma > Pinned then 1 - sigma else Pinned) * 3 * 6
+	for Tokens
+		row = index - Words - Conditions
+		index < Words then (seen + tags(index)) * 6 else (row < 0 then pinned else (row < 2 * audio then heard else seen * 6))
+Finals(sigma Number) Numbers
+	Tiny.Finals(0.75)(3) is 2
+	Tiny.Finals(0.75)(16) is 0
+	Tiny.Finals(1)(3) is 0
+	VideoLayout(Tiny, shift = 1).Finals(0.75)(16) is 2
+	Keyframed.Finals(0.75) is (0, 0, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0)
+	times = Times(sigma)
+	heard = times.Index(1 - AudioSigma(sigma)) * 2
+	seen = times.Index(1 - sigma) * 2
+	for Tokens
+		row = index - Words - Conditions
+		row >= 0 and row < 2 * audio then heard else seen
+Times(sigma Number) Numbers
+	Tiny.Times(0.75)(1).IsNearlyEqual(0.5714286)
+	Tiny.Times(1).Length is 1
+	VideoLayout(Tiny, keyframes = List(Number) + 0).Times(0.75)(2) is Pinned
+	VideoLayout(Tiny, keyframes = List(Number) + 0).Times(1).Length is 2
+	Keyframed.Times(0.0005) is (0.9995, 0.999875)
+	streams = List(Number) + (1 - sigma) + (1 - AudioSigma(sigma))
+	(keyframes.Length is 0 then streams else streams + (1 - sigma > Pinned then 1 - sigma else Pinned)).Unique.Sorted
+AudioSigma(sigma Number) Number
+	Tiny.AudioSigma(0.75).IsNearlyEqual(0.4285714)
+	Tiny.AudioSigma(1) is 1
+	VideoLayout(Tiny, shift = 8).AudioSigma(0.75).IsNearlyEqual(9 / 17)
+	base = Unshift(sigma)
+	AudioShift * base / (1 + (AudioShift - 1) * base)
+AudioSigmas(sigmas Numbers) Numbers
+	Tiny.AudioSigmas((1, 0.75, 0)) is (1, Tiny.AudioSigma(0.75), 0)
+	for sigmas
+		AudioSigma(value)
+Unshift(sigma Number) Number
+	Tiny.Unshift(1) is 1
+	Tiny.Unshift(0.96).IsNearlyEqual(2 / 3)
+	VideoLayout(Tiny, shift = 1).Unshift(0.3).IsNearlyEqual(0.3)
+	sigma / (shift + sigma * (1 - shift))

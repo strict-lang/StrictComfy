@@ -1,19 +1,24 @@
 has video Batch
 has textProjection Batch
-has texts List(MossText)
+has texts List(ImageTextBlock)
 has timeIn Batch
 has timeOut Batch
 has blockModulation Batch
-has layers List(MossBlock)
+has layers List(ImageBlock)
 has finalNorm Numbers
 has final Batch
 has headModulation Batch
 constant Tiny = Moss.Loaded("tinymodels/tinymoss.safetensors", "")
 constant Model = Safetensors("tinymodels/tinymoss.safetensors")
 constant Context = Model.Values("reference.context")
-constant Forward = Moss.Tiny.Output(Model.Values("reference.x"), 0.75, Moss.Tiny.TextEmbedded(Context, 3), MossBlock.Rotation)
+constant Forward = Moss.Tiny.Output(Model.Values("reference.x"), 0.75, Moss.Tiny.TextEmbedded(Context, 3), ImageBlock.Rotation)
 constant Denses = ("video_embedder", "text_embedder.proj", "time_embedding.0", "time_embedding.2", "shared_block_modulation", "final_linear_video", "video_head_modulation")
 constant TinyLora = "tinymodels/tinylora.safetensors"
+constant layers0ProjOComfyQuant = "layers.0.proj.o.comfy_quant"
+constant unsupportedModelFormat = "UnsupportedModelFormat:"
+constant convrotGroupsize256 = "\"convrot_groupsize\":256"
+constant projOWeight = ".proj.o.weight\""
+constant noMossLayersFound = "NoMossLayersFound:"
 Loaded(path Text, lora Text) Moss native
 	Tiny.layers.Length is 2
 	Tiny.texts.Length is 2
@@ -21,7 +26,7 @@ Loaded(path Text, lora Text) Moss native
 	Moss.Loaded("tinymodels/tinymossint4.safetensors", "").layers.Length is 2
 	Moss.Loaded("tinymodels/tinymossqkv.safetensors", TinyLora).layers(0).attention(300)(5).IsNearlyEqual(-0.069, 0.003)
 	if path.EndsWith(".gguf")
-		return MossGguf(path).Loaded
+		return ImageGguf(path).Loaded
 	model = ModelFiles.Weights(path, BFloat16.SafetensorsBits)
 	issue = FormatIssue(model)
 	if issue is not ""
@@ -34,15 +39,15 @@ FormatIssue(model Safetensors) Text slow
 	Tiny.FormatIssue(Safetensors("tinymodels/tinyvae.safetensors")) is "NoMossLayersFound:tinyvae.safetensors"
 	header = TensorFile.Header(model.path)
 	name = Path(model.path).FileName.text
-	if header.Split(".proj.o.weight\"").Length - 1 is 0
-		return "NoMossLayersFound:" + name
+	if header.Split(projOWeight).Length - 1 is 0
+		return noMossLayersFound + name
 	problem = ValidQuant(header, name, false)
 	if problem is not ""
 		return problem
-	if model.Entry("layers.0.proj.o.comfy_quant") is ""
-		return model.Entry("layers.0.proj.o.weight_scale") is "" then "UnsupportedModelFormat:" + name else ""
+	if model.Entry(layers0ProjOComfyQuant) is ""
+		return model.Entry("layers.0.proj.o.weight_scale") is "" then unsupportedModelFormat + name else ""
 	mutable quant = ""
-	for model.Values("layers.0.proj.o.comfy_quant")
+	for model.Values(layers0ProjOComfyQuant)
 		quant = quant + Character(value) to Text
 	ValidQuant(quant, name, true)
 ValidQuant(quant Text, name Text, strict Boolean) Text
@@ -53,36 +58,36 @@ ValidQuant(quant Text, name Text, strict Boolean) Text
 	Tiny.ValidQuant("{\"format\":\"float8\",\"convrot\":true,\"convrot_groupsize\":256}", "m", true) is not ""
 	c = quant.Replace("\\", "").Replace(" ", "")
 	groups = c.Split("\"convrot_groupsize\":")
-	if groups.Length > 1 and c.Split("\"convrot_groupsize\":256").Length is not groups.Length
-		return "UnsupportedModelFormat:" + name + " uses unsupported convrot_groupsize (only 256 is supported)"
+	if groups.Length > 1 and c.Split(convrotGroupsize256).Length is not groups.Length
+		return unsupportedModelFormat + name + " uses unsupported convrot_groupsize (only 256 is supported)"
 	if c.IndexOf("\"convrot\":false") >= 0
-		return "UnsupportedModelFormat:" + name + " uses unrotated weights"
-	valid = c.IndexOf("\"convrot\":true") >= 0 and c.IndexOf("\"convrot_groupsize\":256") >= 0
+		return unsupportedModelFormat + name + " uses unrotated weights"
+	valid = c.IndexOf("\"convrot\":true") >= 0 and c.IndexOf(convrotGroupsize256) >= 0
 	if strict and (valid is false or c.IndexOf("\"format\":\"int8_tensorwise\"") < 0)
-		return "UnsupportedModelFormat:" + name + " expects int8_tensorwise convrot_groupsize 256"
+		return unsupportedModelFormat + name + " expects int8_tensorwise convrot_groupsize 256"
 	""
-Layers(model Safetensors, lora Text) List(MossBlock) slow
+Layers(model Safetensors, lora Text) List(ImageBlock) slow
 	Tiny.Layers(Model, "").Length is 2
 	Tiny.Layers(Safetensors("tinymodels/tinyvae.safetensors"), "") is Error("NoMossLayersFound:tinyvae.safetensors")
-	count = TensorFile.Header(model.path).Split(".proj.o.weight\"").Length - 1
+	count = TensorFile.Header(model.path).Split(projOWeight).Length - 1
 	if count is 0
-		return Error("NoMossLayersFound:" + Path(model.path).FileName.text)
+		return Error(noMossLayersFound + Path(model.path).FileName.text)
 	label = lora is "" then "Loading Moss" else "Loading Moss and applying LoRAs"
 	completion = Completion(label, count, Process.Elapsed)
 	for count
 		if (index + 1) % 10 is 0
 			GpuMemory.Trim
-		block = MossBlock.Loaded(model, "layers." + index + ".", lora)
+		block = ImageBlock.Loaded(model, "layers." + index + ".", lora)
 		completion.Report(index + 1)
 		block
-Texts(model Safetensors) List(MossText) slow
+Texts(model Safetensors) List(ImageTextBlock) slow
 	Tiny.Texts(Model).Length is 2
 	for 2
-		MossText.Loaded(model, "text_embedder.blocks." + index + ".")
+		ImageTextBlock.Loaded(model, "text_embedder.blocks." + index + ".")
 Dense(model Safetensors) List(Batch) slow
 	Tiny.Dense(Model).Length is 7
 	for Denses
-		MossText.Dense(model, value)
+		ImageTextBlock.Dense(model, value)
 TimeEmbedded(sigma Number) Numbers native
 	Tiny.TimeEmbedded(0.75)(0).IsNearlyEqual(-0.2324, 0.01)
 	Tiny.TimeEmbedded(0.75)(255).IsNearlyEqual(-0.0747, 0.01)
@@ -112,26 +117,26 @@ Output(latent Numbers, sigma Number, text Numbers, rotation Numbers) Numbers nat
 	vector = TimeEmbedded(sigma)
 	Head(Features(latent, text, rotation, vector), vector)
 Rotation(latent Numbers, text Numbers, width Number) Float32s native
-	Tiny.Rotation(Model.Values("reference.x"), Tiny.TextEmbedded(Context, 3), 4) is MossBlock.Rotation
-	MossBlock.Rotations((latent.Length / video.weights.First.Length) / width, width, text.Length / finalNorm.Length, 128)
+	Tiny.Rotation(Model.Values("reference.x"), Tiny.TextEmbedded(Context, 3), 4) is ImageBlock.Rotation
+	ImageBlock.Rotations((latent.Length / video.weights.First.Length) / width, width, text.Length / finalNorm.Length, 128)
 Features(latent Numbers, text Numbers, rotation Numbers, vector Numbers) Numbers
 	Run(Embedd(latent, text), blockModulation.Sums(vector), rotation, latent, 0, layers.Length)
 Embedd(latent Numbers, text Numbers) Numbers
 	video.Sums(Tensors.Transpose(latent, video.weights.First.Length)) + text
 Head(image Numbers, vector Numbers) Numbers
 	count = image.Length / finalNorm.Length
-	Tensors.Transpose(final.Sums(MossBlock.Modulate(image, finalNorm, headModulation.Sums(vector), 0)), count)
+	Tensors.Transpose(final.Sums(ImageBlock.Modulate(image, finalNorm, headModulation.Sums(vector), 0)), count)
 TextEmbedded(context Numbers, text Number) Numbers native
 	Tiny.TextEmbedded(Context, 3)(0).IsNearlyEqual(0.0557, 0.02)
 	Tiny.TextEmbedded(Context, 3)(767).IsNearlyEqual(0.7422, 0.02)
-	rotation = MossBlock.Rotations(0, 0, text, 128)
+	rotation = ImageBlock.Rotations(0, 0, text, 128)
 	mutable hidden = textProjection.Sums(context)
 	for texts
 		hidden = value.Output(hidden, rotation)
 	hidden
 Run(hidden Numbers, modulation Numbers, rotation Numbers, latent Numbers, first Number, last Number) Numbers slow
 	Tiny.video.Sums(Tensors.Transpose(Model.Values("reference.x"), 16))(4095).IsNearlyEqual(-0.9805, 0.02)
-	Tiny.Run(MossBlock.Input, MossBlock.Modulation, MossBlock.Rotation, Context, 1, 1) is MossBlock.Input
+	Tiny.Run(ImageBlock.Input, ImageBlock.Modulation, ImageBlock.Rotation, Context, 1, 1) is ImageBlock.Input
 	kept = latent.Length / video.weights.First.Length * finalNorm.Length
 	mutable state = hidden
 	for last - first

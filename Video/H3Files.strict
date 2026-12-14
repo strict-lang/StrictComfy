@@ -33,6 +33,7 @@ constant BaseModel = "minimax_h3_fl2va_pruned_int8_convrot.safetensors"
 constant TurboLora = "minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors"
 constant TurboV4Lora = "minimax_h3_turbo_v4_step600_ema.safetensors"
 constant TaoMateLora = "h3/minimax_h3_taomate_3step_lora_avg_rank_19_bf16.safetensors"
+constant h3Key = "h3/"
 Checkpoint Text slow
 	H3Files.Parsed(("--model", "tinymodels/tinyh3.safetensors")).Checkpoint is "tinymodels/tinyh3.safetensors"
 	H3Files.Parsed(("--image", "a.png", "--last_image", "b.jpg")).lastImage is "b.jpg"
@@ -77,7 +78,7 @@ Problem Text slow
 	H3Files.Parsed(("--context", "10")).Problem is "--context must be 22, 39 or 90"
 	H3Files.Parsed(("--video", "clip.mov")).Problem is "--video must end with .mp4"
 	H3Files.Parsed(("--video", "missing-clip.mp4")).Problem is "--video missing-clip.mp4 was not found"
-	if context is not in StrictGenExtend.Contexts
+	if context is not in ClipExtension.Contexts
 		return "--context must be 22, 39 or 90"
 	if video is not "" and video.EndsWith(".mp4") is false
 		return "--video must end with .mp4"
@@ -124,8 +125,8 @@ Turbo Text slow
 	H3Files.Local.Turbo is H3Files.TurboLora
 	folder = ModelFiles(models).Folder + "/loras/"
 	for (H3Files.TurboV4Lora, H3Files.TurboLora)
-		if File(folder + "h3/" + value).Exists
-			return "h3/" + value
+		if File(folder + h3Key + value).Exists
+			return h3Key + value
 		if File(folder + value).Exists
 			return value
 	H3Files.TurboLora

@@ -3,6 +3,8 @@ constant Cached = " into the file cache in the background"
 constant Unparsed = "tinymodels/tinylora.safetensors:0.50"
 constant WindowsModels = ("D:/ComfyUI_windows_portable/ComfyUI/models", "C:/ComfyUI_windows_portable/ComfyUI/models")
 constant WslModels = ("/mnt/d/ComfyUI_windows_portable/ComfyUI/models", "/mnt/c/ComfyUI_windows_portable/ComfyUI/models")
+constant vaeKey = "vae"
+constant gbSuffix = " GB)"
 Found Text slow
 	ModelFiles(".").Found is "."
 	if models is not ""
@@ -45,13 +47,13 @@ Has(name Text, folder Text) Boolean slow
 Decoder(vae Text, fallback Text) Text slow
 	ModelFiles(".").Decoder("", "tinymodels/tinyh3vae.safetensors") is "tinymodels/tinyh3vae.safetensors"
 	ModelFiles(".").Decoder("missing.safetensors", "a") is Error("FileNotFound:missing.safetensors")
-	folder = File(Folder + "/vae_approx/" + vae).Exists then "vae_approx" else "vae"
+	folder = File(Folder + "/vae_approx/" + vae).Exists then "vae_approx" else vaeKey
 	Locate(vae is "" then fallback else vae, folder)
 VaeEncoder(vae Text, fallback Text) Text slow
 	ModelFiles(".").VaeEncoder("tinymodels/tinyh3vae.safetensors", "a") is "tinymodels/tinyh3vae.safetensors"
 	ModelFiles(".").VaeEncoder("tinymodels/tinytaeh3.safetensors", "a") is Error("FileNotFound:a")
 	decoder = Decoder(vae, fallback)
-	decoder is Error or Taeh3Decoder.IsTaeh3(decoder) is false then decoder else Locate(fallback, "vae")
+	decoder is Error or Taeh3Decoder.IsTaeh3(decoder) is false then decoder else Locate(fallback, vaeKey)
 Specs(loras Texts) Texts slow
 	ModelFiles("").Specs(List(Text) + "tinymodels/tinylora.safetensors:0.5") is ("tinymodels/tinylora.safetensors=0.5")
 	for loras
@@ -72,14 +74,14 @@ Describe(path Text) Text slow
 	ModelFiles("").Describe("tinymodels/tinymoss.safetensors") is "tinymoss.safetensors (0 GB)"
 	ModelFiles("").Describe("C:/models/missing.safetensors") is "missing.safetensors"
 	name = Path(path).FileName.text
-	File(path).Exists then name + " (" + (File(path).Length / 1000000000).Round(1) + " GB)" else name
+	File(path).Exists then name + " (" + (File(path).Length / 1000000000).Round(1) + gbSuffix else name
 Prefetching(paths Texts, what Text) Text
 	ModelFiles("").Prefetching(List(Text) + "missing.safetensors", "nothing") is ""
 	ModelFiles("").Prefetching(List(Text) + "tinymodels/tinyqkvlora.safetensors", "LoRA") is "Reading LoRA (0 GB)" + Cached
 	mutable bytes = 0
 	for paths
 		bytes = bytes + TensorFile.Prefetch(value)
-	bytes > 0 then "Reading " + what + " (" + (bytes / 1000000000).Round(1) + " GB)" + Cached else ""
+	bytes > 0 then "Reading " + what + " (" + (bytes / 1000000000).Round(1) + gbSuffix + Cached else ""
 ComfyUI Text slow
 	ModelFiles(".").ComfyUI is "./.."
 	Folder + "/.."

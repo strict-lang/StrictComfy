@@ -1,6 +1,7 @@
 has options H3Options
 constant Sample = H3Artifacts(H3Options.Parsed(("--models", ".", "--length", "5", "--width", "32", "--height", "32")))
 constant Custom = H3Artifacts(H3Options.Parsed(("--models", ".", "--text_encoder", "x.safetensors")))
+constant tensorExt = ".safetensors"
 Cache(prompts Texts, images Texts) Texts
 	Sample.Cache(List(Text) + "a", List(Text) + "").First.EndsWith(".safetensors")
 	Sample.Cache(("a", "b"), ("", "")).First is not Sample.Cache(("a", "b"), ("", "")).Last
@@ -10,7 +11,7 @@ Cache(prompts Texts, images Texts) Texts
 	named = options.files.textEncoder is "" then H3Batch.Encoder else options.files.textEncoder
 	for prompts
 		identity = named + Text.Combine(Pictures(images(index)), "") + "\n"
-		Folder + "/context-" + HashCode(identity + value).number + "-" + value.Length + ".safetensors"
+		Folder + "/context-" + HashCode(identity + value).number + "-" + value.Length + tensorExt
 Pictures(image Text) Texts
 	Sample.Pictures("").Length is 0
 	Sample.Pictures("tinyframe.png").First.IndexOf("768") > 0
@@ -42,7 +43,7 @@ Latents(count Number, prefix Text) Texts
 	Sample.Latents(2, "").Last.EndsWith("/latent-1.safetensors")
 	Sample.Latents(2, "3-").Last.EndsWith("/latent-3-1.safetensors")
 	for count
-		Folder + "/latent-" + prefix + index + ".safetensors"
+		Folder + "/latent-" + prefix + index + tensorExt
 Folder Text
 	Sample.Folder.EndsWith("/artifacts/h3")
 	Root + "/artifacts/h3"

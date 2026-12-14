@@ -1,0 +1,205 @@
+has httpPort = 0
+has beacon = 0
+has peers Texts = List(Text)
+has total = 0
+has free = 0
+has ram = 0
+has gpu = ""
+has busy = false
+has seenGpu = false
+has shouted = -100
+has meters = ""
+has metered = -100
+has id = 0
+has own = ""
+constant BeaconPort = 18001
+constant FreshSeconds = 30
+constant Tab = "\t"
+constant MossMb = 6144
+constant H3Mb = 8192
+constant Gigabyte = 1024
+constant Void = 0
+constant Query = "--query-gpu=name,memory.total,memory.free --format=csv,noheader,nounits"
+constant Idle = PeerDiscovery
+constant Big = "10.0.0.3\t59139\t24576\t20000\t60000\t0\tNVIDIA GeForce RTX 4090\t100"
+constant Small = "10.0.0.4\t59140\t10240\t8000\t30000\t0\tNVIDIA GeForce RTX 3080\t100"
+constant BusyCard = "10.0.0.3\t59139\t24576\t2000\t60000\t1\tNVIDIA GeForce RTX 4090\t100"
+constant Heard4090 = ("10.0.0.3", "strictgen", "8001", "24576", "20000", "60000", "0", "RTX 4090", "7")
+constant Line4090 = Text.Combine(Heard4090, Tab)
+constant Short4090 = Text.Combine(Heard4090.Slice(0, 8), Tab)
+constant Unrelated = "1\tother\t9\t1\t2\t3\t0\tG"
+constant Malformed = "10.0.0.5\tstrictgen\tx\t1\t2\t3\t0\tGPU"
+constant Line3080 = "10.0.0.4\tstrictgen\t8002\t10240\t8000\t30000\t0\tRTX 3080\t8"
+constant Seen = PeerDiscovery(Idle, seenGpu = true)
+constant Roomy = PeerDiscovery(Seen, total = 10240, free = 8000)
+constant Mixed = PeerDiscovery(Roomy, peers = (Big, Small))
+constant Card4096 = "10.0.0.9\t1\t4096\t1\t1\t0\tGPU\t1"
+constant Card6500 = "10.0.0.9\t1\t6500\t1\t1\t0\tGPU\t1"
+constant Seen4096 = PeerDiscovery(Seen, peers = List(Text) + Card4096)
+constant Seen6500 = PeerDiscovery(Seen, peers = List(Text) + Card6500)
+constant Heard5090 = ("10.0.0.3", "strictgen", "8001", "24576", "20000", "60000", "0", "RTX 5090", "7")
+constant Remembered4090 = Idle.Remembered(Heard4090, 1)
+constant Named3080 = "10.0.0.4\t59140\t10240\t8000\t30000\t0\tRTX 3080\tBen\t100"
+constant LabelBig = "10.0.0.3:59139\tNVIDIA GeForce RTX 4090 24 GB\t\tNVIDIA GeForce RTX 4090\t24576"
+constant Label3080 = "10.0.0.4:59140\tRTX 3080 10 GB\tBen\tRTX 3080\t10240"
+constant local = "local"
+constant none = "none"
+Opened(port Number) PeerDiscovery slow
+	socket = Socket.Beacon(PeerDiscovery.BeaconPort)
+	if socket is Error
+		logger.Log("UDP " + PeerDiscovery.BeaconPort + " is already in use, this StrictGen will not see other PCs")
+	started = (Time.Now * 1000).Floor % 1000000000
+	PeerDiscovery(value, httpPort = port, beacon = socket is Error then 0 else socket, id = started)
+Measured PeerDiscovery slow
+	result = Process.RunTool("nvidia-smi", Query)
+	parts = result.HasFailed then List(Text) else result.Output.Split("\n").First.Split(",")
+	named = parts.Length < 3 then "" else parts(0).Trim
+	whole = parts.Length < 3 then 0 else parts(1).Trim to Number
+	available = parts.Length < 3 then 0 else parts(2).Trim to Number
+	memory = GpuMemory.HostAvailable / 1048576
+	sized = PeerDiscovery(value, gpu = named, total = whole is Error then Void else whole, ram = memory, seenGpu = true)
+	PeerDiscovery(sized, free = available is Error then Void else available)
+Refreshed PeerDiscovery slow
+	if Process.Elapsed - metered <= 8
+		return value
+	PeerDiscovery(value, meters = DashboardStats.Text, metered = Process.Elapsed).Measured
+Shouted PeerDiscovery slow
+	if beacon <= 0
+		return PeerDiscovery(value, shouted = Process.Elapsed)
+	state = "\t" + ram + "\t" + (busy then "1" else "0") + "\t" + gpu
+	line = "strictgen\t" + httpPort + "\t" + total + "\t" + free + state + "\t" + id + "\t" + HostMetrics.Name
+	if Socket.Shout(beacon, PeerDiscovery.BeaconPort, DashboardHttp.Encode(line)) is Error
+		logger.Log("Could not announce this StrictGen on the network")
+	PeerDiscovery(value, shouted = Process.Elapsed)
+Heard PeerDiscovery slow
+	if beacon <= 0
+		return value
+	mutable found = value
+	mutable line = Socket.Hear(beacon)
+	for as long as line is not ""
+		found = found.Noted(line, Process.Elapsed)
+		line = Socket.Hear(beacon)
+	PeerDiscovery(found, peers = found.Fresh(Process.Elapsed))
+Tick(isBusy Boolean) PeerDiscovery slow
+	heard = PeerDiscovery(value, busy = isBusy).Heard
+	Process.Elapsed - heard.shouted >= 5 then heard.Shouted else heard
+Noted(line Text, now Number) PeerDiscovery
+	Idle.Noted("a\tb", 1).peers.Length is 0 and Idle.Noted(Unrelated, 1).peers.Length is 0
+	logger.Capture(true) is "" and Idle.Noted(Line4090, 1).Noted(Malformed, 2).Noted(Line3080, 3).peers.Length is 2
+	logger.Capture(false).IndexOf("Skipping the beacon 10.0.0.5 strictgen x 1") >= 0
+	PeerDiscovery(Idle, id = 7).Noted(Line4090, 1).own is "10.0.0.3" and Idle.Noted(Short4090, 1).peers.Length is 1
+	parts = line.Split("\t")
+	port = parts.Length < 8 or parts(1) is not "strictgen" then 0 else parts(2) to Number
+	if port is Error
+		logger.Log("Skipping the beacon " + line.Replace("\t", " ") + ", its port is not a number")
+		return value
+	if port > 0 and (parts.Length > 8 then parts(8) to Number is id else port is httpPort)
+		return PeerDiscovery(value, own = parts(0))
+	port is 0 or parts(0) is own then value else Remembered(parts, now)
+Remembered(parts Texts, now Number) PeerDiscovery
+	Idle.Remembered(Heard4090, 1).peers.Length is 1
+	Idle.Remembered(Heard4090 + "Ben", 1).peers is List(Text) + "10.0.0.3\t8001\t24576\t20000\t60000\t0\tRTX 4090\tBen\t1"
+	logger.Capture(true) is ""
+	Idle.Remembered(Heard4090, 1).peers.Length is 1
+	logger.Capture(false).IndexOf("peer 10.0.0.3:8001 RTX 4090 24 GB") >= 0 and logger.Capture(true) is ""
+	Remembered4090.Remembered(Heard5090, 2).peers.Length is 1
+	logger.Capture(false).IndexOf("8001 RTX 5090") is -1
+	named = parts.Length > 9 then parts(9) else ""
+	peer = Text.Combine(parts.Slice(0, 1) + parts.Slice(2, 6) + named, "\t") + "\t" + now
+	known = Address(peer)
+	kept = Keep(peer, known)
+	if kept.Length > peers.Length
+		logger.Log("StrictGen peer " + known + " " + parts(7) + " " + (parts(3) to Number / Gigabyte).Round(1) + " GB")
+	PeerDiscovery(value, peers = kept)
+Fresh(now Number) Texts
+	PeerDiscovery(Idle, peers = List(Text) + Big).Fresh(200).Length is 0
+	PeerDiscovery(Idle, peers = List(Text) + Big).Fresh(110).Length is 1
+	PeerDiscovery(Idle, peers = List(Text) + "a\tb").Fresh(200).Length is 1
+	for peers
+		seen = value.Split("\t").Last to Number
+		if seen is Error or now - seen < FreshSeconds
+			value
+Keep(peer Text, address Text) Texts
+	Mixed.Keep("x", "10.0.0.3:59139") is (Small, "x") and Mixed.Keep("x", "none") is (Big, Small, "x")
+	mutable kept = List(Mutable(Text))
+	for peers
+		if Address(value) is not address
+			kept.Add(value)
+	kept + peer
+Address(peer Text) Text
+	Idle.Address(Big) is "10.0.0.3:59139"
+	Idle.Address("x") is ""
+	parts = peer.Split("\t")
+	parts.Length < 2 then "" else parts(0) + ":" + parts(1)
+Chosen(mode Text, pin Text) Text
+	Idle.Chosen("image", "") is "local"
+	Idle.Chosen("video", "") is "local"
+	Seen.Chosen("image", "") is "none"
+	Seen.Chosen("video", "") is "none"
+	Mixed.Chosen("extend", "local") is "local"
+	Roomy.Chosen("image", "") is "local"
+	PeerDiscovery(Mixed, seenGpu = false).Chosen("video", "10.0.0.4:59140") is "10.0.0.4:59140"
+	Seen.Chosen("video", "local") is "none" and Roomy.Chosen("image", "any") is "local"
+	Mixed.Chosen("image", "10.9.9.9:1") is "none"
+	if pin is local
+		return Fits(mode, total) then local else none
+	if pin is not "" and pin is not "any"
+		return IsPinned(mode, pin) then pin else none
+	seenGpu is false then local else Automatic(mode)
+Automatic(mode Text) Text
+	Roomy.Automatic("video") is "local"
+	Mixed.Automatic("image") is "local"
+	Mixed.Automatic("video") is "10.0.0.3:59139"
+	PeerDiscovery(Roomy, peers = (BusyCard, Small)).Automatic("video") is "local"
+	PeerDiscovery(Seen, peers = List(Text) + Big).Automatic("image") is "10.0.0.3:59139"
+	PeerDiscovery(Seen, peers = List(Text) + BusyCard).Automatic("video") is "none"
+	Seen4096.Automatic("video") is "none" and Seen4096.Automatic("image") is "none"
+	Seen6500.Automatic("video") is "none" and Seen6500.Automatic("image") is "10.0.0.9:1"
+	video = IsLarge(mode)
+	better = video then Best(total, H3Mb) else ""
+	if better is not ""
+		return better
+	fallback = Fits(mode, total) then local else Best(0, video then H3Mb else MossMb)
+	fallback is "" then none else fallback
+Best(floor Number, least Number) Text
+	Mixed.Best(0, 0) is "10.0.0.3:59139" and Mixed.Best(30000, 0) is "" and Mixed.Best(0, 30000) is ""
+	PeerDiscovery(Idle, peers = (BusyCard, Small)).Best(0, 0) is "10.0.0.4:59140"
+	PeerDiscovery(Idle, peers = List(Text) + "a\tb").Best(0, 0) is "" and Mixed.Best(0, 24576) is "10.0.0.3:59139"
+	mutable chosen = ""
+	mutable largest = floor
+	for peers
+		parts = value.Split("\t")
+		whole = parts.Length > 2 then parts(2) to Number else 0
+		if parts.Length > 5 and parts(5) is "0" and whole > largest and whole >= least
+			largest = whole
+			chosen = Address(value)
+	chosen
+Fits(mode Text, whole Number) Boolean
+	Idle.Fits("image", 10240) and Idle.Fits("video", 10240)
+	Idle.Fits("image", 2048) is false
+	Idle.Fits("video", 4096) is false
+	Idle.Fits("h3image", 4096) is false
+	Idle.Fits("image", 6144) and Idle.Fits("video", 8192) and Idle.Fits("image", 7000)
+	Idle.Fits("video", 7000) is false
+	whole >= (IsLarge(mode) then H3Mb else MossMb)
+IsLarge(mode Text) Boolean
+	Idle.IsLarge("extend") and Idle.IsLarge("h3image")
+	Idle.IsLarge("image") is false
+	Idle.IsLarge("imagevideo") and Idle.IsLarge("video") and Idle.IsLarge("") is false
+	mode is "video" or mode is "extend" or mode is "imagevideo" or mode is "h3image"
+IsPinned(mode Text, address Text) Boolean
+	Mixed.IsPinned("image", "10.0.0.3:59139") and Mixed.IsPinned("image", "none") is false
+	PeerDiscovery(Idle, peers = List(Text) + "10.0.0.9\t1\t4096\t1\t1\t0\tGPU\t1").IsPinned("video", "10.0.0.9:1") is false
+	for peers
+		if Address(value) is address
+			return Fits(mode, value.Split(Tab)(2) to Number)
+	false
+Labels Texts
+	Idle.Labels.Length is 0
+	PeerDiscovery(Idle, peers = List(Text) + Big).Labels.First.StartsWith("10.0.0.3:59139")
+	PeerDiscovery(Idle, peers = (Big, Named3080)).Labels is (LabelBig, Label3080)
+	for peers
+		parts = value.Split("\t")
+		whole = parts.Length > 2 then parts(2) to Number / Gigabyte else 0
+		named = parts.Length > 8 then parts(7) else ""
+		Address(value) + "\t" + parts(6) + " " + whole.Round(1) + " GB\t" + named + "\t" + parts(6) + "\t" + parts(2)

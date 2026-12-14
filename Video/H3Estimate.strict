@@ -12,6 +12,7 @@ constant ExtendRequest = "GET /estimate?mode=extend&width=640&height=352&length=
 constant FasterRequest = "GET /estimate?mode=video&width=848&height=480&length=48&quality=faster&steps=4 HTTP/1.1"
 constant LongerRequest = ExtendRequest.Replace("context=22", "context=39")
 constant Small = H3Estimate(H3Options.Parsed(("--length", "124", "--width", "848", "--height", "480")))
+constant mode = "mode"
 Local Number slow
 	H3Estimate.Local > 0
 	StepTimes.Budget(MachineUse("H3Video", 0, 0).Device(0), TokensPerGibibyte, Unknown)
@@ -46,14 +47,14 @@ Told(raw Text) Text
 	H3Estimate.Told(ExtendRequest) is "Sampling roughly 6 x 1.4 s = 8 s, 11k of 38k video tokens"
 	H3Estimate.Told(LongerRequest) is "Sampling roughly 6 x 1.8 s = 11 s, 13k of 38k video tokens"
 	H3Estimate.Told(FasterRequest) is "Sampling roughly 2.5 x 0.5 s = 1 s, 5k of 90k video tokens"
-	H3Estimate.Told(MossEstimate.ImageRequest).StartsWith("Sampling roughly 5 x 0.15 s")
-	if StrictGenHttp.Query(raw, "mode") is "image"
-		return MossEstimate.Told(raw)
-	sized = ("--width", StrictGenHttp.Query(raw, "width"), "--height", StrictGenHttp.Query(raw, "height"))
-	length = ("--length", StrictGenHttp.Query(raw, "length"))
-	chosen = sized + length + StrictGenHttp.Optional(raw, "quality") + StrictGenHttp.Optional(raw, "steps")
-	video = ("--video", "a.mp4", "--context", StrictGenHttp.Query(raw, "context"))
-	vram = StrictGenHttp.Query(raw, "vram") to Number
-	parsed = H3Options.Parsed(chosen + (StrictGenHttp.Query(raw, "mode") is "extend" then video else List(Text)))
+	H3Estimate.Told(ImageEstimate.ImageRequest).StartsWith("Sampling roughly 5 x 0.15 s")
+	if DashboardHttp.Query(raw, mode) is "image"
+		return ImageEstimate.Told(raw)
+	sized = ("--width", DashboardHttp.Query(raw, "width"), "--height", DashboardHttp.Query(raw, "height"))
+	length = ("--length", DashboardHttp.Query(raw, "length"))
+	chosen = sized + length + DashboardHttp.Optional(raw, "quality") + DashboardHttp.Optional(raw, "steps")
+	video = ("--video", "a.mp4", "--context", DashboardHttp.Query(raw, "context"))
+	vram = DashboardHttp.Query(raw, "vram") to Number
+	parsed = H3Options.Parsed(chosen + (DashboardHttp.Query(raw, mode) is "extend" then video else List(Text)))
 	budget = StepTimes.Budget(vram is Error then Unsized else vram * Backend.Mebibyte, TokensPerGibibyte, Unknown)
 	H3Estimate(parsed).Estimate(budget)

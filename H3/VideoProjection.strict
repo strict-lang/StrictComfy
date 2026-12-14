@@ -1,0 +1,16 @@
+has loras Text
+constant Rows = Safetensors("tinymodels/tinymoss.safetensors", 32, "layers.0.proj.")
+Start(rows Safetensors, name Text) List(Numbers) slow
+	VideoProjection("").Start(Rows, "o").Length is 0
+	VideoProjection("x").Start(Rows, "o").Length > 0 and VideoProjection("x").Start(Rows, "missing").Length is 0
+	loras is "" or rows.Entry(name + ".comfy_quant") is "" then List(Numbers) else RowsAhead(rows).Start(name)
+Prepare(rows Safetensors, name Text, prefix Text, filled List(Numbers)) List(Numbers) slow
+	VideoProjection("").Prepare(Rows, "o", "", List(Numbers)) is ImageBlock.Tiny.output
+	if filled.Length is 0
+		return LoraFiles(loras).Merge(rows, name, prefix)
+	lora = LoraFiles(loras).Stack(prefix + name + ".")
+	ahead = RowsAhead(rows)
+	if lora.rank is 0
+		return ahead.Finish(filled)
+	tuned = ahead.Retune(filled, Convrot(lora.down).Rotated, lora.up, ImageLora.Repeat(1 / ImageLora.Gain, lora.rank))
+	tuned.Length > 0 then tuned else LoraFiles(loras).Merge(rows, name, prefix)
