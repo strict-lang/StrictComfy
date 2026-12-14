@@ -1,15 +1,15 @@
-constant Quiet = 100
+constant quiet = 100
 constant Sample = QueueConsole
-constant Backends = ("MossImage", "moss", "H3Video", "h3", "H3Image", "h3image")
-constant Added = GenerationQueue.Empty.Added("image", ("--width", "32"), "Moss Image fox")
-constant Running = GenerationQueue(Added, job = GenerationJob.Remote(0, "", -1))
-constant Away = GenerationQueue(Added, job = GenerationJob.Remote(1, "pc", 4))
-constant Filed = GenerationQueue(Added, logs = List(Text) + "0\ta\n1.5\tb", outcomes = List(Text) + "file\tout.jpg")
-constant Failed = GenerationQueue(Added, outcomes = List(Text) + "error\tbad")
+constant backends = ("MossImage", "moss", "H3Video", "h3", "H3Image", "h3image")
+constant added = GenerationQueue.Empty.Added("image", ("--width", "32"), "Moss Image fox")
+constant running = GenerationQueue(added, job = GenerationJob.Remote(0, "", -1))
+constant away = GenerationQueue(added, job = GenerationJob.Remote(1, "pc", 4))
+constant filed = GenerationQueue(added, logs = List(Text) + "0\ta\n1.5\tb", outcomes = List(Text) + "file\tout.jpg")
+constant failed = GenerationQueue(added, outcomes = List(Text) + "error\tbad")
 constant runLabel = "Run "
 Told(before GenerationQueue, after GenerationQueue) GenerationQueue slow
-	Sample.Told(GenerationQueue.Empty, Added).modes.Length is 1
-	Sample.Told(Added, Added).job.current is -1
+	Sample.Told(GenerationQueue.Empty, added).modes.Length is 1
+	Sample.Told(added, added).job.current is -1
 	for Range(before.modes.Length, after.modes.Length)
 		logger.Log(runLabel + (value + 1) + " queued: " + after.lines(value))
 	id = before.job.current
@@ -20,13 +20,13 @@ Told(before GenerationQueue, after GenerationQueue) GenerationQueue slow
 	Start(before, after)
 	MakeQuiet(after)
 Start(before GenerationQueue, after GenerationQueue)
-	Sample.Start(GenerationQueue.Empty, Added) is not Error
+	Sample.Start(GenerationQueue.Empty, added) is not Error
 	logger.Capture(true) is ""
-	Sample.Start(Running, Running) is not Error and Sample.Start(Running, Added) is not Error
+	Sample.Start(running, running) is not Error and Sample.Start(running, added) is not Error
 	logger.Capture(false).IndexOf("started") is -1 and logger.Capture(true) is ""
-	Sample.Start(Added, Running) is not Error
+	Sample.Start(added, running) is not Error
 	logger.Capture(false).IndexOf("Run 1 started here") >= 0 and logger.Capture(true) is ""
-	Sample.Start(Added, Away) is not Error
+	Sample.Start(added, away) is not Error
 	logger.Capture(false).IndexOf("Run 2 started on pc") >= 0
 	job = after.job
 	if job.current >= 0 and job.current is not before.job.current
@@ -51,13 +51,13 @@ Seconds(seconds Number) Text
 	whole = (tenths / 10).Floor
 	(whole < 10 then "0" else "") + whole + "." + tenths % 10
 End(queue GenerationQueue, id Number, first Number)
-	Sample.End(Added, 0, 0) is not Error
+	Sample.End(added, 0, 0) is not Error
 	logger.Capture(true) is ""
-	Sample.End(Filed, 0, 0) is not Error
+	Sample.End(filed, 0, 0) is not Error
 	logger.Capture(false).IndexOf("Run 1 done: out.jpg") >= 0 and logger.Capture(true) is ""
-	Sample.End(Filed, 0, 1) is not Error
+	Sample.End(filed, 0, 1) is not Error
 	logger.Capture(false).IndexOf("Run 1 01.5s: b") >= 0 and logger.Capture(true) is ""
-	Sample.End(Failed, 0, 0) is not Error and Sample.End(Added, 3, 0) is not Error
+	Sample.End(failed, 0, 0) is not Error and Sample.End(added, 3, 0) is not Error
 	logger.Capture(false).IndexOf("Run 1 ended: bad") >= 0
 	rows = queue.logs.Length > id and queue.logs(id) is not "" then queue.logs(id).Split("\n") else List(Text)
 	Show(id, rows, first, rows.Length)
@@ -66,11 +66,11 @@ End(queue GenerationQueue, id Number, first Number)
 		return
 	logger.Log(runLabel + (id + 1) + " " + (outcome.First is "file" then "done: " else "ended: ") + outcome.Last)
 MakeQuiet(queue GenerationQueue) GenerationQueue slow
-	Sample.MakeQuiet(Added).job.nagged is 0
-	Sample.MakeQuiet(GenerationQueue(Added, job = GenerationJob(GenerationJob.Local(0), started = 1))).job.nagged > 0
+	Sample.MakeQuiet(added).job.nagged is 0
+	Sample.MakeQuiet(GenerationQueue(added, job = GenerationJob(GenerationJob.Local(0), started = 1))).job.nagged > 0
 	job = queue.job
 	last = job.started + (job.times.Length > 0 then job.times.Last else 0)
-	if job.current < 0 or job.remote is not "" or Time.Now - Quiet < (last > job.nagged then last else job.nagged)
+	if job.current < 0 or job.remote is not "" or Time.Now - quiet < (last > job.nagged then last else job.nagged)
 		return queue
 	silent = (Time.Now - last).Round
 	logger.Log(runLabel + (job.current + 1) + ": no new output for " + silent + " s" + Backend(queue.modes(job.current)))
@@ -85,9 +85,9 @@ Failure(rows Texts) Text
 Backend(mode Text) Text slow
 	Sample.Backend("image") is not Error
 	program = GenerationJob.Program(mode)
-	at = Backends.Index(program)
+	at = backends.Index(program)
 	folder = Path(Process.Current.executable.Replace("\\", "/")).PathOnly.text
-	file = folder + "/artifacts/" + (at >= 0 then Backends(at + 1) else "none") + "/obj/server.log"
+	file = folder + "/artifacts/" + (at >= 0 then backends(at + 1) else "none") + "/obj/server.log"
 	said = Said(File(file).Exists then File(file).ReadLines else List(Text))
 	said is "" then "" else ", the " + program + " backend says: " + said
 Said(rows Texts) Text

@@ -1,18 +1,18 @@
 constant Sample = DashboardStats
-constant WindowsLoad = "(Get-CimInstance Win32_Processor | Measure-Object -Property LoadPercentage -Average).Average, "
-constant WindowsHost = "(Get-PSDrive (Get-Location).Drive.Name).Free, [System.Net.Dns]::GetHostName(), "
-constant WindowsHeat = "(nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader,nounits) | Set-Content artifacts/StrictGenCpu.txt"
-constant WindowsCpu = WindowsLoad + WindowsHost + WindowsHeat
-constant LinuxCpu = "awk '/^cpu /{print ($2+$4)*100/($2+$4+$5)}' /proc/stat"
-constant Measured = "artifacts/StrictGenCpu.txt"
-constant RunsShown = 6
-constant Idling = 0
-constant Queued = GenerationQueue(GenerationQueue.Empty.Added("image", ("--width", "32"), "fox"), notice = "Run started")
-constant Running = GenerationQueue(GenerationQueue.Two, job = GenerationJob.Remote(0, "", -1), pending = List(Number) + 1)
+constant windowsLoad = "(Get-CimInstance Win32_Processor | Measure-Object -Property LoadPercentage -Average).Average, "
+constant windowsHost = "(Get-PSDrive (Get-Location).Drive.Name).Free, [System.Net.Dns]::GetHostName(), "
+constant windowsHeat = "(nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader,nounits) | Set-Content artifacts/StrictGenCpu.txt"
+constant windowsCpu = windowsLoad + windowsHost + windowsHeat
+constant linuxCpu = "awk '/^cpu /{print ($2+$4)*100/($2+$4+$5)}' /proc/stat"
+constant measured = "artifacts/StrictGenCpu.txt"
+constant runsShown = 6
+constant idling = 0
+constant queued = GenerationQueue(GenerationQueue.Empty.Added("image", ("--width", "32"), "fox"), notice = "Run started")
+constant runningFixture = GenerationQueue(GenerationQueue.Two, job = GenerationJob.Remote(0, "", -1), pending = List(Number) + 1)
 constant Paired = PeerDiscovery(PeerDiscovery.Idle, peers = (PeerDiscovery.Big, PeerDiscovery.Small))
-constant PeeredBig = "[{\"address\":\"10.0.0.3:59139\",\"label\":\"NVIDIA GeForce RTX 4090 24 GB\",\"name\":\"\",\"gpu\":\"NVIDIA GeForce RTX 4090\",\"vram\":24576},"
-constant PeeredSmall = "{\"address\":\"10.0.0.4:59140\",\"label\":\"NVIDIA GeForce RTX 3080 10 GB\",\"name\":\"\",\"gpu\":\"NVIDIA GeForce RTX 3080\",\"vram\":10240}]"
-constant Blank = "{\"ram\":0,\"ramTotal\":0,\"vram\":0,\"vramTotal\":0,\"gpu\":0,\"cpu\":0}"
+constant peeredBig = "[{\"address\":\"10.0.0.3:59139\",\"label\":\"NVIDIA GeForce RTX 4090 24 GB\",\"name\":\"\",\"gpu\":\"NVIDIA GeForce RTX 4090\",\"vram\":24576},"
+constant peeredSmall = "{\"address\":\"10.0.0.4:59140\",\"label\":\"NVIDIA GeForce RTX 3080 10 GB\",\"name\":\"\",\"gpu\":\"NVIDIA GeForce RTX 3080\",\"vram\":10240}]"
+constant blank = "{\"ram\":0,\"ramTotal\":0,\"vram\":0,\"vramTotal\":0,\"gpu\":0,\"cpu\":0}"
 constant yes = "true"
 constant no = "false"
 constant errorKey = "error"
@@ -34,14 +34,14 @@ Processor Number slow
 	windows = Process.OperatingSystem is "Windows"
 	if windows
 		Directory.Create(GenerationJob.Artifacts)
-	last = windows and File(Measured).Exists then File(Measured).ReadLines else List(outer.Text)
-	later = "/c start \"\" /B powershell -NoProfile -Command \"" + WindowsCpu + "\" >nul 2>nul"
-	result = Process.RunTool(windows then "cmd" else "sh", windows then later else "-c \"" + LinuxCpu + "\"")
+	last = windows and File(measured).Exists then File(measured).ReadLines else List(outer.Text)
+	later = "/c start \"\" /B powershell -NoProfile -Command \"" + windowsCpu + "\" >nul 2>nul"
+	result = Process.RunTool(windows then "cmd" else "sh", windows then later else "-c \"" + linuxCpu + "\"")
 	number = ((windows then last else result.Output.Lines) + "0").First.Trim to Number
-	result.HasFailed or number is Error then Idling else number.Clamp(0, 100)
+	result.HasFailed or number is Error then idling else number.Clamp(0, 100)
 Status(queue GenerationQueue, net PeerDiscovery) Text slow
 	Sample.Status(GenerationQueue.Empty, PeerDiscovery.Idle).IndexOf("\"position\":\"queue 0 done 0\"") >= 0
-	stats = net.meters is "" then Blank else net.meters
+	stats = net.meters is "" then blank else net.meters
 	preview = queue.job.preview is "" then MediaGenerator.Preview else queue.job.preview
 	stamp = preview is not "" and File(preview).Exists then File(preview).Length else 0
 	position = ",\"position\":" + Position(queue).Code + ",\"step\":" + Step(queue.job.Logged).Code
@@ -60,14 +60,14 @@ Make(queue GenerationQueue) Text slow
 	made + recent + lists + activity + ",\"examples\":" + Codes(Examples)
 Runs(queue GenerationQueue) Text slow
 	Sample.Runs(GenerationQueue.Empty) is "[]"
-	Sample.Runs(Queued).IndexOf("\"state\":\"queued\"") > 0
-	first = (queue.modes.Length - RunsShown).Clamp(0, queue.modes.Length)
+	Sample.Runs(queued).IndexOf("\"state\":\"queued\"") > 0
+	first = (queue.modes.Length - runsShown).Clamp(0, queue.modes.Length)
 	mutable items = List(outer.Text)
 	for Range(first, queue.modes.Length)
 		items = items + Describe(queue, value)
 	"[" + outer.Text.Combine(items, ",") + "]"
 Describe(queue GenerationQueue, id Number) Text slow
-	Sample.Describe(Queued, 0).StartsWith("{\"id\":1,\"title\":\"fox\"")
+	Sample.Describe(queued, 0).StartsWith("{\"id\":1,\"title\":\"fox\"")
 	current = id is queue.job.current
 	waiting = id is in queue.pending
 	kept = queue.logs.Length > id and queue.logs(id) is not "" then queue.logs(id).Split("\n") else List(outer.Text)
@@ -87,13 +87,13 @@ Position(queue GenerationQueue) Text
 Waiting(queue GenerationQueue) Texts
 	Sample.Waiting(GenerationQueue.Empty).Length is 0
 	Sample.Waiting(GenerationQueue.Empty.Added("image", ("--width", "32"), "Image fox")) is ("Image fox")
-	Sample.Waiting(Running) is ("fox", "owl")
+	Sample.Waiting(runningFixture) is ("fox", "owl")
 	Lines(queue, queue.job.current < 0 then queue.pending else List(Number) + queue.job.current + queue.pending)
 Recent(queue GenerationQueue) Texts
 	Sample.Recent(GenerationQueue.Empty).Length is 0
 	queue.results.Reverse
 Lines(queue GenerationQueue, ids Numbers) Texts
-	Sample.Lines(Queued, List(Number) + 0) is List(Text) + "fox" and Sample.Lines(Queued, List(Number)).Length is 0
+	Sample.Lines(queued, List(Number) + 0) is List(Text) + "fox" and Sample.Lines(queued, List(Number)).Length is 0
 	for ids
 		queue.lines(value)
 Examples Texts slow
@@ -113,7 +113,7 @@ Example(number Number) Text slow
 	""
 Peers(net PeerDiscovery) Text slow
 	Sample.Peers(PeerDiscovery.Idle) is "[]"
-	Sample.Peers(Paired) is PeeredBig + PeeredSmall
+	Sample.Peers(Paired) is peeredBig + peeredSmall
 	mutable items = List(Text)
 	for net.Labels
 		parts = value.Split("\t")

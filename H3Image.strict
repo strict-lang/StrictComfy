@@ -1,4 +1,4 @@
-constant OptionsOnly = "H3Image.exe takes --options only (a prompt goes into --prompt), see H3Image.exe --help"
+constant optionsOnly = "H3Image.exe takes --options only (a prompt goes into --prompt), see H3Image.exe --help"
 Run(arguments Texts) Number
 	H3Image.Run(List(Text) + "--help") is 0
 	H3Image.Run(("--colour", "--local")) is 1 and H3Image.Run(("a", "fox")) is 1
@@ -19,4 +19,4 @@ Unknown Number
 	logger.Capture(true) is ""
 	H3Image.Unknown is 1
 	logger.Capture(false).IndexOf("--options only") >= 0
-	H3ImageServer.Sample.IsRefused(OptionsOnly) then 1 else 0
+	H3ImageServer.Sample.IsRefused(optionsOnly) then 1 else 0

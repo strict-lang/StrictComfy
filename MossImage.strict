@@ -1,8 +1,8 @@
 has width Number = 45
 constant Reference = Safetensors("tinymodels/tinymoss.safetensors", 32, "reference.")
 constant Decoding = Safetensors("tinymodels/tinyvae.safetensors", 32, "reference.")
-constant Positional = "ComfyUI node backend arguments: - model loras spectrum, diagnostic arguments: dumps model lora vae"
-constant TinyMoss = "tinymodels/tinymoss.safetensors"
+constant positional = "ComfyUI node backend arguments: - model loras spectrum, diagnostic arguments: dumps model lora vae"
+constant tinyMoss = "tinymodels/tinymoss.safetensors"
 constant negative = "negative"
 constant noise = "noise"
 constant spanKey = "span"
@@ -14,7 +14,7 @@ constant imageKey = "image"
 constant firstState = "x.0"
 Run(arguments Texts) Number
 	if "--help" is in arguments
-		logger.Log("MossImage.exe [options] makes Moss images, " + Positional + "\n" + ImageOptions.Usage)
+		logger.Log("MossImage.exe [options] makes Moss images, " + positional + "\n" + ImageOptions.Usage)
 		return 0
 	if arguments.Length is 4 and arguments(0) is "-"
 		return HasServed(Load(arguments(1), arguments(2)), arguments(3)) then 0 else 1
@@ -83,7 +83,7 @@ ComparedRun(dumps Text, model Text, lora Text, vae Text)
 	if ModelPaths.IsFailedNumber(sized.Save(sampled, steps, FluxDecoder.Loaded(vae, 32), dumps + "/moss-strict.png"))
 		return
 Generate(model Text, lora Text, euler Euler, steps Safetensors, step Safetensors, context Numbers) Numbers native
-	MossImage(4).Generate(TinyMoss, "", Euler(1, 5), Reference, Reference, Moss.Context).Length > 0
+	MossImage(4).Generate(tinyMoss, "", Euler(1, 5), Reference, Reference, Moss.Context).Length > 0
 	moss = Load(model, lora)
 	ModelPaths.IsFailedNumber(Compare(moss, step)) then List(Number) else Sample(moss, euler, steps, context)
 Save(latent Numbers, steps Safetensors, decoder FluxDecoder, path Text) Number native

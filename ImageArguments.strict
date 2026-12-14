@@ -1,6 +1,6 @@
 constant Edit = "{\"mode\":\"h3image\",\"prompt\":\"night\",\"width\":1024,\"height\":1024,\"quality\":\"fast\",\"steps\":6,\"skip\":\"5:45\",\"image\":\"fox.png\",\"sampler\":\"lcm\",\"seed\":7,\"count\":2,\"vae\":\"v.safetensors\"}"
-constant Full = "{\"output\":\"o.png\",\"models\":\"m\",\"textEncoder\":\"t\",\"model\":\"d\",\"loras\":[{\"path\":\"l\",\"strength\":1}]}"
-constant Filed = ("--lora", "l:1", "--output", "output/o.png", "--models", "m", "--text_encoder", "t", "--model", "d")
+constant full = "{\"output\":\"o.png\",\"models\":\"m\",\"textEncoder\":\"t\",\"model\":\"d\",\"loras\":[{\"path\":\"l\",\"strength\":1}]}"
+constant filed = ("--lora", "l:1", "--output", "output/o.png", "--models", "m", "--text_encoder", "t", "--model", "d")
 constant Expected = ("--width", "1024", "--height", "1024", "--prompt", "artifacts/StrictGenPrompt.txt", "--image", "fox.png", "--steps", "6", "--seed", "7", "--count", "2", "--output", "output/H3Image.jpg", "--vae", "v.safetensors")
 constant image = "image"
 constant imageFile = "H3Image.jpg"
@@ -8,7 +8,7 @@ constant yes = "true"
 Arguments(json Json) Texts
 	ImageArguments.Arguments(Json(Edit)) is Expected.Slice(6, 12)
 	ImageArguments.Arguments(Json("{\"steps\":0,\"local\":\"true\"}")) is ("--output", "output/H3Image.jpg", "--local")
-	ImageArguments.Arguments(Json(Full)) is Filed
+	ImageArguments.Arguments(Json(full)) is filed
 	steps = json.get("steps") to Text
 	counted = steps is "0" then List(Text) else JobForm.Pair("--steps", steps)
 	numbers = PairOption(json, "--image", image) + counted + Read(json)

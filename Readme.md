@@ -1,5 +1,7 @@
 # StrictComfy
 
+Product
+
 ComfyUI nodes that sample Moss images and MiniMax H3 videos with sound in native [Strict](https://github.com/strict-lang/Strict) programs on your NVIDIA GPU:
 
 - **Strict Moss Sampler**: Moss images. `best` gives the same images as ComfyUI's sampler, faster; the fast presets skip work and stay close.

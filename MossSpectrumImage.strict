@@ -1,9 +1,9 @@
-constant Tiny = ImageSpectrum(4, 1, 1)
+constant tiny = ImageSpectrum(4, 1, 1)
 constant firstState = "x.0"
 constant stepsFile = "/steps.safetensors"
 constant noise = "noise"
 Sample(moss Moss, spectrum ImageSpectrum, data Safetensors, euler Euler, context Numbers) Numbers native
-	MossSpectrumImage.Sample(Moss.Tiny, Tiny, MossImage.Reference, Euler(1, 5), Moss.Context).Length is 256
+	MossSpectrumImage.Sample(Moss.Tiny, tiny, MossImage.Reference, Euler(1, 5), Moss.Context).Length is 256
 	text = moss.TextEmbedded(context, context.Length / moss.textProjection.weights.First.Length)
 	sigmas = euler.Sigmas
 	mutable current = spectrum

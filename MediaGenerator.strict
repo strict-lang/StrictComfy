@@ -1,14 +1,14 @@
-constant Forever = 1000000000
-constant BusyWait = 0.02
-constant IdleWait = 0.02
+constant forever = 1000000000
+constant busyWait = 0.02
+constant idleWait = 0.02
 constant Preview = GenerationJob.Artifacts + "/StrictGenStep.jpg"
-constant Shell = "MediaGenerator.shell.html"
-constant Fallback = "<!doctype html><html><head><title>StrictGen</title></head><body><p>MediaGenerator.shell.html was not found beside the program.</p></body></html>"
-constant DefaultPort = 8001
-constant Highest = 65535
-constant Usage = "MediaGenerator.exe [--port " + DefaultPort + "] serves a page for images and video on that port\nMediaGenerator.exe stop [--port n] ends it and the MossImage, H3Video and H3Image backends"
-constant BrokenGc = "A backend ended with GarbageCollectionExceedsLimit, StrictGen stops its backends and ends here"
-constant FixedFirst = "\nso this gets fixed first, release builds only warn and go on"
+constant shell = "MediaGenerator.shell.html"
+constant fallback = "<!doctype html><html><head><title>StrictGen</title></head><body><p>MediaGenerator.shell.html was not found beside the program.</p></body></html>"
+constant defaultPort = 8001
+constant highest = 65535
+constant usage = "MediaGenerator.exe [--port " + defaultPort + "] serves a page for images and video on that port\nMediaGenerator.exe stop [--port n] ends it and the MossImage, H3Video and H3Image backends"
+constant brokenGc = "A backend ended with GarbageCollectionExceedsLimit, StrictGen stops its backends and ends here"
+constant fixedFirst = "\nso this gets fixed first, release builds only warn and go on"
 constant portLabel = "Port "
 constant quitRoute = "/quit"
 constant stopRoute = "/stop"
@@ -33,12 +33,12 @@ constant estimateRoute = "/estimate"
 constant plainRoutes = (neighborRoute, "/probe", jobRoute, listRoute, outputsRoute, inputsRoute, estimateRoute, deleteRoute, pickRoute)
 Run(arguments Texts) Number slow
 	if "--help" is in arguments
-		logger.Log(Usage)
+		logger.Log(usage)
 		return 0
 	port = Port(arguments)
 	if "stop" is in arguments
 		return IsStopped(port) then 0 else 1
-	if port < 1 or port > Highest
+	if port < 1 or port > highest
 		logger.Log(portLabel + port + " is not a port number, start with --port and a number from 1 to 65535")
 		return 1
 	Serve(port) is Error then 1 else 0
@@ -49,12 +49,12 @@ IsStopped(port Number) Boolean slow
 	logger.Log(answer is "" then "No StrictGen answered on that port, the backends are stopped" else "Stopped")
 	true
 Port(arguments Texts) Number
-	MediaGenerator.Port(List(Text)) is DefaultPort
+	MediaGenerator.Port(List(Text)) is defaultPort
 	MediaGenerator.Port(("--port", "8765")) is 8765
 	MediaGenerator.Port(("a", "b", "--port", "9", "c")) is 9
-	MediaGenerator.Port(("8765", "x")) is DefaultPort and MediaGenerator.Port(("9", "--port")) is DefaultPort
+	MediaGenerator.Port(("8765", "x")) is defaultPort and MediaGenerator.Port(("9", "--port")) is defaultPort
 	at = arguments.Index("--port")
-	at < 0 or at + 1 is arguments.Length then DefaultPort else arguments(at + 1) to Number
+	at < 0 or at + 1 is arguments.Length then defaultPort else arguments(at + 1) to Number
 Serve(port Number) slow
 	socket = Socket.Listen(port)
 	if socket is Error
@@ -72,14 +72,14 @@ Loop(socket Number, queue GenerationQueue, net PeerDiscovery) slow
 	MediaGenerator.Loop(0, GenerationQueue.Empty, PeerDiscovery.Idle) is not Error
 	mutable state = queue
 	mutable peers = net
-	for Range(0, socket > 0 then Forever else 0)
+	for Range(0, socket > 0 then forever else 0)
 		waiting = Socket.Waiting(socket) is 1
 		peers = waiting then peers else peers.Refreshed
 		state = Turn(socket, waiting, state, peers)
 		if state.notice.StartsWith(GenerationQueue.Collecting) or state.notice is GenerationQueue.Quitting
 			return End(state.notice)
 		peers = peers.Tick(state.IsBusy)
-		Process.Wait(waiting then 0 else (state.IsBusy then BusyWait else IdleWait))
+		Process.Wait(waiting then 0 else (state.IsBusy then busyWait else idleWait))
 Turn(socket Number, waiting Boolean, queue GenerationQueue, net PeerDiscovery) GenerationQueue slow
 	MediaGenerator.Turn(0, false, GenerationQueue.Empty, PeerDiscovery.Idle).IsBusy is false
 	QueueConsole.Told(queue, Steer(waiting then AnswerClient(Socket.Accept(socket), queue, net) else queue, net))
@@ -90,8 +90,8 @@ End(reason Text) Number slow
 	logger.Log(Broken(reason))
 	Error("GarbageCollectionExceedsLimit")
 Broken(reason Text) Text
-	MediaGenerator.Broken("GarbageCollectionExceedsLimit: test") is BrokenGc + FixedFirst
-	"A backend ended with " + reason.Split(":").First + ", StrictGen stops its backends and ends here" + FixedFirst
+	MediaGenerator.Broken("GarbageCollectionExceedsLimit: test") is brokenGc + fixedFirst
+	"A backend ended with " + reason.Split(":").First + ", StrictGen stops its backends and ends here" + fixedFirst
 Steer(queue GenerationQueue, net PeerDiscovery) GenerationQueue slow
 	MediaGenerator.Steer(GenerationQueue.Empty, PeerDiscovery.Idle).IsBusy is false
 	choice = queue.NeedsAim then net.Chosen(queue.NextMode, queue.Pin) else ""
@@ -164,8 +164,8 @@ Store(name Text, bytes Numbers) Text slow
 Page Text slow
 	MediaGenerator.Page.IndexOf("<html") >= 0
 	found = Located
-	found is "" then Fallback else Text.Combine(File(found).ReadLines, "\n")
+	found is "" then fallback else Text.Combine(File(found).ReadLines, "\n")
 Located Text slow
 	MediaGenerator.Located.EndsWith("MediaGenerator.shell.html")
-	local = Path(Process.Current.executable.Replace("\\", "/")).PathOnly.text + "/" + Shell
-	File(local).Exists then local else (File(Shell).Exists then Shell else "")
+	local = Path(Process.Current.executable.Replace("\\", "/")).PathOnly.text + "/" + shell
+	File(local).Exists then local else (File(shell).Exists then shell else "")

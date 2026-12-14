@@ -1,12 +1,12 @@
 has models Text
-constant Tiny = DashboardFiles(".")
-constant Extensions = ("safetensors", "gguf")
-constant LoraPrefix = "lora-"
-constant Media = ("jpg", "jpeg", "png", "mp4")
-constant Examples = "Content"
-constant ExampleFiles = "MossWebExample*.jpg"
-constant PickerForm = "Add-Type -AssemblyName System.Windows.Forms;$f=New-Object System.Windows.Forms.Form;"
-constant PickerDialog = "$f.TopMost=$true;$d=New-Object System.Windows.Forms.FolderBrowserDialog;"
+constant tiny = DashboardFiles(".")
+constant formats = ("safetensors", "gguf")
+constant loraPrefix = "lora-"
+constant media = ("jpg", "jpeg", "png", "mp4")
+constant examples = "Content"
+constant exampleFiles = "MossWebExample*.jpg"
+constant pickerForm = "Add-Type -AssemblyName System.Windows.Forms;$f=New-Object System.Windows.Forms.Form;"
+constant pickerDialog = "$f.TopMost=$true;$d=New-Object System.Windows.Forms.FolderBrowserDialog;"
 constant modelsDir = "/models"
 constant comfyModels = "/ComfyUI/models"
 constant textEncoders = "text_encoders"
@@ -14,26 +14,26 @@ constant vae = "vae"
 constant diffusionDir = "/diffusion_models"
 constant moss = "moss"
 Outputs(folder Text) Texts slow
-	Tiny.Outputs("missing-outputs").Length is 0
-	Tiny.Outputs(".").First.Split("\t").Length is 3
+	tiny.Outputs("missing-outputs").Length is 0
+	tiny.Outputs(".").First.Split("\t").Length is 3
 	if Directory.Exists(folder) is false
 		return List(Text)
-	for JobForm.FindFiles(folder, Media)
+	for JobForm.FindFiles(folder, media)
 		path = folder + "/" + Path(value).FileName.text
 		File(path).Modified + "\t" + path + "\t" + File(path).Length
 Seed(folder Text) slow
-	Tiny.Seed("artifacts/seeded") is not Error
-	Directory.Files("artifacts/seeded", ExampleFiles).Length is 9
+	tiny.Seed("artifacts/seeded") is not Error
+	Directory.Files("artifacts/seeded", exampleFiles).Length is 9
 	Directory.Create(folder)
 	if Directory.Files(folder).Length > 0
 		return
-	for Directory.Files(Examples, ExampleFiles)
+	for Directory.Files(examples, exampleFiles)
 		name = Path(value).FileName.text
-		File(folder + "/" + name).Write(File(Examples + "/" + name).ReadBytes)
+		File(folder + "/" + name).Write(File(examples + "/" + name).ReadBytes)
 Answer(route Text, path Text) Text slow
-	Tiny.Answer("/delete", "../x.jpg") is "refused"
-	Tiny.Answer("/inputs", "") is Text.Combine(Tiny.Outputs(DashboardHttp.Inputs), "\n")
-	Tiny.Answer("/outputs", "") is Text.Combine(Tiny.Outputs(DashboardHttp.Outputs), "\n")
+	tiny.Answer("/delete", "../x.jpg") is "refused"
+	tiny.Answer("/inputs", "") is Text.Combine(tiny.Outputs(DashboardHttp.Inputs), "\n")
+	tiny.Answer("/outputs", "") is Text.Combine(tiny.Outputs(DashboardHttp.Outputs), "\n")
 	if route is "/delete"
 		return Delete(path)
 	if route is "/pick"
@@ -44,13 +44,13 @@ PickedFolder Text slow
 		return ""
 	chosen = models is "" or Directory.Exists(models) is false
 	pick = chosen then "" else "$d.SelectedPath='" + models.Replace("'", "''") + "';"
-	dlg = PickerDialog + "$d.Description='Select ComfyUI or models folder';" + pick
-	script = PickerForm + dlg + "if($d.ShowDialog($f)-eq'OK'){$d.SelectedPath}"
+	dlg = pickerDialog + "$d.Description='Select ComfyUI or models folder';" + pick
+	script = pickerForm + dlg + "if($d.ShowDialog($f)-eq'OK'){$d.SelectedPath}"
 	result = Process.RunTool("powershell", "-NoProfile -STA -Command \"" + script + "\"")
 	picked = result.HasFailed then "" else result.Output.Trim
 	picked is "" then "" else ResolvedModels(picked)
 ResolvedModels(folder Text) Text slow
-	Tiny.ResolvedModels("tinymodels") is "tinymodels"
+	tiny.ResolvedModels("tinymodels") is "tinymodels"
 	clean = folder.Replace("\\", "/")
 	root = clean.EndsWith("/") then clean.Substring(0, clean.Length - 1) else clean
 	if HasModels(root)
@@ -61,18 +61,18 @@ ResolvedModels(folder Text) Text slow
 	comfy = root + comfyModels
 	HasModels(comfy) then comfy else (HasModels(parent) then parent else UpperModels(root, parent))
 UpperModels(root Text, parent Text) Text slow
-	Tiny.UpperModels("missing/a/b", "missing/a") is "missing/a/b"
+	tiny.UpperModels("missing/a/b", "missing/a") is "missing/a/b"
 	grandparent = Path(parent).PathOnly.text
 	HasModels(grandparent) then grandparent else root
 HasModels(folder Text) Boolean slow
-	Tiny.HasModels("missing") is false
+	tiny.HasModels("missing") is false
 	dir = folder + diffusionDir
 	Directory.Exists(dir) or Directory.Exists(folder + "/vae") or Directory.Exists(folder + "/text_encoders")
 Delete(path Text) Text slow
-	Tiny.Delete("../MediaGenerator.strict") is "refused" and Tiny.Delete("input/a.jpg") is "refused"
-	Tiny.Delete("output/missing-delete-test.jpg") is "missing"
+	tiny.Delete("../MediaGenerator.strict") is "refused" and tiny.Delete("input/a.jpg") is "refused"
+	tiny.Delete("output/missing-delete-test.jpg") is "missing"
 	Directory.Create(DashboardHttp.Outputs) is not Error and File("output/dt.jpg").Write("x") is not Error
-	File("output/dt.latent.safetensors").Write("x") is not Error and Tiny.Delete("output/dt.jpg") is "deleted"
+	File("output/dt.latent.safetensors").Write("x") is not Error and tiny.Delete("output/dt.jpg") is "deleted"
 	File("output/dt.jpg").Exists is false and File("output/dt.latent.safetensors").Exists is false
 	if path.StartsWith(DashboardHttp.Outputs + "/") is false or path.IndexOf("..") >= 0 or path.IndexOf("\\") >= 0
 		return "refused"
@@ -82,20 +82,20 @@ Delete(path Text) Text slow
 		File(DashboardHttp.Outputs + "/" + Path(value).FileName.text).Delete
 	"deleted"
 FindFiles(kind Text) Texts slow
-	Tiny.FindFiles("moss").Length is 0
-	Tiny.FindFiles("lora-moss").Length is 0
-	Tiny.FindFiles("text_encoders").Length is 0
-	if kind.StartsWith(LoraPrefix)
-		return Loras(kind.Substring(LoraPrefix.Length, kind.Length - LoraPrefix.Length))
+	tiny.FindFiles("moss").Length is 0
+	tiny.FindFiles("lora-moss").Length is 0
+	tiny.FindFiles("text_encoders").Length is 0
+	if kind.StartsWith(loraPrefix)
+		return Loras(kind.Substring(loraPrefix.Length, kind.Length - loraPrefix.Length))
 	if kind is textEncoders
-		return FolderFiles(textEncoders, Extensions)
-	kind is vae then (FolderFiles(vae, Extensions) + FolderFiles("vae_approx", Extensions)).Unique.Sorted else Models(kind)
+		return FolderFiles(textEncoders, formats)
+	kind is vae then (FolderFiles(vae, formats) + FolderFiles("vae_approx", formats)).Unique.Sorted else Models(kind)
 ModelsRoot Text slow
-	Tiny.ModelsRoot is "."
+	tiny.ModelsRoot is "."
 	found = models is "" then ModelFiles("").Found else models
 	found is "" then "" else ResolvedModels(found)
 FolderFiles(sub Text, extensions Texts) Texts slow
-	Tiny.FolderFiles("missing", Extensions).Length is 0
+	tiny.FolderFiles("missing", formats).Length is 0
 	root = ModelsRoot
 	folder = root is "" then "" else root + "/" + sub
 	if folder is "" or Directory.Exists(folder) is false
@@ -103,21 +103,21 @@ FolderFiles(sub Text, extensions Texts) Texts slow
 	for JobForm.FindFiles(folder, extensions)
 		Path(value).FileName.text
 Models(kind Text) Texts slow
-	Tiny.Models("h3").Length is 0
+	tiny.Models("h3").Length is 0
 	root = ModelsRoot
 	folder = root is "" then "" else root + diffusionDir
 	if folder is "" or Directory.Exists(folder) is false
 		return List(Text)
 	mutable names = List(Mutable(Text))
-	for JobForm.FindFiles(folder, Extensions)
+	for JobForm.FindFiles(folder, formats)
 		name = Path(value).FileName.text
 		if Kind(folder + "/" + name) is kind
 			names.Add(name)
 	names
 Kind(path Text) Text slow
-	Tiny.Kind("tinymodels/tinymoss.safetensors") is "moss"
-	Tiny.Kind("tinymodels/tinyh3.safetensors") is "h3"
-	Tiny.Kind("tinymodels/tinyh3image.safetensors") is "h3image" and Tiny.Kind("tinymodels/tinyvae.safetensors") is ""
+	tiny.Kind("tinymodels/tinymoss.safetensors") is "moss"
+	tiny.Kind("tinymodels/tinyh3.safetensors") is "h3"
+	tiny.Kind("tinymodels/tinyh3image.safetensors") is "h3image" and tiny.Kind("tinymodels/tinyvae.safetensors") is ""
 	if path.Lower.EndsWith(".gguf")
 		return path.Lower.IndexOf(moss) >= 0 then moss else ""
 	header = TensorFile.Header(path)
@@ -125,8 +125,8 @@ Kind(path Text) Text slow
 		return moss
 	header.IndexOf("adaln_t_table") < 0 then "" else (header.IndexOf("audio_patch_proj") >= 0 then "h3" else "h3image")
 Loras(model Text) Texts slow
-	Tiny.Loras("moss").Length is 0
-	Tiny.Loras("h3").Length is 0
+	tiny.Loras("moss").Length is 0
+	tiny.Loras("h3").Length is 0
 	root = ModelsRoot
 	if root is ""
 		return List(Text)
@@ -134,7 +134,7 @@ Loras(model Text) Texts slow
 	named = Directory.Exists(folder) then FindNamed(folder, model + "/") else List(Text)
 	model is "h3" then named + FindNamed(root + "/hyperflow", "") else named
 FindNamed(folder Text, prefix Text) Texts slow
-	Tiny.FindNamed("missing", "a/").Length is 0
+	tiny.FindNamed("missing", "a/").Length is 0
 	if Directory.Exists(folder) is false
 		return List(Text)
 	for JobForm.FindFiles(folder, List(Text) + "safetensors")

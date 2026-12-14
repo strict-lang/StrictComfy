@@ -1,16 +1,16 @@
 constant Picture = "{\"mode\":\"image\",\"prompt\":\"a fox\",\"width\":480,\"height\":848,\"quality\":\"fastest\",\"steps\":0,\"skip\":\"off\",\"count\":1,\"seed\":-1,\"decoder\":\"taef2\"}"
 constant Clip = "{\"mode\":\"extend\",\"prompt\":\"go on\",\"width\":640,\"height\":1152,\"quality\":\"fast\",\"steps\":0,\"skip\":\"5:45\",\"length\":24,\"context\":39,\"video\":\"in.mp4\",\"count\":1,\"seed\":7}"
-constant PromptFile = "artifacts/StrictGenPrompt.txt"
-constant ExpectedPicture = ("--width", "480", "--height", "848", "--quality", "fastest", "--prompt", PromptFile, "--vae", "taef2.safetensors", "--skip", "off") + PictureOutput
-constant ExpectedClip = ("--width", "640", "--height", "1152", "--quality", "fast", "--prompt", PromptFile, "--length", "24", "--context", "39", "--video", "in.mp4", "--skip", "5:45", "--seed", "7") + ClipOutput
-constant PictureOutput = ("--output", "output/MossImage.jpg")
-constant ClipOutput = ("--output", "output/H3Video.mp4")
-constant Forced = "{\"force\":\"true\",\"local\":\"true\",\"seed\":7}"
-constant Sampled = "{\"spectrum\":\"s\",\"sampler\":\"lcm\",\"scheduler\":\"beta57\"}"
-constant Modeled = "{\"models\":\"m\",\"textEncoder\":\"t\",\"model\":\"x\",\"vision\":\"off\"}"
-constant Listed = ("--width", "480", "--height", "848", "--seed", "7", "--quality", "fast", "--prompt", "p", "--image", "a", "--model", "m")
-constant ListedJson = "{\"mode\":\"image\",\"width\":480,\"height\":848,\"seed\":7,\"quality\":\"fast\",\"prompt\":\"p\",\"image\":\"a\",\"model\":\"m\"}"
-constant Unlisted = "{\"mode\":\"video\",\"width\":0,\"height\":0,\"seed\":-1,\"quality\":\"\",\"prompt\":\"\",\"image\":\"\",\"model\":\"\"}"
+constant promptFile = "artifacts/StrictGenPrompt.txt"
+constant expectedPicture = ("--width", "480", "--height", "848", "--quality", "fastest", "--prompt", promptFile, "--vae", "taef2.safetensors", "--skip", "off") + pictureOutput
+constant expectedClip = ("--width", "640", "--height", "1152", "--quality", "fast", "--prompt", promptFile, "--length", "24", "--context", "39", "--video", "in.mp4", "--skip", "5:45", "--seed", "7") + clipOutput
+constant pictureOutput = ("--output", "output/MossImage.jpg")
+constant clipOutput = ("--output", "output/H3Video.mp4")
+constant forced = "{\"force\":\"true\",\"local\":\"true\",\"seed\":7}"
+constant sampled = "{\"spectrum\":\"s\",\"sampler\":\"lcm\",\"scheduler\":\"beta57\"}"
+constant modeled = "{\"models\":\"m\",\"textEncoder\":\"t\",\"model\":\"x\",\"vision\":\"off\"}"
+constant listed = ("--width", "480", "--height", "848", "--seed", "7", "--quality", "fast", "--prompt", "p", "--image", "a", "--model", "m")
+constant listedJson = "{\"mode\":\"image\",\"width\":480,\"height\":848,\"seed\":7,\"quality\":\"fast\",\"prompt\":\"p\",\"image\":\"a\",\"model\":\"m\"}"
+constant unlisted = "{\"mode\":\"video\",\"width\":0,\"height\":0,\"seed\":-1,\"quality\":\"\",\"prompt\":\"\",\"image\":\"\",\"model\":\"\"}"
 constant promptArg = "--prompt"
 constant extend = "extend"
 constant videoKey = "video"
@@ -25,22 +25,22 @@ constant heightArg = "--height"
 constant qualityArg = "--quality"
 constant modelArg = "--model"
 Arguments(body Text) Texts slow
-	Directory.Create(GenerationJob.Artifacts) is not Error and JobForm.Arguments(Picture) is ExpectedPicture
-	JobForm.Arguments(Clip) is ExpectedClip
+	Directory.Create(GenerationJob.Artifacts) is not Error and JobForm.Arguments(Picture) is expectedPicture
+	JobForm.Arguments(Clip) is expectedClip
 	JobForm.Arguments(ImageArguments.Edit) is ImageArguments.Expected
 	json = Json(body)
 	mode = json.get("mode") to Text
 	prompt = json.get("prompt") to Text
 	Directory.Create(GenerationJob.Artifacts)
-	File(PromptFile).Write(prompt.Split("\n"))
+	File(promptFile).Write(prompt.Split("\n"))
 	sized = (widthArg, json.get("width") to Text, heightArg, json.get("height") to Text)
 	if mode is "h3image"
-		return sized + promptArg + PromptFile + ImageArguments.Arguments(json)
-	base = sized + Pair(qualityArg, json.get("quality") to Text) + promptArg + PromptFile
+		return sized + promptArg + promptFile + ImageArguments.Arguments(json)
+	base = sized + Pair(qualityArg, json.get("quality") to Text) + promptArg + promptFile
 	base + Optional(json, mode) + Loras(json) + Remote(json) + ImageArguments.Output(json, ImageArguments.Default(mode))
 Optional(json Json, mode Text) Texts slow
 	JobForm.Optional(Json(Picture), "image") is ("--vae", "taef2.safetensors", "--skip", "off")
-	JobForm.Optional(Json(Clip), "extend") is ExpectedClip.Slice(8, 8)
+	JobForm.Optional(Json(Clip), "extend") is expectedClip.Slice(8, 8)
 	video = mode is videoKey or mode is extend or mode is imageVideo
 	length = video then Pair("--length", json.get("length") to Text) + Switches(json) else List(Text)
 	context = mode is extend then Pair("--context", json.get("context") to Text) else List(Text)
@@ -72,13 +72,13 @@ Remote(json Json) Texts
 	JobForm.Remote(Json("{\"remote\":\"\"}")).Length is 0
 	JobForm.Remote(Json("{\"force\":\"true\"}")) is ("--force")
 	JobForm.Remote(Json("{\"local\":\"true\"}")) is ("--local")
-	JobForm.Remote(Json(Forced)) is ("--force", "--local", "--seed", "7")
+	JobForm.Remote(Json(forced)) is ("--force", "--local", "--seed", "7")
 	ImageArguments.Flags(json) + More(json)
 More(json Json) Texts
 	JobForm.More(Json("{\"seed\":7,\"guidance\":2.5}")) is ("--seed", "7", "--guidance", "2.5")
 	JobForm.More(Json("{\"negative\":\"blur\"}")) is ("--negative", "blur")
 	JobForm.More(Json("{\"guidance\":0}")).Length is 0 and JobForm.More(Json("{}")).Length is 0
-	JobForm.More(Json(Sampled)) is ("--spectrum", "s", "--sampler", "lcm", "--scheduler", "beta57")
+	JobForm.More(Json(sampled)) is ("--spectrum", "s", "--sampler", "lcm", "--scheduler", "beta57")
 	JobForm.More(Json("{\"seed\":7,\"model\":\"x\"}")) is ("--seed", "7", "--model", "x")
 	guidance = json.get("guidance") to Text
 	neg = Pair("--negative", json.get("negative") to Text)
@@ -87,7 +87,7 @@ More(json Json) Texts
 	numbers + sampling + Pair("--scheduler", json.get("scheduler") to Text) + Files(json)
 Files(json Json) Texts
 	JobForm.Files(Json("{\"output\":\"a.mp4\",\"crop\":\"false\"}")) is ("--crop=false")
-	JobForm.Files(Json(Modeled)) is ("--models", "m", "--text_encoder", "t", "--model", "x", "--vision", "off")
+	JobForm.Files(Json(modeled)) is ("--models", "m", "--text_encoder", "t", "--model", "x", "--vision", "off")
 	JobForm.Files(Json("{\"vision\":\"768\",\"crop\":\"true\"}")).Length is 0
 	output = Pair("--models", json.get("models") to Text)
 	models = Pair("--text_encoder", json.get("textEncoder") to Text) + Pair(modelArg, json.get("model") to Text)
@@ -140,8 +140,8 @@ Import(path Text) Text slow
 	Describe(Select(h3 then "h3" else mossKey, arguments), arguments)
 Describe(mode Text, arguments Texts) Text
 	JobForm.Describe("image", ("--width", "480", "--height", "848", "--seed", "7")).IndexOf("\"width\":480") >= 0
-	JobForm.Describe("image", Listed) is ListedJson
-	JobForm.Describe("video", List(Text)) is Unlisted
+	JobForm.Describe("image", listed) is listedJson
+	JobForm.Describe("video", List(Text)) is unlisted
 	width = Take(arguments, widthArg)
 	height = Take(arguments, heightArg)
 	seed = Take(arguments, "--seed")

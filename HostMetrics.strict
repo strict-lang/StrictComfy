@@ -1,9 +1,9 @@
-constant Measured = "artifacts/StrictGenCpu.txt"
-constant Unread = 0
+constant measured = "artifacts/StrictGenCpu.txt"
+constant unread = 0
 constant windows = "Windows"
 Rows Texts slow
 	HostMetrics.Rows.Length >= 0
-	File(Measured).Exists then File(Measured).ReadLines else List(Text)
+	File(measured).Exists then File(measured).ReadLines else List(Text)
 Name Text slow
 	HostMetrics.Name is not Error
 	rows = Rows
@@ -14,7 +14,7 @@ Number(row Number) Number slow
 	HostMetrics.Number(99) is 0
 	rows = Rows
 	found = rows.Length > row then rows(row).Trim to Number else 0
-	found is Error then Unread else found
+	found is Error then unread else found
 Utf8Console Text slow
 	HostMetrics.Utf8Console is ""
 	switched = Process.OperatingSystem is windows then Process.RunTool("cmd", "/c chcp 65001").HasSucceeded else true
