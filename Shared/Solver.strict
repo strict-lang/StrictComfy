@@ -90,26 +90,20 @@ Estimate(output Numbers, step Number, start Number) Numbers
 		slope = output(start + index)
 		value + size * (change.Length is 0 then slope else 2 * slope - change(start + index))
 Stochastic(predicted Numbers, step Number, noise Numbers) Solver
-	HasLatentAt(started, 0, 0.046874688)
-	HasLatentAt(stage, 1, -0.006006669)
-	HasLatentAt(thirdFixture, 0, 0.104872917)
-	HasLatentAt(thirdFixture, 1, 0.050195447)
+	started.latent(0).IsNearlyEqual(0.046874688)
+	stage.latent(1).IsNearlyEqual(-0.006006669)
+	thirdFixture.latent(0).IsNearlyEqual(0.104872917)
+	thirdFixture.latent(1).IsNearlyEqual(0.050195447)
 	ratio = Scale(Lambda(step + 1)) / Scale(Lambda(step))
 	kept = (1 - sigmas(step + 1)) / (1 - sigmas(step)) * ratio
 	changed = step is 0 then List(Number) else Change(predicted, step)
 	moved = Combine(predicted, changed, kept, Weights(step, ratio), noise)
 	Solver(value, latent = moved, denoised = predicted, change = changed)
 Change(predicted Numbers, step Number) Numbers
-	MatchesChange(stage, started)
+	stage.change(0).IsNearlyEqual((stage.denoised(0) - started.denoised(0)) / (stage.Lambda(1) - stage.Lambda(0)))
 	spacing = Lambda(step) - Lambda(step - 1)
 	for predicted
 		(value - denoised(index)) / spacing
-HasLatentAt(solver Solver, at Number, expected Number) Boolean
-	HasLatentAt(started, 0, 0.046874688)
-	solver.latent(at).IsNearlyEqual(expected)
-MatchesChange(next Solver, prior Solver) Boolean
-	MatchesChange(stage, started)
-	next.change(0).IsNearlyEqual((next.denoised(0) - prior.denoised(0)) / (next.Lambda(1) - next.Lambda(0)))
 Weights(step Number, ratio Number) Numbers
 	quiet.Stepped((0.25, -1.25), 0, 0, (0.5, -1)).latent(1).IsNearlyEqual(-0.984375313, 0.0001)
 	Solver(quiet, sigmas = (0.9, 0.8, 0.6, 0.4, 0)).Weights(2, 0.25) is (0.45, -0.182669613, -0.015091014, 0.330718914)
