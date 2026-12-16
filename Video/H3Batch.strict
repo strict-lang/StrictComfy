@@ -1,8 +1,8 @@
 has options H3Options
-has pictured List(Numbers) = List(Numbers)
+has pictured List(Numbers)
 has prompt = ""
-has commandLine Texts = List(Text)
-has motion ClipExtension = ClipExtension.None
+has commandLine Texts
+has motion = ClipExtension.None
 constant Sample = H3Batch(H3Options.Parsed(("--models", ".", "--length", "5", "--width", "32", "--height", "32")))
 constant workflowed = H3Batch(H3Options.Parsed(("--models", ".", "--workflow", "tinyh3strictworkflow.json")))
 constant cutWorkflow = H3Batch(H3Options.Parsed(("--workflow", "obj/h3batchcutworkflow.json")))

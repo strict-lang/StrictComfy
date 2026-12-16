@@ -1,13 +1,13 @@
 has isKept = false
-has encoders List(Qwen3) = List(Qwen3)
+has encoders List(Qwen3)
 has encoderFile = ""
-has tokenizers List(Gpt2Tokens) = List(Gpt2Tokens)
-has models List(H3ImageModel) = List(H3ImageModel)
-has refiners List(H3Refiner) = List(H3Refiner)
+has tokenizers List(Gpt2Tokens)
+has models List(H3ImageModel)
+has refiners List(H3Refiner)
 has model = ""
 has vae = H3ImageVae.None
-has visions List(QwenVision) = List(QwenVision)
-has references List(Numbers) = List(Numbers)
+has visions List(QwenVision)
+has references List(Numbers)
 has referenceKey = ""
 has code = 0
 constant tiny = H3ImageOptions.Parsed(("--model", "tinymodels/tinyh3image.safetensors", "--vae", "tinymodels/tinyh3imagevae.safetensors"))

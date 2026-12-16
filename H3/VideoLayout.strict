@@ -3,8 +3,8 @@ has keyframes Numbers
 has audio Number
 has frames Number
 has Size
-has shift Number = 12
-has routing Number = 0
+has shift = 12
+has routing = 0
 constant Tiny = VideoLayout((1, 1, 1), List(Number), 3, 2, Size(4, 4))
 constant keyframed = VideoLayout(Tiny, keyframes = List(Number) + 0)
 constant pinning = (24, 24, 24, 36, 36, 36, 36, 12, 12, 12, 12, 12, 12, 18, 18, 18, 18, 18, 18, 18, 18)

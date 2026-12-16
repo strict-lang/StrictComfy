@@ -1,6 +1,6 @@
 has problem = ""
-has video Numbers = List(Number)
-has audio Numbers = List(Number)
+has video Numbers
+has audio Numbers
 has frames = 0
 has sound = 0
 has tall = 0

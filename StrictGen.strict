@@ -2,12 +2,12 @@ constant forever = 1000000000
 constant busyWait = 0.02
 constant idleWait = 0.02
 constant Preview = GenerationJob.Artifacts + "/StrictGenStep.jpg"
-constant shell = "MediaGenerator.shell.html"
-constant htmlShell = "MediaGenerator.html"
-constant fallback = "<!doctype html><html><head><title>StrictGen</title></head><body><p>MediaGenerator.shell.html was not found beside the program.</p></body></html>"
+constant shell = "StrictGen.shell.html"
+constant htmlShell = "StrictGen.html"
+constant fallback = "<!doctype html><html><head><title>StrictGen</title></head><body><p>StrictGen.shell.html was not found beside the program.</p></body></html>"
 constant defaultPort = 8001
 constant highest = 65535
-constant usage = "MediaGenerator.exe [--port " + defaultPort + "] serves a page for images and video on that port\nMediaGenerator.exe stop [--port n] ends it and the MossImage, H3Video and H3Image backends"
+constant usage = "StrictGen.exe [--port " + defaultPort + "] serves a page for images and video on that port\nStrictGen.exe stop [--port n] ends it and the MossImage, H3Video and H3Image backends"
 constant brokenGc = "A backend ended with GarbageCollectionExceedsLimit, StrictGen stops its backends and ends here"
 constant fixedFirst = "\nso this gets fixed first, release builds only warn and go on"
 constant portLabel = "Port "
@@ -50,10 +50,10 @@ IsStopped(port Number) Boolean slow
 	logger.Log(answer is "" then "No StrictGen answered on that port, the backends are stopped" else "Stopped")
 	true
 Port(arguments Texts) Number
-	MediaGenerator.Port(List(Text)) is defaultPort
-	MediaGenerator.Port(("--port", "8765")) is 8765
-	MediaGenerator.Port(("a", "b", "--port", "9", "c")) is 9
-	MediaGenerator.Port(("8765", "x")) is defaultPort and MediaGenerator.Port(("9", "--port")) is defaultPort
+	StrictGen.Port(List(Text)) is defaultPort
+	StrictGen.Port(("--port", "8765")) is 8765
+	StrictGen.Port(("a", "b", "--port", "9", "c")) is 9
+	StrictGen.Port(("8765", "x")) is defaultPort and StrictGen.Port(("9", "--port")) is defaultPort
 	at = arguments.Index("--port")
 	at < 0 or at + 1 is arguments.Length then defaultPort else arguments(at + 1) to Number
 Serve(port Number) slow
@@ -70,7 +70,7 @@ Serve(port Number) slow
 	logger.Log("Other StrictGen programs are found on UDP " + PeerDiscovery.BeaconPort)
 	Loop(socket, GenerationQueue, peers)
 Loop(socket Number, queue GenerationQueue, net PeerDiscovery) slow
-	MediaGenerator.Loop(0, GenerationQueue.Empty, PeerDiscovery.Idle) is not Error
+	StrictGen.Loop(0, GenerationQueue.Empty, PeerDiscovery.Idle) is not Error
 	mutable state = queue
 	mutable peers = net
 	for Range(0, socket > 0 then forever else 0)
@@ -82,7 +82,7 @@ Loop(socket Number, queue GenerationQueue, net PeerDiscovery) slow
 		peers = peers.Tick(state.IsBusy)
 		Process.Wait(waiting then 0 else (state.IsBusy then busyWait else idleWait))
 Turn(socket Number, waiting Boolean, queue GenerationQueue, net PeerDiscovery) GenerationQueue slow
-	MediaGenerator.Turn(0, false, GenerationQueue.Empty, PeerDiscovery.Idle).IsBusy is false
+	StrictGen.Turn(0, false, GenerationQueue.Empty, PeerDiscovery.Idle).IsBusy is false
 	QueueConsole.Told(queue, Steer(waiting then AnswerClient(Socket.Accept(socket), queue, net) else queue, net))
 End(reason Text) Number slow
 	GenerationJob.StopAll
@@ -91,10 +91,10 @@ End(reason Text) Number slow
 	logger.Log(Broken(reason))
 	Error("GarbageCollectionExceedsLimit")
 Broken(reason Text) Text
-	MediaGenerator.Broken("GarbageCollectionExceedsLimit: test") is brokenGc + fixedFirst
+	StrictGen.Broken("GarbageCollectionExceedsLimit: test") is brokenGc + fixedFirst
 	"A backend ended with " + reason.Split(":").First + ", StrictGen stops its backends and ends here" + fixedFirst
 Steer(queue GenerationQueue, net PeerDiscovery) GenerationQueue slow
-	MediaGenerator.Steer(GenerationQueue.Empty, PeerDiscovery.Idle).IsBusy is false
+	StrictGen.Steer(GenerationQueue.Empty, PeerDiscovery.Idle).IsBusy is false
 	choice = queue.NeedsAim then net.Chosen(queue.NextMode, queue.Pin) else ""
 	(choice is "" then queue else queue.Aimed(choice)).Advanced
 AnswerClient(client Number, queue GenerationQueue, net PeerDiscovery) GenerationQueue slow
@@ -113,7 +113,7 @@ AnswerClient(client Number, queue GenerationQueue, net PeerDiscovery) Generation
 	DashboardHttp.Reply(client, Type(route), Answer(route, raw, next, net))
 	next
 IsSent(client Number, bytes Numbers) Boolean slow
-	MediaGenerator.IsSent(0, DashboardHttp.Encode("GET /status HTTP/1.1\r\n\r\n")) is false
+	StrictGen.IsSent(0, DashboardHttp.Encode("GET /status HTTP/1.1\r\n\r\n")) is false
 	head = DashboardHttp.Head(bytes)
 	route = DashboardHttp.Route(head)
 	if route is fileRoute
@@ -122,11 +122,11 @@ IsSent(client Number, bytes Numbers) Boolean slow
 		DashboardHttp.Reply(client, plainText, Store(DashboardHttp.Query(head, "name"), DashboardHttp.Payload(bytes)))
 	route is in (fileRoute, inboxRoute)
 Type(route Text) Text
-	MediaGenerator.Type("/status") is "application/json"
-	MediaGenerator.Type("/job") is "text/plain"
-	MediaGenerator.Type("/outputs") is "text/plain"
-	MediaGenerator.Type("/") is "text/html"
-	MediaGenerator.Type("/inputs") is "text/plain"
+	StrictGen.Type("/status") is "application/json"
+	StrictGen.Type("/job") is "text/plain"
+	StrictGen.Type("/outputs") is "text/plain"
+	StrictGen.Type("/") is "text/html"
+	StrictGen.Type("/inputs") is "text/plain"
 	isJson = route is in (runRoute, stopRoute, importRoute, statusRoute, warmRoute, quitRoute)
 	isJson then "application/json" else (route is in plainRoutes then plainText else "text/html")
 Answer(route Text, raw Text, queue GenerationQueue, net PeerDiscovery) Text slow
@@ -141,7 +141,7 @@ Answer(route Text, raw Text, queue GenerationQueue, net PeerDiscovery) Text slow
 		return status.Substring(0, status.Length - 1) + ",\"accepted\":" + accepted + "}"
 	Type(route) is plainText then Plain(route, raw, queue) else Page
 Warm(body Text, queue GenerationQueue) Text slow
-	MediaGenerator.Warm("{\"mode\":\"video\"}", GenerationQueue.Empty) is "{\"warming\":false}"
+	StrictGen.Warm("{\"mode\":\"video\"}", GenerationQueue.Empty) is "{\"warming\":false}"
 	if queue.IsBusy or queue.pending.Length > 0 or Json(body).get("mode") to Text is not "image"
 		return "{\"warming\":false}"
 	command = Text.Combine(JobForm.Arguments(body), "\n")
@@ -159,17 +159,17 @@ Plain(route Text, raw Text, queue GenerationQueue) Text slow
 		return JobForm.Step(DashboardHttp.Query(raw, pathKey), DashboardHttp.Query(raw, "step") to Number)
 	route is estimateRoute then H3Estimate.Told(raw) else DashboardStats.Probe(DashboardHttp.Query(raw, pathKey))
 Store(name Text, bytes Numbers) Text slow
-	MediaGenerator.Store("a/b/upload-test.bin", (1, 2)) is "input/upload-test.bin"
+	StrictGen.Store("a/b/upload-test.bin", (1, 2)) is "input/upload-test.bin"
 	Directory.Create(DashboardHttp.Inputs)
 	path = DashboardHttp.Inputs + "/" + (name is "" then "upload.bin" else Path(name.Replace("\\", "/")).FileName.text)
 	File(path).Write(bytes)
 	path
 Page Text slow
-	MediaGenerator.Page.IndexOf("<html") >= 0
+	StrictGen.Page.IndexOf("<html") >= 0
 	found = Located
 	found is "" then fallback else Text.Combine(File(found).ReadLines, "\n")
 Located Text slow
-	MediaGenerator.Located.EndsWith("MediaGenerator.shell.html")
+	StrictGen.Located.EndsWith("StrictGen.shell.html")
 	beside = Path(Process.Current.executable.Replace("\\", "/")).PathOnly.text
 	for (beside + "/", "", beside + "/../../", beside + "/../")
 		if File(value + shell).Exists

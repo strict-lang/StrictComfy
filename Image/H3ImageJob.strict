@@ -1,5 +1,5 @@
 has options H3ImageOptions = standard
-has measured Numbers = List(Number)
+has measured Numbers
 constant standard = H3ImageOptions.Parsed(List(Text))
 constant Folder = "/artifacts/h3image"
 constant title = "Picture #: "

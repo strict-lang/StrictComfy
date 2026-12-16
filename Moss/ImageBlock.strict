@@ -4,7 +4,7 @@ has output List(Numbers)
 has expansion List(Numbers)
 has reduction List(Numbers)
 has rotated = true
-has deltas List(ImageLora) = List(ImageLora)
+has deltas List(ImageLora)
 constant cap = 25
 constant Layers = 41
 constant Model = Safetensors("tinymodels/tinymoss.safetensors")

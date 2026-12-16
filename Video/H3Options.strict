@@ -5,7 +5,7 @@ has steps = 0
 has skip = ""
 has sampler = "euler"
 has scheduler = "simple"
-has lora Texts = List(Text)
+has lora Texts
 has count = 0
 has seed = -1
 has width = 640

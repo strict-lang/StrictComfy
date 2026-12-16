@@ -5,7 +5,7 @@ has height = 0
 has steps = 6
 has Seed = -1
 has count = 1
-has lora Texts = List(Text)
+has lora Texts
 has model = ""
 has vae = ""
 has textEncoder = ""

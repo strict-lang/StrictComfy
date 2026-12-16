@@ -4,7 +4,7 @@ has quality = ImageQuality.Best
 has solving SamplerOptions
 has spectrum = ""
 has skip = "off"
-has lora Texts = List(Text)
+has lora Texts
 has count = 1
 has seed = -1
 has width = 704

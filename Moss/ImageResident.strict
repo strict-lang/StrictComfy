@@ -1,16 +1,16 @@
 has isKept = false
-has encoders List(Qwen3) = List(Qwen3)
+has encoders List(Qwen3)
 has encoderFile = ""
-has tokenizers List(Gpt2Tokens) = List(Gpt2Tokens)
-has prompts List(Text) = List(Text)
-has contexts List(Numbers) = List(Numbers)
-has mosses List(Moss) = List(Moss)
+has tokenizers List(Gpt2Tokens)
+has prompts List(Text)
+has contexts List(Numbers)
+has mosses List(Moss)
 has model = ""
-has taefs List(Taef2Decoder) = List(Taef2Decoder)
-has fluxes List(FluxDecoder) = List(FluxDecoder)
+has taefs List(Taef2Decoder)
+has fluxes List(FluxDecoder)
 has decoderFile = ""
 has code = 0
-has previewers List(Taef2Decoder) = List(Taef2Decoder)
+has previewers List(Taef2Decoder)
 constant mostPrompts = 100
 constant spelled = ImageResident(tokenizers = List(Gpt2Tokens) + Gpt2Tokens.Parsed("{\"a\": 0}", List(Text)))
 constant unloaded = ImageResident(taefs = List(Taef2Decoder) + Taef2Decoder.None, decoderFile = "tinymodels/tinytaef2.safetensors")

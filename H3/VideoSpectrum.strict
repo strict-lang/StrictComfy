@@ -1,12 +1,12 @@
 has steps Number
 has fit SpectralFit
-has period Number = 0
-has warmup Number = 1
-has coords Numbers = List(Number)
-has anchors List(Numbers) = List(Numbers)
-has output Numbers = List(Number)
-has forecasts Number = 0
-has span VideoSpan = VideoSpan.Off
+has period = 0
+has warmup = 1
+has coords Numbers
+has anchors List(Numbers)
+has output Numbers
+has forecasts = 0
+has span = VideoSpan.Off
 constant Tiny = VideoSpectrum(4, SpectralFit.Line, 2)
 constant Video = H3.Model.Values("video")
 constant Audio = H3.Model.Values("audio")

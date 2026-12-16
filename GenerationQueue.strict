@@ -1,13 +1,13 @@
-has modes Texts = List(Text)
-has commands Texts = List(Text)
-has lines Texts = List(Text)
-has pending Numbers = List(Number)
-has results Texts = List(Text)
-has captions Texts = List(Text)
-has bodies Texts = List(Text)
-has pins Texts = List(Text)
-has outcomes Texts = List(Text)
-has logs Texts = List(Text)
+has modes Texts
+has commands Texts
+has lines Texts
+has pending Numbers
+has results Texts
+has captions Texts
+has bodies Texts
+has pins Texts
+has outcomes Texts
+has logs Texts
 has aim = ""
 has notice = ""
 has job = GenerationJob

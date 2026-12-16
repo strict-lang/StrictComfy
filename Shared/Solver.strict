@@ -1,8 +1,8 @@
 has kind Number
 has sigmas Numbers
 has latent Numbers
-has denoised Numbers = List(Number)
-has change Numbers = List(Number)
+has denoised Numbers
+has change Numbers
 constant Toy = Solver(1, Euler(4, 5).Sigmas, (1, -2))
 constant First = Solver.Toy.Stepped((0.25, -1.25), 0)
 constant secondFixture = Solver.First.Stepped((0.5 * 0.984375 / 0.9375 - 0.25, -0.5 * 1.921875 / 0.9375 - 0.25), 1)

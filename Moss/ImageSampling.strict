@@ -1,10 +1,10 @@
-has width Number = 45
-has steps Number = 8
-has guidance Number = 1
-has mode Text = "off"
-has warmup Number = 8
-has period Number = 2
-has span ImageSpan = ImageSpan.Off
+has width = 45
+has steps = 8
+has guidance = 1
+has mode = "off"
+has warmup = 8
+has period = 2
+has span = ImageSpan.Off
 has preview = ""
 has previewer = Taef2Decoder.None
 has finale = false

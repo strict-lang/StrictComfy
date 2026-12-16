@@ -7,7 +7,7 @@ has output List(Numbers)
 has expansion List(Numbers)
 has reduction List(Numbers)
 has adaln Batch
-has deltas List(ImageLora) = List(ImageLora)
+has deltas List(ImageLora)
 constant dump = Safetensors("tinymodels/tinyh3.safetensors")
 constant Tiny = VideoBlock.Loaded(dump, "blocks.0.")
 constant Input = dump.Values("reference.blocks.0.input")

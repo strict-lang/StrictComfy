@@ -1,9 +1,9 @@
 has first Number
 has last Number
-has residual Numbers = List(Number)
-has skipped Boolean = false
-has output Numbers = List(Number)
-has reused Number = 0
+has residual Numbers
+has skipped = false
+has output Numbers
+has reused = 0
 constant Off = ImageSpan(0, 0)
 constant tiny = ImageSpan(0, 1)
 constant vectorFixture = Moss.Tiny.TimeEmbedded(0.75)

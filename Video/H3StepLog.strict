@@ -1,7 +1,7 @@
 has job VideoJob
-has stamps Numbers = List(Number)
-has times Numbers = List(Number)
-has notes Texts = List(Text)
+has stamps Numbers
+has times Numbers
+has notes Texts
 has logged = 0
 constant tiny = H3StepLog(VideoJob.Reference)
 constant stepping = H3StepLog(VideoJob(Safetensors("tinymodels/tinyh3steps.safetensors", 32)))

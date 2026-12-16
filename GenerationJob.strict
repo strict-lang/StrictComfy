@@ -5,7 +5,7 @@ has preview = ""
 has remote = ""
 has remoteId = -1
 has started = 0
-has times Numbers = List(Number)
+has times Numbers
 has nagged = 0
 constant detached = "/c start \"StrictGen\" /MIN /D \""
 constant Artifacts = "artifacts"

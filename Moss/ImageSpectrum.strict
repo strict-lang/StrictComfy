@@ -1,13 +1,13 @@
 has width Number
-has steps Number = 8
-has warmup Number = 8
-has period Number = 2
-has mode Text = "off"
-has history SpectralHistory = SpectralHistory
-has output Numbers = List(Number)
-has forecasts Number = 0
-has cacheBytes Number = 536870912
-has span ImageSpan = ImageSpan.Off
+has steps = 8
+has warmup = 8
+has period = 2
+has mode = "off"
+has history = SpectralHistory
+has output Numbers
+has forecasts = 0
+has cacheBytes = 536870912
+has span = ImageSpan.Off
 constant Tiny = ImageSpectrum(4, 8, 5)
 constant Words = Moss.Tiny.TextEmbedded(Moss.Context, 3)
 constant primed = ImageSpectrum(Tiny, mode = "on", history = SpectralHistory.Pair)

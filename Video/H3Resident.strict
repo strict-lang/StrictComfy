@@ -1,13 +1,13 @@
-has encoders List(Qwen3) = List(Qwen3)
+has encoders List(Qwen3)
 has encoderFile = ""
-has tokenizers List(Gpt2Tokens) = List(Gpt2Tokens)
-has samplers List(H3) = List(H3)
-has refiners List(H3Refiner) = List(H3Refiner)
+has tokenizers List(Gpt2Tokens)
+has samplers List(H3)
+has refiners List(H3Refiner)
 has model = ""
-has decodings List(H3Decoding) = List(H3Decoding)
+has decodings List(H3Decoding)
 has vaes = ""
 has code = 0
-has plans List(H3Plan) = List(H3Plan)
+has plans List(H3Plan)
 has isCrowded = false
 constant none = H3Resident
 constant Files = H3Files.Parsed(("--text_encoder", "../Strict/NeuralNetworks/tinyqwen3vl.safetensors"))

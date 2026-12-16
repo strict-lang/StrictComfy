@@ -1,6 +1,6 @@
 has vae VideoVae
 has sound AudioDecoder
-has tinies List(Taeh3Decoder) = List(Taeh3Decoder)
+has tinies List(Taeh3Decoder)
 constant tiny = H3Decoding(VideoVae.Tiny, AudioDecoder.Tiny)
 constant Fast = H3Decoding.Loaded(Taeh3Decoder.Path, "tinymodels/tinyh3audio.safetensors")
 constant Latent = VideoVae.Model.Values("latent") + AudioDecoder.Latent

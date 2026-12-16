@@ -1,7 +1,7 @@
 has files H3Files
-has frame Numbers = (832, 480)
-has visions List(QwenVision) = List(QwenVision)
-has prefetched Texts = List(Text)
+has frame = (832, 480)
+has visions List(QwenVision)
+has prefetched Texts
 has label = "<Picture #>: "
 constant tiny = H3Encoder(H3Files.Parsed(("--text_encoder", "../Strict/NeuralNetworks/tinyqwen3vl.safetensors")))
 constant Written = "artifacts/h3encoder.tmp"

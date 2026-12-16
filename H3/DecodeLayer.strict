@@ -7,7 +7,7 @@ has down Batch
 has firstScale Numbers
 has secondScale Numbers
 has rotated Boolean
-has half Number = 24
+has half = 24
 constant modelFixture = Safetensors("tinymodels/tinyh3vae.safetensors")
 constant tiny = DecodeLayer.Loaded(modelFixture, "decoder.transformer_blocks.0.")
 constant Decoding = Rope(64, 24)

@@ -1,6 +1,6 @@
 has httpPort = 0
 has beacon = 0
-has peers Texts = List(Text)
+has peers Texts
 has total = 0
 has free = 0
 has ram = 0

@@ -42,7 +42,7 @@ Processor Number slow
 Status(queue GenerationQueue, net PeerDiscovery) Text slow
 	Sample.Status(GenerationQueue.Empty, PeerDiscovery.Idle).IndexOf("\"position\":\"queue 0 done 0\"") >= 0
 	stats = net.meters is "" then blank else net.meters
-	preview = queue.job.preview is "" then MediaGenerator.Preview else queue.job.preview
+	preview = queue.job.preview is "" then StrictGen.Preview else queue.job.preview
 	stamp = preview is not "" and File(preview).Exists then File(preview).Length else 0
 	position = ",\"position\":" + Position(queue).Code + ",\"step\":" + Step(queue.job.Logged).Code
 	busy = ",\"busy\":" + (queue.IsBusy then yes else no) + ",\"preview\":" + preview.Code

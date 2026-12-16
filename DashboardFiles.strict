@@ -79,7 +79,7 @@ HasModels(folder Text) Boolean slow
 	dir = folder + diffusionDir
 	Directory.Exists(dir) or Directory.Exists(folder + "/vae") or Directory.Exists(folder + "/text_encoders")
 Delete(path Text) Text slow
-	tiny.Delete("../MediaGenerator.strict") is "refused" and tiny.Delete("input/a.jpg") is "refused"
+	tiny.Delete("../StrictGen.strict") is "refused" and tiny.Delete("input/a.jpg") is "refused"
 	tiny.Delete("output/missing-delete-test.jpg") is "missing"
 	Directory.Create(DashboardHttp.Outputs) is not Error and File("output/dt.jpg").Write("x") is not Error
 	File("output/dt.latent.safetensors").Write("x") is not Error and tiny.Delete("output/dt.jpg") is "deleted"

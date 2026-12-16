@@ -1,11 +1,11 @@
 has file Safetensors
-has video Numbers = List(Number)
-has audio Numbers = List(Number)
-has shape Numbers = List(Number)
+has video Numbers
+has audio Numbers
+has shape Numbers
 has seed = -1
-has rows Numbers = List(Number)
-has keyframes Numbers = List(Number)
-has motion ClipExtension = ClipExtension.None
+has rows Numbers
+has keyframes Numbers
+has motion = ClipExtension.None
 has previewer = VideoPreviewer.None
 constant Reference = VideoJob(Safetensors("tinymodels/tinyh3.safetensors", 32, "reference."))
 constant Noisy = VideoJob(Safetensors(""), Layer.Zeros(32), Layer.Zeros(64), (2, 4, 2, 2), 3)

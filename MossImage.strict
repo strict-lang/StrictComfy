@@ -1,4 +1,4 @@
-has width Number = 45
+has width = 45
 constant Reference = Safetensors("tinymodels/tinymoss.safetensors", 32, "reference.")
 constant Decoding = Safetensors("tinymodels/tinyvae.safetensors", 32, "reference.")
 constant positional = "ComfyUI node backend arguments: - model loras spectrum, diagnostic arguments: dumps model lora vae"

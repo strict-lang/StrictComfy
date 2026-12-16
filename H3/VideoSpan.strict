@@ -1,8 +1,8 @@
 has first Number
 has last Number
-has residual Numbers = List(Number)
-has skipped Boolean = false
-has output Numbers = List(Number)
+has residual Numbers
+has skipped = false
+has output Numbers
 constant Off = VideoSpan(0, 0)
 constant tiny = VideoSpan(1, 2)
 constant cached = VideoSpan.tiny.Evaluated(H3.Tiny, H3.Model.Values("video"), H3.Model.Values("audio"), 0.75, H3.Prompt, VideoLayout.Tiny, List(Number), H3.Turned, true)
