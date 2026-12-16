@@ -892,6 +892,7 @@ vm.runInThisContext(body);
 	if (!c368 || c368.width !== 176 || c368.height !== 320) throw new Error('368p canvas: ' + (c368 && c368.width + 'x' + c368.height));
 
 	busy = false; results = ['output/H3Video0004.mp4']; previewStamp = 0; await poll(); await flush();
+	if (state.runSize !== null) throw new Error('runSize not cleared when idle: ' + JSON.stringify(state.runSize));
 	elements.get('size').value = '480 848';
 	elements.get('size').onchange();
 	nextInput.width = 1024; nextInput.height = 1024;
@@ -910,7 +911,16 @@ vm.runInThisContext(body);
 	previewStamp = 3; await poll(); await flush();
 	const c2 = elements.get('stage').children.filter(c => c.tagName === 'CANVAS').slice(-1)[0];
 	if (!c2 || c2.width !== 240 || c2.height !== 416) throw new Error('2-frame canvas: ' + (c2 && c2.width + 'x' + c2.height));
-	console.log('OK', fw + 'x' + fh, canvas.width + 'x' + canvas.height);
+
+	busy = false; results = ['output/H3Video0004.mp4', 'output/H3Video0005.mp4']; previewStamp = 0; await poll(); await flush();
+	nextStrip.width = 8 * 240; nextStrip.height = 416;
+	await elements.get('run').onclick();
+	busy = true; previewStamp = 3; await poll(); await flush();
+	const c3 = elements.get('stage').children.filter(c => c.tagName === 'CANVAS').slice(-1)[0];
+	const fw3 = parseFloat(elements.get('frame').style.width), fh3 = parseFloat(elements.get('frame').style.height);
+	if (!c3 || c3.width !== 240 || c3.height !== 416) throw new Error('third video canvas: ' + (c3 && c3.width + 'x' + c3.height));
+	if (Math.abs((fw3 / fh3) - (480 / 832)) > 0.01) throw new Error('third video frame aspect: ' + fw3 + 'x' + fh3);
+	console.log('OK', fw + 'x' + fh, canvas.width + 'x' + canvas.height, c3.width + 'x' + c3.height);
 })();
 """ % json.dumps(script)
 		result = subprocess.run(['node', '-'], input=harness, capture_output=True, text=True, check=False)

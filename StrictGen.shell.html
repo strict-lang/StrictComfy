@@ -728,18 +728,21 @@
 		overlay.querySelector(".stage").textContent = run ? run.progress.stage : state.busy || state.clicked ? titles[state.runningMode || state.mode] : "Decoding ...";
 		overlay.querySelector(".bar div").style.width = (run ? Math.round(run.progress.fraction * 100) : state.busy || state.clicked ? 0 : 100) + "%";
 	};
-	const showPreview = status => {
-		if (status.running !== state.running) { state.running = status.running; state.previewStamp = 0; state.hasPreview = false; }
+	const showPreview = (status, running) => {
+		const runKey = running ? running.id + ":" + status.running : status.running;
+		if (runKey !== state.running) { state.running = runKey; state.previewStamp = 0; state.hasPreview = false; state.stripBegan = 0; stopStrip(); }
 		if (!status.previewStamp || status.previewStamp === state.previewStamp || state.previewLoading) return;
 		state.previewLoading = true;
 		const stamp = status.previewStamp;
 		fetch("/file?path=" + encodeURIComponent(status.preview) + "&v=" + stamp).then(response => response.ok ? response.blob() : null).then(blob => {
 			state.previewLoading = false;
-			if (!blob || blob.size < 500) return;
+			if (!blob || blob.size < 500 || state.running !== runKey) return;
 			const image = new Image();
 			const url = URL.createObjectURL(blob);
 			image.onload = () => {
-				state.previewStamp = stamp; state.hasPreview = true; URL.revokeObjectURL(url);
+				URL.revokeObjectURL(url);
+				if (state.running !== runKey) return;
+				state.previewStamp = stamp; state.hasPreview = true;
 				if (state.pending) state.pending.preview = image;
 				if (!state.pending || atNewest()) showStrip(image);
 			};
@@ -1093,6 +1096,7 @@
 		state.runningMode = state.mode;
 		state.runSize = sizeOf();
 		state.runSeconds = isVideo(state.mode) ? (Number(element("length").value) || 124) / 24 : 0;
+		if (!state.busy) { state.previewStamp = 0; state.hasPreview = false; state.stripBegan = 0; stopStrip(); }
 		button.disabled = true;
 		try {
 			const status = await timed_fetch("/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form()) }).then(response => response.json());
@@ -1188,13 +1192,14 @@
 		const upscaling = /^Wrote .*\.mp4$|^Upscaling .* with RTX Video Super Resolution$/.test(last);
 		if (state.made !== undefined && made !== state.made && !upscaling) loadOutputs(true);
 		else if (wasBusy && !status.busy) loadOutputs(true).then(() => setTimeout(settle, 1500));
-		if (wasBusy && !status.busy && !waiting) setTimeout(() => { if (state.pending && !state.busy) { state.pending = null; state.runSize = null; showResult(); } }, 3000);
+		if (wasBusy && !status.busy && !waiting) setTimeout(() => { if (state.pending && !state.busy) { state.pending = null; showResult(); } }, 3000);
+		if (!status.busy && !waiting && !state.clicked) state.runSize = null;
 		if (!status.busy && !waiting && state.awaiting && !(state.clicked && performance.now() - state.clicked < 10000) && !wasBusy && !state.settling) {
 			state.settling = setTimeout(() => { state.settling = 0; settle(); }, 2000);
 		}
 		if (!upscaling) state.made = made;
-		if (running) showPreview(status);
-		else { state.previewStamp = 0; state.hasPreview = false; }
+		if (running) showPreview(status, running);
+		else { state.running = ""; state.previewStamp = 0; state.hasPreview = false; if (!status.busy) stopStrip(); }
 		showOverlay(running, !!state.hasPreview);
 	};
 	const poll = async () => {

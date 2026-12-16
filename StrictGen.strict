@@ -171,7 +171,7 @@ Page Text slow
 Located Text slow
 	StrictGen.Located.EndsWith("StrictGen.shell.html")
 	beside = Path(Process.Current.executable.Replace("\\", "/")).PathOnly.text
-	for (beside + "/", "", beside + "/../../", beside + "/../")
+	for ("", beside + "/../../", beside + "/../", beside + "/")
 		if File(value + shell).Exists
 			return value + shell
 		if File(value + htmlShell).Exists
