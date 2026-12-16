@@ -3,6 +3,7 @@ constant busyWait = 0.02
 constant idleWait = 0.02
 constant Preview = GenerationJob.Artifacts + "/StrictGenStep.jpg"
 constant shell = "MediaGenerator.shell.html"
+constant htmlShell = "MediaGenerator.html"
 constant fallback = "<!doctype html><html><head><title>StrictGen</title></head><body><p>MediaGenerator.shell.html was not found beside the program.</p></body></html>"
 constant defaultPort = 8001
 constant highest = 65535
@@ -62,7 +63,7 @@ Serve(port Number) slow
 		return socket
 	logger.Log("StrictGen serves http://localhost:" + Socket.Port(socket) + HostMetrics.Utf8Console)
 	logger.Log("Page " + Located)
-	DashboardFiles("").Seed(DashboardHttp.Inputs)
+	DashboardFiles("").Seed(DashboardHttp.Inputs, shell)
 	Directory.Create(DashboardHttp.Outputs)
 	Directory.Create(GenerationJob.Artifacts)
 	peers = PeerDiscovery.Opened(Socket.Port(socket)).Measured.Shouted
@@ -106,6 +107,8 @@ AnswerClient(client Number, queue GenerationQueue, net PeerDiscovery) Generation
 	route = DashboardHttp.Route(raw)
 	if route is in (stopRoute, quitRoute)
 		GenerationJob.StopAll
+		if queue.job.remote is not ""
+			ignore(RemoteGeneration.Stop(queue.job.remote))
 	next = route is in (runRoute, stopRoute, quitRoute) then queue.Posted(route, DashboardHttp.Body(raw)) else queue
 	DashboardHttp.Reply(client, Type(route), Answer(route, raw, next, net))
 	next
@@ -167,5 +170,10 @@ Page Text slow
 	found is "" then fallback else Text.Combine(File(found).ReadLines, "\n")
 Located Text slow
 	MediaGenerator.Located.EndsWith("MediaGenerator.shell.html")
-	local = Path(Process.Current.executable.Replace("\\", "/")).PathOnly.text + "/" + shell
-	File(local).Exists then local else (File(shell).Exists then shell else "")
+	beside = Path(Process.Current.executable.Replace("\\", "/")).PathOnly.text
+	for (beside + "/", "", beside + "/../../", beside + "/../")
+		if File(value + shell).Exists
+			return value + shell
+		if File(value + htmlShell).Exists
+			return value + htmlShell
+	""

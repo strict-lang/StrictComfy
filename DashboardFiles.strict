@@ -21,15 +21,25 @@ Outputs(folder Text) Texts slow
 	for JobForm.FindFiles(folder, media)
 		path = folder + "/" + Path(value).FileName.text
 		File(path).Modified + "\t" + path + "\t" + File(path).Length
-Seed(folder Text) slow
+Seed(folder Text, shellName = "") slow
 	tiny.Seed("artifacts/seeded") is not Error
 	Directory.Files("artifacts/seeded", exampleFiles).Length is 9
+	if shellName is not ""
+		SeedShell(Path(Process.Current.executable.Replace("\\", "/")).PathOnly.text, shellName)
 	Directory.Create(folder)
 	if Directory.Files(folder).Length > 0
 		return
 	for Directory.Files(examples, exampleFiles)
 		name = Path(value).FileName.text
 		File(folder + "/" + name).Write(File(examples + "/" + name).ReadBytes)
+SeedShell(folder Text, name Text) slow
+	tiny.SeedShell("artifacts/missing-shell", "MissingShell.html") is not Error
+	target = folder + "/" + name
+	for (name, "../" + name, "../../" + name)
+		if File(value).Exists and value is not target
+			if File(target).Exists is false or File(value).Modified > File(target).Modified
+				File(target).Write(File(value).ReadBytes)
+			return
 Answer(route Text, path Text) Text slow
 	tiny.Answer("/delete", "../x.jpg") is "refused"
 	tiny.Answer("/inputs", "") is Text.Combine(tiny.Outputs(DashboardHttp.Inputs), "\n")

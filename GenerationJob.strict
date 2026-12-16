@@ -16,6 +16,10 @@ constant promptLine = "Prompt: "
 constant warmLog = "artifacts/StrictGenWarm.log"
 constant warmDone = "artifacts/StrictGenWarm.done"
 constant windows = "Windows"
+constant windowsKillStart = "-NoProfile -Command Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -eq '"
+constant windowsKillEnd = "' -and $_.CommandLine -notlike '* stop*' } | ForEach-Object { taskkill /F /T /PID $_.ProcessId }"
+constant posixKillStart = "-c \"for pid in $(pgrep -f '"
+constant posixKillEnd = "'); do [ \\\"$pid\\\" != \\\"$$\\\" ] && kill -KILL \\\"$pid\\\"; done; true\""
 constant h3image = "h3image"
 constant mossProgram = "MossImage"
 constant videoProgram = "H3Video"
@@ -98,7 +102,8 @@ Executable(name Text) Text slow
 	folder = Path(Process.Current.executable.Replace("\\", "/")).PathOnly.text
 	suffix = Process.OperatingSystem is windows then ".exe" else ""
 	file = folder + "/" + name + suffix
-	File(file).Exists then file else name + suffix
+	local = Directory.Current.Replace("\\", "/") + "/" + name + suffix
+	File(file).Exists then file else (File(local).Exists then local else name + suffix)
 Program(mode Text) Text
 	GenerationJob.Program("image") is "MossImage" and GenerationJob.Program("h3image") is "H3Image"
 	GenerationJob.Program("extend") is "H3Video"
@@ -110,8 +115,19 @@ Script(executable Text, arguments Text, logFile Text, doneFile Text) Texts
 Stop(program Text) None slow
 	GenerationJob.Stop("StrictGenMissing") is not Error
 	executable = Executable(program)
-	if executable.StartsWith(program) is false and Process.RunTool(executable, "stop").HasFailed
+	if File(executable).Exists is false
+		return
+	if Process.RunTool(executable, "stop").HasFailed
 		return Error("ServersNotStopped: " + program)
+	KillActive(executable)
+KillActive(executable Text) None slow
+	GenerationJob.KillActive("") is not Error
+	if executable is ""
+		return
+	isWindows = Process.OperatingSystem is windows
+	win = windowsKillStart + executable.Replace("/", "\\") + windowsKillEnd
+	posix = posixKillStart + executable + posixKillEnd
+	ignore(Process.RunTool(isWindows then "powershell" else "sh", isWindows then win else posix))
 StopAll None slow
 	Stop(mossProgram)
 	Stop(videoProgram)

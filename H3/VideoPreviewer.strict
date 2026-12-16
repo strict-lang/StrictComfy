@@ -1,7 +1,7 @@
 has path Text
 has decoders List(Taeh3Decoder)
 constant None = VideoPreviewer("", List(Taeh3Decoder))
-constant Frames = 32
+constant Frames = 8
 constant jpegQuality = 60
 constant flat = 0.001
 constant tinyFixture = VideoPreviewer("artifacts/h3previewer-test.jpg", List(Taeh3Decoder) + Taeh3Decoder.Tiny)
@@ -22,8 +22,10 @@ Write(latent Numbers, shape Numbers) None native
 	if decoders.Length is 0 or latent.Length is 0
 		return
 	picked = Pick(shape(1))
+	framed = (shape(0), picked.Length, shape(2), shape(3))
+	leveled = Level(PickFrames(latent, shape, picked), framed)
 	wide = picked.Length * shape(3)
-	patches = decoders.First.Patch(Tile(Level(latent, shape), shape, picked), wide)
+	patches = decoders.First.Patch(Tile(leveled, framed, Range(0, picked.Length)), wide)
 	Save(Shrunk(patches, shape(2) * 8 * wide * 8), wide * 8)
 Save(pixels Numbers, width Number) slow
 	part = path + ".part"
@@ -33,10 +35,18 @@ Save(pixels Numbers, width Number) slow
 	File(part).Rename(path)
 Pick(count Number) Numbers
 	tinyFixture.Pick(2) is (0, 1)
-	tinyFixture.Pick(64).Length is Frames and tinyFixture.Pick(31).Last is 30
+	tinyFixture.Pick(64).Length is Frames and tinyFixture.Pick(31).Last is 27
 	used = count.Clamp(1, Frames)
 	for used
 		(index * count / used).Floor
+PickFrames(latent Numbers, shape Numbers, picked Numbers) Numbers
+	tinyFixture.PickFrames((1, 2, 3, 4, 5, 6, 7, 8), (2, 2, 1, 2), List(Number) + 1) is (3, 4, 7, 8)
+	plane = shape(2) * shape(3)
+	used = picked.Length
+	span = used * plane
+	for shape(0) * span
+		frame = picked((index / plane).Floor % used)
+		latent(((index / span).Floor * shape(1) + frame) * plane + index % plane)
 Tile(latent Numbers, shape Numbers, picked Numbers) Numbers
 	tinyFixture.Tile((1, 2, 3, 4), (2, 2, 1, 1), (0, 1)) is (1, 2, 3, 4)
 	tinyFixture.Tile((1, 3, 5, 7), (1, 2, 2, 1), List(Number) + 1) is (5, 7)

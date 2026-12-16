@@ -6,7 +6,7 @@ Served Number slow
 	server = backend.Opened
 	server is Error then Backend.Failed else Listen(server)
 Listen(server Number) Number slow
-	built = File(Process.Current.executable).Modified
+	built = CommandWords.Built
 	mutable kept = H3Resident
 	mutable last = Process.Elapsed
 	for as long as kept.code is not Backend.Stopped and backend.IsWanted(Process.Elapsed - last, built)

@@ -14,10 +14,18 @@ Started H3StepLog
 Stepped(step Number, state VideoSpectrum, video Solver, audio Numbers) H3StepLog slow
 	tiny.Started.Stepped(0, VideoSpectrum(VideoSpectrum.Tiny, steps = 1), Solver.Toy, (3, 4)).logged is 1
 	tiny.Started.Stepped(0, VideoSpectrum.Tiny, Solver.Toy, (3, 4)).notes is (", forecasts 0")
-	job.previewer.Write(video.denoised, job.shape)
+	if IsPreviewing(step, state.steps)
+		job.previewer.Write(video.denoised, job.shape)
 	note = ", forecasts " + state.forecasts + Errors(step + 1, state.steps, video.latent, audio)
 	next = H3StepLog(value, stamps = stamps + GpuMemory.Stamped, times = times + Process.Elapsed, notes = notes + note)
 	H3StepLog(next, logged = next.LogStep(step + 1 >= state.steps))
+IsPreviewing(step Number, steps Number) Boolean
+	tiny.IsPreviewing(0, 4) and tiny.IsPreviewing(1, 4) is false
+	tiny.IsPreviewing(2, 4) and tiny.IsPreviewing(3, 4) is false
+	tiny.IsPreviewing(0, 8) and tiny.IsPreviewing(6, 8) and tiny.IsPreviewing(7, 8) is false
+	if step + 1 >= steps
+		return false
+	steps <= 4 then step is 0 or step is steps - 2 else step % 2 is 0 or step is steps - 2
 LogStep(waiting Boolean) Number slow
 	Timed.LogStep(true) is 2
 	H3StepLog(Timed, logged = 1).LogStep(false) is 2

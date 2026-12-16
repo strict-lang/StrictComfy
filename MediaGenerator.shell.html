@@ -230,7 +230,7 @@
 	const element = id => document.getElementById(id);
 	const snap = n => Math.max(32, Math.floor(Number(n) / 32) * 32);
 	const videoSnap = n => Math.max(0, Math.floor((Number(n) - 5) / 17)) * 17 + 5;
-	const previewFrames = frames => Math.min(32, (videoSnap(frames) - 5) / 17 * 5 + 2);
+	const previewFrames = frames => Math.min(8, (videoSnap(frames) - 5) / 17 * 5 + 2);
 	const mossSteps = { best: 8, fast: 8, faster: 8, fastest: 4, fastest2steps: 2, best25steps: 25, best50steps: 50 };
 	const h3Steps = { fastest2steps: 2, fastest4steps: 4, faster: 8, fast: 8, best: 8 };
 	const mossQuality = Object.keys(mossSteps).map(name => [name, name]);
@@ -789,7 +789,10 @@
 			}
 			rows.push({ text: prefix + compact(text), kind: /error|failed|not enough/i.test(text) ? "error" : "" });
 		}
-		if (run.state === "error") rows.push({ text: "Error: " + run.outcome.replace(/^error\t/, ""), kind: "error" });
+		if (run.state === "error") {
+			const msg = run.outcome.replace(/^error\t/, "");
+			rows.push({ text: msg === "Stopped" ? "Stopped" : "Error: " + msg, kind: "error" });
+		}
 		return rows;
 	};
 	const showActivity = status => {
@@ -1108,7 +1111,14 @@
 		}
 		setTimeout(() => { button.textContent = "Run (Enter)"; button.disabled = false; }, 900);
 	};
-	element("stop").onclick = () => timed_fetch("/stop", { method: "POST" }).then(() => offline(false)).catch(() => offline(true));
+	element("stop").onclick = () => timed_fetch("/stop", { method: "POST" }).then(response => response.json()).then(status => {
+		offline(false);
+		state.awaiting = false;
+		state.clicked = 0;
+		state.pending = null;
+		showStatus(status);
+		settle();
+	}).catch(() => offline(true));
 	element("position").onclick = () => element("menu").classList.toggle("hidden");
 	element("machine").onchange = () => { state.wanted = element("machine").value; save(); state.shown = ""; loadOutputs(true); showUpscaler(); };
 	const rtx = name => /RTX/i.test(name || "");
@@ -1173,7 +1183,7 @@
 		}
 		const wasBusy = state.busy;
 		state.busy = status.busy;
-		if (wasBusy && !status.busy) { state.keepInfo = true; element("infoTime").textContent = "Done in " + seconds(state.began); }
+		if (wasBusy && !status.busy) { state.keepInfo = true; element("infoTime").textContent = status.notice === "Stopped" ? "Stopped" : "Done in " + seconds(state.began); }
 		const lastRun = (status.runs || []).slice(-1)[0];
 		const saved = (status.runs || []).reduce((count, run) => count + run.lines.filter(line => /\t(Saved|Wrote) /.test(line)).length, 0);
 		const made = (lastRun ? lastRun.id : 0) + ":" + saved + ":" + (status.results || []).length;

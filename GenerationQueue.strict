@@ -15,6 +15,7 @@ has finished = 0
 has halted = false
 constant Empty = GenerationQueue
 constant one = Empty.Added("image", ("--width", "32"), "fox", "body", "local")
+constant running = GenerationQueue(one, job = GenerationJob.Local(0))
 constant Two = one.Added("video", ("--length", "24"), "owl")
 constant doneFixture = GenerationQueue(one, pending = List(Number))
 constant Collecting = "GarbageCollectionExceedsLimit"
@@ -24,6 +25,7 @@ constant localKey = "local"
 constant wait = "wait"
 constant error = "error"
 constant errorReply = "error\t"
+constant stoppedText = "Stopped"
 Added(mode Text, command Texts, line Text, body Text = "", pin Text = "") GenerationQueue
 	Empty.Added("image", ("--width", "32"), "Image fox 32x32 fastest m").modes.Length is 1
 	Empty.Added("image", ("--width", "32"), "fox").Added("video", ("--length", "24"), "owl").pending.Length is 2
@@ -38,7 +40,11 @@ Added(mode Text, command Texts, line Text, body Text = "", pin Text = "") Genera
 Cleared GenerationQueue
 	Empty.Added("image", ("--width", "32"), "Image fox").Cleared.pending.Length is 0
 	Empty.Added("image", ("--width", "32"), "Image fox").Cleared.halted
-	GenerationQueue(value, pending = List(Number), halted = true)
+	running.Cleared.job.current < 0 and running.Cleared.outcomes(0) is "error\tStopped"
+	recorded = job.current >= 0 then Note(outcomes, job.current, errorReply + stoppedText) else outcomes
+	done = job.current >= 0 then finished + 1 else finished
+	haltedQueue = GenerationQueue(value, pending = List(Number), outcomes = recorded, finished = done)
+	GenerationQueue(haltedQueue, job = GenerationJob, halted = true)
 Posted(route Text, body Text) GenerationQueue slow
 	Empty.Posted("/run", JobForm.Picture).pending.Length is 1
 	Empty.Added("image", ("--width", "32"), "fox").Posted("/stop", "").pending.Length is 0
@@ -50,9 +56,12 @@ Posted(route Text, body Text) GenerationQueue slow
 			File(GenerationJob.LastLog).Delete
 		added = Added(json.get("mode") to Text, JobForm.Arguments(body), JobSummary.Summary(body), body, pin)
 		return GenerationQueue(added, notice = "Run started", aim = pin is localKey then localKey else added.aim)
+	logged = job.current >= 0 then Text.Combine(job.Timed(job.Logged).Stamp(job.Logged), "\n") else ""
+	keptLogs = job.current >= 0 then Note(logs, job.current, logged) else logs
 	File(GenerationJob.StepPreview).Delete
 	File(GenerationJob.JobDone).Delete
-	route is "/quit" then GenerationQueue(Cleared, notice = Quitting) else Cleared
+	cleared = GenerationQueue(value, logs = keptLogs).Cleared
+	GenerationQueue(cleared, notice = route is "/quit" then Quitting else stoppedText)
 Advanced GenerationQueue slow
 	Empty.Advanced.job.current is -1
 	job.current >= 0 then Polled else (pending.Length is 0 or halted or aim is "" then value else Launch)

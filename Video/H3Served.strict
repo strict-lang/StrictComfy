@@ -25,6 +25,7 @@ Videos(sampling H3Resident, plan H3Plan) H3Resident slow
 	options.files.Freed
 	decoding = sampling.Decoding(vaes)
 	batch.DecodedWith(decoding.decodings.First, latents, plan.images)
+	GpuMemory.Trim
 	H3Resident(decoding, code = 0)
 Arm(plan H3Plan) H3Plan slow
 	H3Plan(plan, batch = plan.batch.Armed)

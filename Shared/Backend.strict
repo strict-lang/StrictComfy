@@ -140,11 +140,11 @@ IsRooted Boolean slow
 		Directory.Create(objects)
 	Directory.Exists(parent) and Directory.Exists(resident.root) and Directory.Exists(objects)
 IsWanted(idle Number, built Number) Boolean slow
-	Sample.IsWanted(0, File(Process.Current.executable).Modified)
-	Sample.IsWanted(idleSeconds + 1, File(Process.Current.executable).Modified) is false
+	Sample.IsWanted(0, CommandWords.Built)
+	Sample.IsWanted(idleSeconds + 1, CommandWords.Built) is false
 	Sample.IsWanted(0, 0) is false
 	hasRoom = IsOut(GpuMemory.HostAvailable, GpuMemory.HostTotal) is false
-	File(Process.Current.executable).Modified is built and idle < idleSeconds and hasRoom
+	CommandWords.Built is built and idle < idleSeconds and hasRoom
 IsCrowded(needed Number, available Number, total Number) Boolean
 	Sample.IsCrowded(0, 10 * gigabyte, 128 * gigabyte)
 	Sample.IsCrowded(0, 11 * gigabyte, 128 * gigabyte) is false

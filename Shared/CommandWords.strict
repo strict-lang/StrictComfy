@@ -21,3 +21,6 @@ Space(text Text) Texts
 	for text.Split(" ")
 		if value is not ""
 			value
+Built Number slow
+	CommandWords.Built > 0
+	BinarySources.Identify(Resident.OwnExecutable) + File(Resident.OwnExecutable).Modified
