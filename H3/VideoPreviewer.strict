@@ -10,12 +10,15 @@ constant Clip = Taeh3Decoder.Latent + Taeh3Decoder.Latent
 Loaded(file Text, models Text) VideoPreviewer slow
 	VideoPreviewer.Loaded("", ".").decoders.Length is 0
 	VideoPreviewer.Loaded("a.jpg", ".").decoders.Length is 0
+	tiny = Path(file, models)
+	tiny is "" then None else VideoPreviewer(file, List(Taeh3Decoder) + Taeh3Decoder.Loaded(tiny))
+Path(file Text, models Text) Text slow
+	VideoPreviewer.Path("", ".") is ""
+	VideoPreviewer.Path("a.jpg", ".") is ""
 	if file is ""
-		return None
+		return ""
 	tiny = ModelFiles(models).Locate("taeh3.safetensors", "vae_approx")
-	if tiny is Error or Taeh3Decoder.IsTaeh3(tiny) is false
-		return None
-	VideoPreviewer(file, List(Taeh3Decoder) + Taeh3Decoder.Loaded(tiny))
+	tiny is Error or Taeh3Decoder.IsTaeh3(tiny) is false then "" else tiny
 Write(latent Numbers, shape Numbers) None native
 	tinyFixture.Write(Clip, Shape) is not Error
 	File(tinyFixture.path).Exists

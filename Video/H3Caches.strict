@@ -1,0 +1,27 @@
+has visions List(QwenVision)
+has pictureEncoders List(VideoVaeEncoder)
+has pictureFile = ""
+has previewDecoders List(Taeh3Decoder)
+has previewFile = ""
+constant empty = H3Caches
+Visioned(files H3Files, same Boolean) H3Caches slow
+	empty.Visioned(H3Files.Parsed(List(Text)), false).visions.Length is 0
+	if files.Images.Length is 0 or same and visions.Length is 1
+		return value
+	loaded = QwenVision.Loaded(Safetensors(files.Encoder, 32, "visual."), 16, H3Qwen.Deepstacks)
+	H3Caches(value, visions = List(QwenVision) + loaded)
+Pictured(options H3Options) H3Caches slow
+	empty.Pictured(H3Options.Parsed(List(Text))).pictureEncoders.Length is 0
+	if options.files.image is "" and options.files.lastImage is ""
+		return value
+	file = options.files.VaeEncoder
+	if file is pictureFile and pictureEncoders.Length is 1
+		return value
+	vae = VideoVaeEncoder.Loaded(Safetensors(file, 32))
+	H3Caches(value, pictureEncoders = List(VideoVaeEncoder) + vae, pictureFile = file)
+Previewed(preview Text, models Text) H3Caches slow
+	empty.Previewed("", ".").previewDecoders.Length is 0
+	tiny = VideoPreviewer.Path(preview, models)
+	if tiny is "" or tiny is previewFile and previewDecoders.Length is 1
+		return value
+	H3Caches(value, previewDecoders = List(Taeh3Decoder) + Taeh3Decoder.Loaded(tiny), previewFile = tiny)

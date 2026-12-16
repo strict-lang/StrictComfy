@@ -758,5 +758,163 @@ class GenerationCommandTests(unittest.TestCase):
 				self.assertTrue(module.native(path, 'h3'))
 				self.assertEqual(module.validate_model(path, 'h3'), {'marker': 'ok'})
 
+	def test_strictgen_preview_keeps_full_frame_width_after_resolution_and_input_change(self):
+		import re, subprocess
+		html = (Path(__file__).with_name('StrictGen.shell.html')).read_text(encoding='utf-8')
+		script = re.search(r'<script>(.*)</script>', html, re.S).group(1)
+		harness = r"""
+const html = %s;
+const elements = new Map();
+const makeStyle = () => ({ width: '', height: '', transform: '', objectViewBox: '' });
+const makeClassList = () => {
+	const set = new Set();
+	return { toggle: (c, f) => f === undefined ? (set.has(c) ? set.delete(c) : set.add(c)) : (f ? set.add(c) : set.delete(c)),
+		add: c => set.add(c), remove: c => set.delete(c), contains: c => set.has(c) };
+};
+const makeNode = (tag, id = '') => {
+	const node = {
+		tagName: tag.toUpperCase(), id, value: '', checked: false, disabled: false, textContent: '', title: '',
+		style: makeStyle(), dataset: {}, classList: makeClassList(), children: [], options: [], selectedOptions: [{ textContent: '' }],
+		clientWidth: 1600, clientHeight: 1000, offsetWidth: 400, offsetHeight: 40,
+		matches: () => false, addEventListener: () => {}, setPointerCapture: () => {},
+		scrollIntoView: () => {}, focus: () => {}, blur: () => {}, select: () => {}, click() { if (this.onclick) this.onclick(); },
+		add(opt) { this.options.push(opt); if (this.options.length === 1) this.selectedOptions = [opt]; },
+		replaceChildren(...kids) { this.children = kids; this.options = kids; this.selectedOptions = kids.length ? [kids[0]] : []; },
+		append(...kids) { this.children.push(...kids); },
+		appendChild(kid) { this.children.push(kid); return kid; },
+		remove() {},
+		querySelector(sel) {
+			if (sel === '.stage') return { textContent: '' };
+			if (sel === '.bar div') return { style: makeStyle() };
+			if (sel === 'span') return { textContent: '' };
+			if (sel === 'video') return null;
+			return null;
+		},
+		getContext() { return { drawImage: () => {} }; },
+		get firstChild() { return this.children[0] || null; },
+		parentElement: { classList: makeClassList() }
+	};
+	Object.defineProperty(node, 'value', {
+		get() { return node._val ?? ''; },
+		set(v) { node._val = String(v); const hit = node.options.find(o => o.value === node._val); if (hit) node.selectedOptions = [hit]; }
+	});
+	return node;
+};
+const ids = ['offline', 'job', 'meters', 'machine', 'position', 'menu', 'repeat', 'run', 'stop', 'fields',
+	'import', 'workflow', 'prompt', 'inputs', 'inputTitle', 'zoomLabel', 'zoom', 'inputPrev', 'input', 'inputPick',
+	'inputNext', 'inputFile', 'contextLabel', 'context', 'size', 'qualityLabel', 'quality', 'steps', 'skipLabel',
+	'skip', 'custom', 'width', 'height', 'lengthLabel', 'length', 'lengthNote', 'tokenNote', 'upscaleLabel',
+	'upscale', 'model', 'loraChoice', 'addLora', 'loras', 'log', 'decoderLabel', 'decoder', 'seed', 'guidance',
+	'spectrum', 'sampler', 'scheduler', 'negative', 'vision', 'crop', 'local', 'force', 'noTurboLabel', 'noTurbo',
+	'output', 'models', 'pickModels', 'vae', 'audioVae', 'textEncoder', 'frame', 'stage', 'placeholder', 'overlay',
+	'info', 'infoText', 'infoTime', 'gallery', 'back', 'count', 'picker', 'pick', 'options', 'forward', 'reuse',
+	'remove', 'inputSide', 'inputPicked', 'inputStrip', 'outputSide', 'outputStrip'];
+for (const id of ids) elements.set(id, makeNode('div', id));
+elements.get('size').replaceChildren(new Option('368p portrait', '368 640'), new Option('480p portrait', '480 848'));
+elements.get('size').value = '368 640';
+elements.get('length').replaceChildren(new Option('5 s', '124'));
+elements.get('length').value = '124';
+const controlsEl = makeNode('section'); controlsEl.offsetWidth = 540;
+const mainEl = makeNode('main'); mainEl.clientWidth = 1920; mainEl.clientHeight = 1480;
+const modeButtons = ['image', 'video', 'extend', 'imagevideo', 'h3image'].map(m => {
+	const b = makeNode('button'); b.dataset.mode = m; return b;
+});
+function Option(text, value) { return { textContent: text ?? '', value: value ?? text ?? '' }; }
+const pendingImages = [];
+class MockImage {
+	constructor() { this.style = makeStyle(); this.dataset = {}; }
+	remove() {}
+	set src(v) {
+		this._src = v;
+		if (v.startsWith('blob:')) {
+			this.naturalWidth = nextStrip.width;
+			this.naturalHeight = nextStrip.height;
+		} else {
+			this.naturalWidth = nextInput.width;
+			this.naturalHeight = nextInput.height;
+		}
+		pendingImages.push(this);
+	}
+}
+const nextInput = { width: 720, height: 1280 };
+const nextStrip = { width: 8 * 176, height: 320 };
+let previewStamp = 0, busy = false, results = [], runId = 0;
+global.window = global;
+global.innerWidth = 1920; global.innerHeight = 1520;
+global.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+global.Option = Option;
+global.Image = MockImage;
+global.AbortController = class { constructor() { this.signal = {}; } abort() {} };
+global.URL = { createObjectURL: b => 'blob:' + b.size, revokeObjectURL: () => {} };
+global.IntersectionObserver = class { observe() {} unobserve() {} };
+global.requestAnimationFrame = cb => cb();
+global.addEventListener = () => {};
+global.setTimeout = (fn, ms) => { if (!ms || ms < 20) fn(); return 1; };
+global.setInterval = () => 1;
+global.clearInterval = () => {};
+global.document = {
+	getElementById: id => elements.get(id),
+	createElement: tag => {
+		if (tag === 'img') return new MockImage();
+		const n = makeNode(tag);
+		if (tag === 'video') Object.defineProperty(n, 'src', { set() { n.videoWidth = 960; n.videoHeight = 1664; n.play = () => Promise.resolve(); setTimeout(() => n.onloadedmetadata && n.onloadedmetadata(), 0); } });
+		return n;
+	},
+	querySelector: sel => sel === 'main' ? mainEl : sel === 'section.controls' || sel === 'section' ? controlsEl : makeNode('div'),
+	querySelectorAll: sel => sel === '.modes button' ? modeButtons : []
+};
+global.fetch = global.timed_fetch = async url => {
+	if (url.startsWith('/run')) return { ok: true, json: async () => ({ busy: true, queued: [], runs: [{ id: ++runId, title: 'H3', state: 'running', lines: [] }], results }) };
+	if (url.startsWith('/file?path=artifacts')) return { ok: true, blob: async () => ({ size: 10000 }) };
+	if (url === '/outputs') return { ok: true, text: async () => results.map((p, i) => (1000 + i) + '\t' + p + '\t1000000').join('\n') };
+	if (url === '/inputs') return { ok: true, text: async () => '' };
+	if (url === '/status') return { ok: true, json: async () => ({ busy, preview: 'artifacts/StrictGenStep.jpg', previewStamp, runs: busy ? [{ id: runId, title: 'H3', state: 'running', lines: ['0.1\tSampling video 1/1 with 8 steps'] }] : [], results }) };
+	return { ok: true, text: async () => '', json: async () => ({}) };
+};
+const vm = require('vm');
+const body = html.replace('watch();', '');
+vm.runInThisContext(body);
+(async () => {
+	const flush = async () => {
+		for (let i = 0; i < 10; i++) {
+			await Promise.resolve();
+			while (pendingImages.length) { const im = pendingImages.shift(); im.onload && im.onload(); }
+		}
+	};
+	modeButtons[3].onclick();
+	elements.get('size').value = '368 640';
+	elements.get('size').onchange();
+	elements.get('input').value = 'input/first.png';
+	await elements.get('input').onchange();
+	await elements.get('run').onclick();
+	busy = true; previewStamp = 1; await poll(); await flush();
+	const c368 = elements.get('stage').children.find(c => c.tagName === 'CANVAS');
+	if (!c368 || c368.width !== 176 || c368.height !== 320) throw new Error('368p canvas: ' + (c368 && c368.width + 'x' + c368.height));
+
+	busy = false; results = ['output/H3Video0004.mp4']; previewStamp = 0; await poll(); await flush();
+	elements.get('size').value = '480 848';
+	elements.get('size').onchange();
+	nextInput.width = 1024; nextInput.height = 1024;
+	elements.get('input').value = 'input/second.png';
+	await elements.get('input').onchange(); await flush();
+
+	nextStrip.width = 8 * 240; nextStrip.height = 416;
+	await elements.get('run').onclick();
+	busy = true; previewStamp = 2; await poll(); await flush();
+	const canvas = elements.get('stage').children.filter(c => c.tagName === 'CANVAS').slice(-1)[0];
+	const fw = parseFloat(elements.get('frame').style.width), fh = parseFloat(elements.get('frame').style.height);
+	if (!canvas || canvas.width !== 240 || canvas.height !== 416) throw new Error('480p canvas: ' + (canvas && canvas.width + 'x' + canvas.height));
+	if (Math.abs((fw / fh) - (480 / 832)) > 0.01) throw new Error('480p frame aspect: ' + fw + 'x' + fh);
+
+	nextStrip.width = 2 * 240; nextStrip.height = 416;
+	previewStamp = 3; await poll(); await flush();
+	const c2 = elements.get('stage').children.filter(c => c.tagName === 'CANVAS').slice(-1)[0];
+	if (!c2 || c2.width !== 240 || c2.height !== 416) throw new Error('2-frame canvas: ' + (c2 && c2.width + 'x' + c2.height));
+	console.log('OK', fw + 'x' + fh, canvas.width + 'x' + canvas.height);
+})();
+""" % json.dumps(script)
+		result = subprocess.run(['node', '-'], input=harness, capture_output=True, text=True, check=False)
+		self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
 if __name__ == '__main__':
 	unittest.main()

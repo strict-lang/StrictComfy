@@ -3,6 +3,8 @@ has pictured List(Numbers)
 has prompt = ""
 has commandLine Texts
 has motion = ClipExtension.None
+has encoders = List(VideoVaeEncoder)
+has previews = List(Taeh3Decoder)
 constant Sample = H3Batch(H3Options.Parsed(("--models", ".", "--length", "5", "--width", "32", "--height", "32")))
 constant workflowed = H3Batch(H3Options.Parsed(("--models", ".", "--workflow", "tinyh3strictworkflow.json")))
 constant cutWorkflow = H3Batch(H3Options.Parsed(("--workflow", "obj/h3batchcutworkflow.json")))
@@ -87,7 +89,9 @@ Prefetch(paths Texts, what Text)
 	logger.Log(ModelFiles("").Prefetching(paths, what))
 RunSampling(h3 H3, refiner H3Refiner, plan H3Plan, conditions List(Safetensors), latents Texts, uploading Boolean) slow
 	texts = refiner.Texts(conditions)
-	previewer = VideoPreviewer.Loaded(options.preview, options.files.models)
+	path = options.preview
+	hasPreview = previews.Length > 0 and path is not ""
+	previewer = hasPreview then VideoPreviewer(path, previews) else VideoPreviewer.Loaded(path, options.files.models)
 	for plan.seeds
 		before = Process.Elapsed
 		logger.Log(Sampling(index, plan.seeds.Length, uploading and index is 0))
@@ -157,7 +161,8 @@ Picture(images Texts) List(Numbers) slow
 		return List(Numbers)
 	size = (options.height, options.width)
 	logger.Log("Encoding " + count + " keyframe images")
-	picture = PictureEncoding(VideoVaeEncoder.Loaded(Safetensors(options.files.VaeEncoder, 32)), FrameTiles.Real)
+	vae = Safetensors(options.files.VaeEncoder, 32)
+	picture = PictureEncoding(encoders.Length is 1 then encoders.First else VideoVaeEncoder.Loaded(vae), FrameTiles.Real)
 	for firsts + options.files.lastImage
 		if value is not ""
 			picture.Encode(picture.Frame(value, size, options.files.IsCropped(index < firsts.Length then 0 else 1)), size)

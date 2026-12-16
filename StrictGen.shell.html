@@ -230,7 +230,6 @@
 	const element = id => document.getElementById(id);
 	const snap = n => Math.max(32, Math.floor(Number(n) / 32) * 32);
 	const videoSnap = n => Math.max(0, Math.floor((Number(n) - 5) / 17)) * 17 + 5;
-	const previewFrames = frames => Math.min(8, (videoSnap(frames) - 5) / 17 * 5 + 2);
 	const mossSteps = { best: 8, fast: 8, faster: 8, fastest: 4, fastest2steps: 2, best25steps: 25, best50steps: 50 };
 	const h3Steps = { fastest2steps: 2, fastest4steps: 4, faster: 8, fast: 8, best: 8 };
 	const mossQuality = Object.keys(mossSteps).map(name => [name, name]);
@@ -664,7 +663,7 @@
 		state.stripImage = image;
 		const [width, height] = state.runSize || sizeOf();
 		shape(width, height);
-		const frames = state.runFrames || Math.max(1, Math.round(image.naturalWidth / image.naturalHeight / (width / height)));
+		const frames = Math.max(1, Math.round(image.naturalWidth / image.naturalHeight / (width / height)));
 		const canvas = document.createElement("canvas");
 		const frameWidth = Math.floor(image.naturalWidth / frames);
 		canvas.width = frameWidth; canvas.height = image.naturalHeight;
@@ -1094,8 +1093,6 @@
 		state.runningMode = state.mode;
 		state.runSize = sizeOf();
 		state.runSeconds = isVideo(state.mode) ? (Number(element("length").value) || 124) / 24 : 0;
-		const context = state.mode === "extend" ? Number(element("context").value) || 22 : 0;
-		state.runFrames = isVideo(state.mode) ? previewFrames((Number(element("length").value) || 124) + context) : 0;
 		button.disabled = true;
 		try {
 			const status = await timed_fetch("/run", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form()) }).then(response => response.json());
@@ -1191,7 +1188,7 @@
 		const upscaling = /^Wrote .*\.mp4$|^Upscaling .* with RTX Video Super Resolution$/.test(last);
 		if (state.made !== undefined && made !== state.made && !upscaling) loadOutputs(true);
 		else if (wasBusy && !status.busy) loadOutputs(true).then(() => setTimeout(settle, 1500));
-		if (wasBusy && !status.busy && !waiting) setTimeout(() => { if (state.pending && !state.busy) { state.pending = null; showResult(); } }, 3000);
+		if (wasBusy && !status.busy && !waiting) setTimeout(() => { if (state.pending && !state.busy) { state.pending = null; state.runSize = null; showResult(); } }, 3000);
 		if (!status.busy && !waiting && state.awaiting && !(state.clicked && performance.now() - state.clicked < 10000) && !wasBusy && !state.settling) {
 			state.settling = setTimeout(() => { state.settling = 0; settle(); }, 2000);
 		}

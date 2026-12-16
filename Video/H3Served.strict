@@ -6,12 +6,13 @@ Complete(kept H3Resident) H3Resident slow
 		return H3Resident(kept, code = 2)
 	RunPlanned(kept, Process.Elapsed)
 RunPlanned(kept H3Resident, started Number) H3Resident slow
-	plan = Arm(kept.plans.Length is 1 then kept.plans.First else batch.Planned)
+	ready = kept.PictureEncoded(batch.options).Previewing(batch.options.preview, batch.options.files.models)
+	plan = Arm(ready.plans.Length is 1 then ready.plans.First else ready.Batch(batch).Planned)
 	early = plan is Error then (plan to Text).Lines.First.Replace("Error: ", "") else plan.batch.motion.problem
 	if early is not ""
 		logger.Log(early)
-		return H3Resident(kept, code = 2)
-	made = Videos(Context(kept, plan).Sampling(batch.options.Checkpoint, H3Turbo(batch.options).Loras), plan)
+		return H3Resident(ready, code = 2)
+	made = Videos(Context(ready, plan).Sampling(batch.options.Checkpoint, H3Turbo(batch.options).Loras), plan)
 	logger.Log("Total " + (Process.Elapsed - started).Round(2) + " s for " + plan.seeds.Length + " videos")
 	H3Resident(made, plans = List(H3Plan))
 Videos(sampling H3Resident, plan H3Plan) H3Resident slow
@@ -35,14 +36,18 @@ Context(kept H3Resident, plan H3Plan) H3Resident slow
 		logger.Log("Using cached prompt conditioning")
 		return kept
 	Reading(kept)
-	encoding = kept.Encoding(batch.options.files).Tokenizing(batch.options.files)
+	encoding = kept.Encoding(batch.options.files).Tokenizing(batch.options.files).Visioning(batch.options.files)
 	if Encode(encoding, plan, missing) is not missing.Length
 		logger.Log("The text encoder made fewer contexts than the " + missing.Length + " prompts it was given")
-	tight = kept.isCrowded or GpuMemory.HostAvailable < File(batch.options.Checkpoint).Length + H3.HostReserve
-	if tight or batch.options.IsLarge
+	tight = IsTight(encoding)
+	if tight or batch.options.IsLarge or encoding.samplers.Length is 0
 		GpuMemory.Evict
 	GpuMemory.Trim
-	tight then H3Resident(encoding, encoders = List(Qwen3), encoderFile = "") else encoding
+	tight then encoding.Unencoded else encoding
+IsTight(kept H3Resident) Boolean slow
+	loaded = kept.IsSampling(batch.options.Checkpoint, H3Turbo(batch.options).Loras)
+	room = (loaded then 0 else File(batch.options.Checkpoint).Length) + H3.HostReserve
+	kept.isCrowded or GpuMemory.HostAvailable < room
 Reading(kept H3Resident) slow
 	if kept.IsSampling(batch.options.Checkpoint, H3Turbo(batch.options).Loras) is false
 		batch.Prefetch(List(Text) + batch.options.Checkpoint + batch.LoraPaths, "H3 and its LoRAs")
@@ -51,7 +56,7 @@ Encode(encoding H3Resident, plan H3Plan, missing Numbers) Number slow
 	Directory.Create(H3Artifacts(options).Root + "/artifacts")
 	Directory.Create(H3Artifacts(options).Folder)
 	inputs = H3Inputs(options)
-	encoder = H3Encoder(options.files, (options.height, options.width), List(QwenVision), List(Text))
+	encoder = H3Encoder(options.files, (options.height, options.width), encoding.caches.visions, List(Text))
 	prompts = inputs.Pick(plan.prompts, missing)
 	images = inputs.Pick(plan.images, missing)
 	paths = inputs.Pick(plan.paths, missing)
