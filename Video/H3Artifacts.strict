@@ -1,11 +1,14 @@
 has options H3Options
 constant Sample = H3Artifacts(H3Options.Parsed(("--models", ".", "--length", "5", "--width", "32", "--height", "32")))
 constant custom = H3Artifacts(H3Options.Parsed(("--models", ".", "--text_encoder", "x.safetensors")))
+constant tall = H3Artifacts(H3Options.Parsed(("--models", ".", "--width", "352", "--height", "640")))
 constant tensorExt = ".safetensors"
 Cache(prompts Texts, images Texts) Texts
 	Sample.Cache(List(Text) + "a", List(Text) + "").First.EndsWith(".safetensors")
 	Sample.Cache(("a", "b"), ("", "")).First is not Sample.Cache(("a", "b"), ("", "")).Last
 	Sample.Cache(("a", "a"), ("", "tinyframe.png")).First is not Sample.Cache(("a", "a"), ("", "tinyframe.png")).Last
+	Sample.Cache(("a", "a"), ("a.png", "b.png")).First is Sample.Cache(("a", "a"), ("a.png", "b.png")).Last
+	tall.Cache(List(Text) + "a", List(Text) + "a.png") is Sample.Cache(List(Text) + "a", List(Text) + "a.png")
 	Sample.Cache(List(Text) + "a", List(Text) + "").First.EndsWith("/context-876170803-1.safetensors")
 	custom.Cache(List(Text) + "a", List(Text) + "") is not Sample.Cache(List(Text) + "a", List(Text) + "")
 	named = options.files.textEncoder is "" then H3Batch.Encoder else options.files.textEncoder
@@ -14,18 +17,13 @@ Cache(prompts Texts, images Texts) Texts
 		Folder + "/context-" + HashCode(identity + value).number + "-" + value.Length + tensorExt
 Pictures(image Text) Texts
 	Sample.Pictures("").Length is 0
-	Sample.Pictures("tinyframe.png").First.IndexOf("768") > 0
-	Sample.Pictures("Video/H3Batch.strict").First.StartsWith(" Video/H3Batch.strict ")
+	Sample.Pictures("tinyframe.png") is List(Text) + " 0 768"
+	H3Artifacts(H3Options.Parsed(("--last_image", "tinyframe.png"))).Pictures("") is List(Text) + " 1 768"
+	vision = options.files.vision
+	sized = vision is "off" then " " + options.Fitted.width + "x" + options.Fitted.height else ""
 	for (image, options.files.lastImage)
 		if value is not ""
-			" " + value + " " + File(value).Length + " " + Mark(value)
-Mark(path Text) Text
-	Sample.Mark("tinyframe.png").IndexOf("768") > 0
-	height = ImageCodec.Height(path)
-	if height is Error
-		return " " + options.files.vision + " " + options.width + "x" + options.height
-	seen = H3Encoder(options.files, (options.height, options.width)).View((height, ImageCodec.Width(path)))
-	" " + options.files.vision + " " + seen(1) + "x" + seen(0)
+			" " + index + " " + vision + sized
 Missing(paths Texts) Numbers slow
 	Sample.Missing(List(Text) + "Video/H3Batch.strict").Length is 0
 	Sample.Missing(("Video/H3Batch.strict", "H3BatchMissing.safetensors", "H3BatchMissing.safetensors")) is (1)
