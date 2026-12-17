@@ -161,8 +161,9 @@ Picture(images Texts) List(Numbers) slow
 		return List(Numbers)
 	size = (options.height, options.width)
 	logger.Log("Encoding " + count + " keyframe images")
-	vae = Safetensors(options.files.VaeEncoder, 32)
-	picture = PictureEncoding(encoders.Length is 1 then encoders.First else VideoVaeEncoder.Loaded(vae), FrameTiles.Real)
+	encoder = Safetensors(options.files.VaeEncoder, 32)
+	selected = encoders.Length is 1 then encoders.First else VideoVaeEncoder.Loaded(encoder)
+	picture = PictureEncoding(selected, FrameTiles.Real)
 	for firsts + options.files.lastImage
 		if value is not ""
 			picture.Encode(picture.Frame(value, size, options.files.IsCropped(index < firsts.Length then 0 else 1)), size)
