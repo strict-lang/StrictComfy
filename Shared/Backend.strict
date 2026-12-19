@@ -46,7 +46,7 @@ Dispatch(arguments Texts) Number slow
 	Sample.Dispatch(List(Text) + Resident.Stopping) is 0
 	if arguments is (Resident.Stopping)
 		return Forwarding(resident.root, coordinator).Forward(List(Text) + Resident.Stopping)
-	Gpu.Require(name)
+	GpuRequirement.Require(name)
 	if Local is in arguments
 		return unserved
 	mutable code = Attempt(arguments)
@@ -126,7 +126,7 @@ Pause(checked Number) Numbers slow
 	Process.Wait(pollSeconds)
 	(0, checked)
 Opened Number slow
-	Gpu.Require(name)
+	GpuRequirement.Require(name)
 	IsRooted then resident.Opened else Error("NotRooted")
 IsRooted Boolean slow
 	Sample.IsRooted
