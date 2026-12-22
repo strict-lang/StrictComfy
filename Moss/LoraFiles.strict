@@ -84,7 +84,7 @@ Dense(weights Safetensors, name Text) Batch slow
 	loras is "" then batch else Batch(Weight(weights, batch.weights, name), Change(name, "diff_b", batch.biases))
 Optional(weights Safetensors, name Text) Batch slow
 	LoraFiles("").Optional(model, "audio").weights.Length is 0
-	LoraFiles("").Optional(model, "video_patch_proj") is Dense(model, "video_patch_proj")
+	LoraFiles("").Optional(model, "video_patch_proj") is LoraFiles("").Dense(model, "video_patch_proj")
 	weights.Entry(name + weightSuffix) is "" then Batch(List(Numbers), Layer.Unbiased) else Dense(weights, name)
 Values(weights Safetensors, name Text) Numbers slow
 	Half.Values(model, "blocks.1.norm1") is model.Values("blocks.1.norm1.weight")
