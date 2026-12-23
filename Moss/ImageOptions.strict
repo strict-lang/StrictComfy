@@ -28,6 +28,7 @@ constant qualities = (ImageQuality.Best, ImageQuality.Fast, ImageQuality.Faster,
 constant samplerProblem = "--sampler must be one of euler, res_multistep, er_sde, "
 constant offKey = "off"
 constant fourStepTag = "4step"
+constant unset = ImageOptions.Parsed(List(Text))
 Sampling ImageSampling
 	ImageOptions.Parsed(("--preview", "step.jpg")).preview is "step.jpg"
 	ImageOptions.Parsed(List(Text)).Sampling is ImageSampling(44, 8, 1, "off", 5, 2)
@@ -121,10 +122,10 @@ IsDistilled(specs Texts) Boolean
 	ImageOptions.Parsed(List(Text)).IsDistilled("tinymodels/tinylora.safetensors=1") is false
 	ImageOptions.Parsed(List(Text)).IsDistilled(("a/dmd_turbo", "_lora.safetensors=1")) is false
 	ImageOptions.Parsed(List(Text)).IsDistilled("x/a.safetensors=4step") is false
-	ImageOptions.Parsed(List(Text)).IsDistilled("steps_dmd.safetensors=1")
+	unset.IsDistilled("steps_dmd.safetensors=1") and unset.IsDistilled("opd-priming-8-steps-dmd-lora.safetensors=1")
 	ImageOptions.Parsed(List(Text)).IsDistilled("my_dmd_turbo_lora.safetensors=1")
 	for specs
-		name = Path(value.Split("=").First).FileName.text.Lower
+		name = Path(value.Split("=").First).FileName.text.Lower.Replace("-", "_")
 		dmd = name.IndexOf("dmd2") >= 0 or name.IndexOf("steps_dmd") >= 0 or name.IndexOf("dmd_turbo_lora") >= 0
 		if name.IndexOf(fourStepTag) >= 0 or dmd
 			return true

@@ -335,6 +335,11 @@ class GenerationCommandTests(unittest.TestCase):
 			args.steps = 8
 			args.lora = [str(path) + ':0.5']
 			self.assertEqual(module.selected_loras(args, models), [(path.resolve(), 0.5)])
+			for name in ('opd-priming-8-steps-dmd-lora_cfg-static_46000.safetensors', 'my_4step.safetensors'):
+				other = path.with_name(name)
+				other.touch()
+				args.lora = [str(other)]
+				self.assertEqual(module.selected_loras(args, models), [(other.resolve(), 1)])
 
 	def test_installed_four_step_lora_replaces_dmd_up_to_four_steps(self):
 		module = self.module()

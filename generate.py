@@ -51,6 +51,8 @@ MOSS_DMD_LORAS = ('8-steps-dmd2-lora.safetensors', 'MOSS_Image_SFT_8_steps_dmd_L
 	'MOSS_Image_SFT_8_steps_dmd_v0.1.safetensors', 'dmd_turbo_lora.safetensors')
 MOSS_FOUR_STEP_LORAS = ('moss_sft_4step_rank_64_lora_comfyui.safetensors', 'moss_image_sft_4step_v2.0.safetensors')
 TURBO_LORAS = MOSS_DMD_LORAS + MOSS_FOUR_STEP_LORAS
+# parts of the name of any Moss turbo LoRA, with - read as _, the same as ImageOptions.IsDistilled
+MOSS_TURBO_MARKERS = ('dmd2', 'steps_dmd', 'dmd_turbo_lora', '4step')
 MOSS_QUALITIES = {
 	'best': (8, 1, '', 'the DMD turbo LoRA, 8 steps'),
 	'fast': (8, 1, 'w3p3', 'best with Spectrum (5 of 8 steps evaluated)'),
@@ -176,15 +178,19 @@ def moss_turbo(loras, four_steps):
 	return located('moss/' + MOSS_DMD_LORAS[0], loras)
 
 
+def is_moss_turbo(path):
+	name = Path(str(path).replace('\\', '/')).name.lower().replace('-', '_')
+	return any(marker in name for marker in MOSS_TURBO_MARKERS)
+
+
 def selected_loras(args, models, metadata=None):
 	"""The given LoRAs, after the turbo LoRA at 8 steps or fewer: 4-step one at 4 or fewer when installed, else DMD."""
 	loras = models / 'loras'
 	nested = lambda path: 'h3/' + path if args.family == 'h3' and not (loras / path).is_file() and (loras / 'h3' / path).is_file() else path
 	preferred = lambda path: h3_turbo(loras) if args.family == 'h3' and path == H3_TURBOS[1] else nested(path)
 	selected = [(located(preferred(path), loras), strength) for path, strength in map(lora_spec, args.lora)]
-	has_turbo = any(Path(str(path).replace('\\', '/')).name in TURBO_LORAS and strength != 0
-		for path, strength in baked_loras(metadata))
-	explicit_turbo = any(path.name in TURBO_LORAS for path, strength in selected)
+	has_turbo = any(is_moss_turbo(path) and strength != 0 for path, strength in baked_loras(metadata))
+	explicit_turbo = any(is_moss_turbo(path) for path, strength in selected)
 	if args.family == 'moss' and args.steps <= 8 and not has_turbo and not explicit_turbo:
 		selected.insert(0, (moss_turbo(loras, args.steps <= 4), 1.0))
 	return selected
