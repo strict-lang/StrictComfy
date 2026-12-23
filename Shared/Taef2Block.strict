@@ -25,8 +25,7 @@ Convolutions(block Safetensors) List(Convolution) slow
 	for (0, 2, 4)
 		FluxResnet.Convolve(block, "conv." + value)
 Output(map FeatureMap) FeatureMap native
-	pooling.Output(entered).values(0).IsNearlyEqual(1.2786, 0.001)
-	pooling.Output(entered).values(1).IsNearlyEqual(0.02821, 0.001)
+	Tensors.RelativeError(pooling.Output(entered).values, Safetensors(Model.path).Values("reference.pooled")) < 0.005
 	input = expand.biases.Length is 0 then map else map.Plus(Pool(map))
 	first = convolutions(0).Apply(input, input.Identity, Activation.Linear)
 	second = convolutions(1).Apply(first, first.Identity, Activation.Relu)

@@ -169,7 +169,7 @@ Neighbor(paths Texts, current Text, step Number) Text
 	at = files.Index(current)
 	files(at < 0 then (step < 0 then files.Length - 1 else 0) else (at + step).Clamp(0, files.Length - 1))
 FindFiles(folder Text, extensions Texts) Texts slow
-	Text.Combine(JobForm.FindFiles(".", List(Text) + "strict"), " ").IndexOf("StrictGenForm.strict") >= 0
+	Text.Combine(JobForm.FindFiles(".", List(Text) + "strict"), " ").IndexOf("JobForm.strict") >= 0
 	mutable files = List(Mutable(Text))
 	for Directory.Files(folder)
 		if extensions.Index(value.Lower.Split(".").Last) >= 0

@@ -93,7 +93,7 @@ Prompts(rows Texts) Texts
 		if value.StartsWith(promptLine)
 			value.Substring(promptLine.Length, value.Length - promptLine.Length)
 Existing(paths Texts) Texts slow
-	GenerationJob.Existing(("StrictGenJob.strict", "StrictGenMissing.mp4")) is ("StrictGenJob.strict")
+	GenerationJob.Existing(("GenerationJob.strict", "StrictGenMissing.mp4")) is ("GenerationJob.strict")
 	for paths
 		if File(value).Exists
 			value

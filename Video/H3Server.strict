@@ -49,7 +49,7 @@ Reply(socket Number, request Text, kept H3Resident) H3Resident slow
 	closed = HasEnded(socket, isFailed then 1 else (served.code is Backend.Stopped then 0 else served.code), request)
 	isFailed or closed then H3Resident else served
 Claimed Text slow
-	H3Server(Backend(Resident("artifacts/h3drop"), "H3Video", Backend.Nowhere)).Claimed.EndsWith("9\n\n")
+	H3Server(Backend(Resident("artifacts/h3drop"), "H3Video", Backend.Nowhere)).Claimed.EndsWith("\n9" + Resident.Closing)
 	root = backend.resident.root
 	if Directory.Exists(root) is false
 		Directory.Create(root)
