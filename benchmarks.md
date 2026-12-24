@@ -26,3 +26,14 @@ Measured on NVIDIA GeForce RTX 4090 (24 GB VRAM), 128 GB RAM, `480x832` (`480p` 
 | Changed image | Total | `124.28 s` | **`17.54 s`** | **`7.1x` (`-106.7 s`)** |
 | Preview (with `--preview`, `Taeh3Decoder` cached) | Total (cold / warm previewer) | — | `24.17 s` / `22.36 s` | `0.19 s` / `0.42 s` keyframe; `2.30 s` / `2.11 s` encode -> sampling |
 | Owner case (`368p` img 1 -> `480p` img 2 -> `480p` img 3, same prompt, `--preview`) | Run 2 / Run 3 (`480x832`, new image) | `124.28 s` (cold Run 4: `119 s` + reloads) | **`17.94 s` / `17.16 s`** | `0.28 s` / `0.22 s` keyframe; `Using cached prompt conditioning` (`0 s` encoder, `0 s` H3 reload, `0.18 s` / `0.15 s` -> sampling) |
+
+## Retest, 24 December 2026 (Strict `a39e4ac3`, commit `644815aa`)
+
+Same card. Other programs used 10 to 70 % of the processor, so loading times vary. Sampling is the number to compare.
+
+| Program | Case | Before | Now |
+| --- | --- | --- | --- |
+| MossImage | `704x1280`, `best`, 8 steps, warm image, sampling | `0.87 - 0.89 s` | `0.86 s` |
+| MossImage | resident, new prompt, total | not measured | `1.30 s` |
+| H3Image | `1024x1024`, warm image, sampling | `0.58 s` | `0.58 s` |
+| H3Video | `480x832`, `fast`, 124 frames, no image, sampling, program of `4692d4db` and today's one after the other | `10.7 - 11.1 s` | `10.8 s` |
