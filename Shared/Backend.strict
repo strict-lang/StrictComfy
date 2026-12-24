@@ -44,15 +44,17 @@ IsServing(arguments Texts) Boolean
 Dispatch(arguments Texts) Number slow
 	Sample.Dispatch(List(Text) + Local) is -1
 	Sample.Dispatch(List(Text) + Resident.Stopping) is 0
+	Directory.Create("obj/stamptest/obj") is not Error and File(stampFile).Write("4242\n0") is not Error
+	stamping.Dispatch(List(Text) + Resident.Stopping) is Clean and File(stampFile).Exists is false
 	if arguments is (Resident.Stopping)
+		Forwarding(resident.root).Unserve(resident)
 		return Forwarding(resident.root, coordinator).Forward(List(Text) + Resident.Stopping)
 	GpuRequirement.Require(name)
 	if Local is in arguments
 		return unserved
 	mutable code = Attempt(arguments)
 	for startSeconds
-		if code is -1 and (index is 0 or Port is not 0)
-			code = Attempt(arguments)
+		code = code is -1 and (index is 0 or Port is not 0) then Attempt(arguments) else code
 	code is -1 and Port is not 0 then Cleared else code
 Attempt(arguments Texts) Number slow
 	isRunning = File(resident.root + Resident.Stamp).Exists
@@ -97,14 +99,14 @@ IsGone Boolean slow
 Cleared Number slow
 	objects = resident.root + objRoute
 	forwarding = Forwarding(resident.root)
-	killed = forwarding.Killed
+	forwarding.Unserve(resident)
 	forwarding.Keep(objects, Forwarding.Output)
 	forwarding.Keep(objects, Forwarding.Errors)
 	logger.Log("The " + name + " backend stopped answering or ended without finishing its run, its output:")
 	kept = Print(objects + "/server.previous.log") + Print(objects + "/server.previous.errors.log")
 	if kept is 0 and Print(objects + Forwarding.Output) + Print(objects + Forwarding.Errors) is 0
 		logger.Log("(nothing in " + objects + "/server.log)")
-	killed + gone
+	gone
 Print(path Text) Number slow
 	Sample.Print("missing.log") is 0
 	if File(path).Exists is false
