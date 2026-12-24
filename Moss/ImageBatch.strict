@@ -12,6 +12,8 @@ constant example = examplePerson + exampleStreet
 constant template = "<|im_start|>user\n{prompt}<|im_end|>\n<|im_start|>assistant\n<think>\n"
 constant modelLanguageModel = "model.language_model."
 constant imageKey = "Image"
+constant tinyEncoder = QwenSafetensors(Safetensors("../Strict/NeuralNetworks/tinyqwen3vl.safetensors", 32, "model."), 0, 0, 0, "").Load(5000000)
+constant longPrompt = Safetensors.Part((3, 1), 0, 2000, 0)
 constant ms = " ms"
 Templated Text slow
 	ImageBatch(ImageOptions(prompt = "missing.txt")).Templated is Error("FileNotFound:missing.txt")
@@ -24,7 +26,10 @@ Contexts(prompts Texts) List(Numbers) slow
 	encoder = Encoder(Pick(ids))
 	logger.Log("Text encoder loaded in " + (Process.Elapsed - before).Round(1) + " s")
 	Encode(encoder, ids, prompts)
-Encode(encoder Qwen3, ids List(Numbers), prompts Texts) List(Numbers) slow
+Encode(encoder Qwen3, ids List(Numbers), prompts Texts) List(Numbers) native
+	Sample.Encode(tinyEncoder, List(Numbers) + (3, 1), List(Text) + "").First.Length is 2 * tinyEncoder.norm.Length
+	tinyEncoder.Embed(longPrompt).Last is tinyEncoder.Embed(List(Number) + 3).Last
+	tinyEncoder.Rotations(longPrompt)(1000 * 32 + 1).IsNearlyEqual(tinyEncoder.Rotations(List(Number) + 3)(1), 0.00001)
 	for ids
 		shown = prompts(index) is "" then "(empty negative prompt)" else prompts(index)
 		logger.Log("Encoded prompt " + (index + 1) + "/" + prompts.Length + ": " + shown)
