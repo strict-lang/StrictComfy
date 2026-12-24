@@ -18,6 +18,9 @@ constant plain = ImageSampling
 constant guided = ImageSampling(guidance = 3)
 constant Words = ImageSpectrum.Words
 constant unstepped = Solver(1, (0.75, 0), ImageSpectrum.Latent)
+constant heldFile = "artifacts/mosspreview-held.jpg"
+constant held = ImageSampling(width = 2, preview = heldFile, previewer = Taef2Decoder.Tiny)
+constant tinyLatent = Safetensors("tinymodels/tinytaef2.safetensors").Values("latent")
 constant ms = " ms"
 Guid(positive Numbers, negative Numbers) Numbers
 	ImageSampling(guidance = 3).Guid((2, 4), (1, 2)) is (4, 8)
@@ -75,7 +78,13 @@ LogStep(seen StepTimes, waiting Boolean) Number slow
 		else
 			Process.Wait(StepTimes.Pause)
 	count
-ReportProgress(seen StepTimes, step Number, latent Numbers, output Numbers, sigma Number) StepTimes slow
+ReportProgress(seen StepTimes, step Number, latent Numbers, output Numbers, sigma Number) StepTimes native
+	File(heldFile).Write("old") is not Error and File(heldFile).IsLocked
+	held.ReportProgress(StepTimes.Timed, 0, tinyLatent, tinyLatent, 0).times.Length is 4
+	File(heldFile + ".part").Exists is false
+	File(heldFile).Delete is not Error and File(heldFile).Exists is false
+	held.ReportProgress(StepTimes.Timed, 0, tinyLatent, tinyLatent, 0).times.Length is 4
+	File(heldFile).Exists and File(heldFile + ".part").Exists is false
 	GpuMemory.Finish
 	now = Process.Elapsed
 	logger.Log(Progress(step, now - seen.times.Last, (now - seen.times.First - seen.Paused) / (step + 1)))
@@ -84,9 +93,8 @@ ReportProgress(seen StepTimes, step Number, latent Numbers, output Numbers, sigm
 	pixels = previewer.Preview(Denoise(latent, output, sigma), width)
 	part = preview + ".part"
 	ImageCodec.SaveJpeg(part, pixels, previewer.Shrunk(2 * width) * 8, ImageBatch.JpegQuality)
-	if File(preview).Exists
-		File(preview).Delete
-	File(part).Rename(preview)
+	ignore(File(part).Rename(preview))
+	File(part).Delete
 	done = Process.Elapsed
 	StepTimes(seen, times = seen.times + done, Paused = seen.Paused + done - now)
 IsPreviewing(step Number, took = shown) Boolean

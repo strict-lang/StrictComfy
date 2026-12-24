@@ -5,6 +5,7 @@ constant Frames = 8
 constant jpegQuality = 60
 constant flat = 0.001
 constant tinyFixture = VideoPreviewer("artifacts/h3previewer-test.jpg", List(Taeh3Decoder) + Taeh3Decoder.Tiny)
+constant held = VideoPreviewer("artifacts/h3previewer-held.jpg", List(Taeh3Decoder))
 constant Shape = (24, 2, 3, 2)
 constant Clip = Taeh3Decoder.Latent + Taeh3Decoder.Latent
 Loaded(file Text, models Text) VideoPreviewer slow
@@ -30,12 +31,15 @@ Write(latent Numbers, shape Numbers) None native
 	wide = picked.Length * shape(3)
 	patches = decoders.First.Patch(Tile(leveled, framed, Range(0, picked.Length)), wide)
 	Save(Shrunk(patches, shape(2) * 8 * wide * 8), wide * 8)
-Save(pixels Numbers, width Number) slow
+Save(pixels Numbers, width Number) native
+	File(held.path).Write("old") is not Error and File(held.path).IsLocked
+	held.Save((0, 0.5, 1), 1) is not Error and File(held.path + ".part").Exists is false
+	File(held.path).Delete is not Error and File(held.path).Exists is false
+	held.Save((0, 0.5, 1), 1) is not Error and File(held.path).Exists and File(held.path + ".part").Exists is false
 	part = path + ".part"
 	ImageCodec.SaveJpeg(part, pixels, width, jpegQuality)
-	if File(path).Exists
-		File(path).Delete
-	File(part).Rename(path)
+	ignore(File(part).Rename(path))
+	File(part).Delete
 Pick(count Number) Numbers
 	tinyFixture.Pick(2) is (0, 1)
 	tinyFixture.Pick(64).Length is Frames and tinyFixture.Pick(31).Last is 27
