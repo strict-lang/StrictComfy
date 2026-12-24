@@ -7,7 +7,7 @@ constant Off = VideoSpan(0, 0)
 constant tiny = VideoSpan(1, 2)
 constant cached = VideoSpan.tiny.Evaluated(H3.Tiny, H3.Model.Values("video"), H3.Model.Values("audio"), 0.75, H3.Prompt, VideoLayout.Tiny, List(Number), H3.Turned, true)
 constant Skipped = VideoSpan.cached.Evaluated(H3.Tiny, H3.Model.Values("video"), H3.Model.Values("audio"), 0.75, H3.Prompt, VideoLayout.Tiny, List(Number), H3.Turned, true)
-Evaluated(h3 H3, latent Numbers, sound Numbers, sigma Number, text Numbers, layout VideoLayout, conditions Numbers, rotation Numbers, allowed Boolean) VideoSpan slow
+Evaluated(h3 H3, latent Numbers, sound Numbers, sigma Number, text Numbers, layout VideoLayout, conditions Numbers, rotation Numbers, allowed Boolean) VideoSpan native
 	Tensors.RelativeError(cached.output, H3.Forward) < 0.005
 	Skipped.skipped and Tensors.RelativeError(Skipped.output, cached.output) < 0.00001
 	if first is last

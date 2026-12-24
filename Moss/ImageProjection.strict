@@ -1,7 +1,7 @@
 has loras Text
 constant Rows = Safetensors("tinymodels/tinymoss.safetensors", 32, "layers.0.proj.")
 constant tunedFixture = ImageProjection(ImageTuning.Lora)
-Start(rows Safetensors, name Text) List(Numbers) slow
+Start(rows Safetensors, name Text) List(Numbers) native
 	ImageProjection("").Start(Rows, "o").Length is 0
 	tunedFixture.Start(Rows, "missing").Length is 0
 	tunedFixture.Start(ImageTuning.Fours.rows, "o").Length is 0

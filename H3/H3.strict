@@ -117,7 +117,7 @@ Run(hidden Numbers, curves Numbers, starts Numbers, rotation Numbers, layout Vid
 		block = at < blocks.Length then blocks(at) else VideoBlock.Loaded(source, blocksKey + at + ".", tuning)
 		state = block.Output(state, curves, starts, rotation, Route(layout.routing, at), Leading(layout))
 	state
-Output(latent Numbers, sound Numbers, sigma Number, text Numbers, layout VideoLayout, conditions Numbers, rotation Numbers) Numbers slow
+Output(latent Numbers, sound Numbers, sigma Number, text Numbers, layout VideoLayout, conditions Numbers, rotation Numbers) Numbers native
 	Forward(100).IsNearlyEqual(-2.90625, 0.05)
 	Forward(818).IsNearlyEqual(0.773438, 0.05)
 	keyed(100).IsNearlyEqual(-3.046875, 0.05)

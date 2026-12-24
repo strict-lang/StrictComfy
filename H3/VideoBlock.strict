@@ -32,7 +32,7 @@ Loaded(model Safetensors, prefix Text, loras = "") VideoBlock slow
 	reduced = Merge(rows, fcOut, loras, prefix, expanded(0))
 	curved = Curve(model, prefix, loras)
 	VideoBlock(first, second, query, key, qkv(1), projected(1), expanded(1), reduced, curved, Deltas(rows, loras, prefix))
-Deltas(rows Safetensors, loras Text, prefix Text) List(ImageLora) slow
+Deltas(rows Safetensors, loras Text, prefix Text) List(ImageLora) native
 	tuned.deltas.Length is 0
 	VideoBlock.Loaded(dump, "token_refiner.blocks.0.", LoraFiles.Half.loras).deltas.Length is 4
 	rows.Entry("attn.qkv_proj.comfy_quant") is "" then LoraFiles(loras).Tuning(prefix) else List(ImageLora)

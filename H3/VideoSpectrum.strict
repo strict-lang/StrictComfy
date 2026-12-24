@@ -15,7 +15,7 @@ constant recalled = started.Remembered(0.8, started.output * 3)
 constant held = VideoSpectrum.started.Advanced(H3.Tiny, Video, Audio, 0.75, H3.Prompt, VideoLayout.Tiny, List(Number), H3.Turned, 1)
 constant previewed = VideoSpectrum(8, SpectralFit.Line, output = (2, 4)).Step(Solver(0, Euler(8, 5).Sigmas, (1, 2)), 6, VideoJob(Safetensors("tinymodels/h3preview.safetensors")))
 constant videoKey = "video"
-IsActual(step Number) Boolean slow
+IsActual(step Number) Boolean native
 	Tiny.IsActual(0)
 	Tiny.IsActual(1)
 	started.IsActual(1) is false
@@ -35,7 +35,7 @@ Coord(sigma Number, layout VideoLayout) Number
 	Tiny.Coord(1, VideoLayout.Tiny) is -1
 	Tiny.Coord(0, VideoLayout.Tiny) is 1
 	1 - 2 * layout.Unshift(sigma)
-Advanced(h3 H3, latent Numbers, sound Numbers, sigma Number, text Numbers, layout VideoLayout, conditions Numbers, rotation Numbers, step Number) VideoSpectrum slow
+Advanced(h3 H3, latent Numbers, sound Numbers, sigma Number, text Numbers, layout VideoLayout, conditions Numbers, rotation Numbers, step Number) VideoSpectrum native
 	Tensors.RelativeError(started.output, H3.Forward) < 0.005
 	started.coords.Length is 1
 	held.forecasts is 1
