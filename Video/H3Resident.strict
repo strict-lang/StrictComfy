@@ -23,8 +23,6 @@ Encoding(files H3Files) H3Resident slow
 	Encoded.Encoding(Files).encoderFile is Encoded.encoderFile
 	if files.Encoder is encoderFile and encoders.Length is 1
 		return value
-	if isCrowded
-		GpuMemory.Trim
 	cleared = H3Caches(caches, visions = List(QwenVision))
 	H3Resident(value, encoders = List(Qwen3) + Encoder(files), encoderFile = files.Encoder, caches = cleared)
 Visioning(files H3Files) H3Resident slow
@@ -48,8 +46,7 @@ Encoder(files H3Files) Qwen3 slow
 	before = Process.Elapsed
 	logger.Log("Loading text encoder " + ModelFiles("").Describe(files.Encoder) + " from disk into memory")
 	encoder = H3Encoder(files).Loaded
-	staying = isCrowded then "" else ", it stays loaded for the next runs"
-	logger.Log("Text encoder loaded in " + (Process.Elapsed - before).Round(1) + " s" + staying)
+	logger.Log("Text encoder loaded in " + (Process.Elapsed - before).Round(1) + " s, it stays loaded for the next runs")
 	encoder
 Tokenizing(files H3Files) H3Resident slow
 	H3Resident(tokenizers = List(Gpt2Tokens) + H3Encoder.Spelled).Tokenizing(Files).tokenizers.Length is 1
@@ -61,6 +58,8 @@ Sampling(checkpoint Text, loras Text) H3Resident slow
 	if Key(checkpoint, loras) is model and samplers.Length is 1
 		return value
 	GpuMemory.Trim
+	if encoders.Length is 0
+		Process.Collect
 	h3 = H3Sampling.Load(checkpoint, loras)
 	refiner = H3Refiner.Loaded(checkpoint, loras)
 	H3Resident(value, samplers = List(H3) + h3, refiners = List(H3Refiner) + refiner, model = Key(checkpoint, loras))
@@ -79,16 +78,16 @@ Trimmed(checkpoint Text, loras Text, isTight Boolean) H3Resident
 Missing(files H3Files) Number slow
 	none.Missing(whole.options.files) > Encoded.Missing(whole.options.files)
 	encoder = encoders.Length is 1 then 0 else EncoderRoom(files)
-	sampler = samplers.Length is 1 then 0 else File(files.Checkpoint).Length
+	sampler = samplers.Length is 1 then 0 else File(files.Checkpoint).Length * Backend.LoadedGrowth
 	encoder + sampler + (decodings.Length is 1 then 0 else File(files.Decoder).Length + File(files.Sound).Length)
 EncoderRoom(files H3Files) Number slow
-	none.EncoderRoom(whole.options.files) is File(whole.options.files.Encoder).Length
-	File(files.Encoder).Length
+	none.EncoderRoom(whole.options.files) is File(whole.options.files.Encoder).Length * Backend.LoadedGrowth
+	File(files.Encoder).Length * Backend.LoadedGrowth
 Crowded(batch H3Batch) H3Resident slow
-	sampled.Crowded(whole).isCrowded is false
+	sampled.Crowded(whole).isCrowded is false or GpuMemory.HostAvailable < 2 * Backend.KeptFree
 	options = batch.options
 	needed = H3Inputs(options).Problem is "" then Missing(options.files) else 0
-	if Backend.IsCrowded(needed, GpuMemory.HostAvailable, GpuMemory.HostTotal) is false
+	if Backend.IsCrowded(needed + Backend.KeptFree, GpuMemory.HostAvailable, 0) is false
 		return H3Resident(value, plans = List(H3Plan), isCrowded = false)
 	ready = PictureEncoded(options).Previewing(options.preview, options.files.models)
 	plan = ready.Batch(batch).Planned

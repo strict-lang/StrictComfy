@@ -35,6 +35,8 @@ Context(kept H3Resident, plan H3Plan) H3Resident slow
 	if missing.Length is 0
 		logger.Log("Using cached prompt conditioning")
 		return kept
+	kept.isCrowded then Separate(kept, plan, missing) else Share(kept, plan, missing)
+Share(kept H3Resident, plan H3Plan, missing Numbers) H3Resident slow
 	Reading(kept)
 	encoding = kept.Encoding(batch.options.files).Tokenizing(batch.options.files).Visioning(batch.options.files)
 	if Encode(encoding, plan, missing) is not missing.Length
@@ -44,10 +46,16 @@ Context(kept H3Resident, plan H3Plan) H3Resident slow
 		GpuMemory.Evict
 	GpuMemory.Trim
 	tight then encoding.Unencoded else encoding
+Separate(kept H3Resident, plan H3Plan, missing Numbers) H3Resident slow
+	inputs = H3Inputs(batch.options)
+	Process.Collect
+	images = inputs.Pick(plan.images, missing)
+	code = plan.batch.Encode(inputs.Pick(plan.prompts, missing), images, inputs.Pick(plan.paths, missing))
+	code is 0 then kept else Error("TextEncoderFailed")
 IsTight(kept H3Resident) Boolean slow
 	loaded = kept.IsSampling(batch.options.Checkpoint, H3Turbo(batch.options).Loras)
-	room = (loaded then 0 else File(batch.options.Checkpoint).Length) + H3.HostReserve
-	kept.isCrowded or GpuMemory.HostAvailable < room
+	room = (loaded then 0 else File(batch.options.Checkpoint).Length * Backend.LoadedGrowth) + Backend.KeptFree
+	GpuMemory.HostAvailable < room
 Reading(kept H3Resident) slow
 	if kept.IsSampling(batch.options.Checkpoint, H3Turbo(batch.options).Loras) is false
 		batch.Prefetch(List(Text) + batch.options.Checkpoint + batch.LoraPaths, "H3 and its LoRAs")

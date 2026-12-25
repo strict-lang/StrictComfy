@@ -14,6 +14,17 @@ Complete(kept H3ImageResident) H3ImageResident slow
 	seeds = batch.Seeds(options.Seed, options.count)
 	measured = H3ImageServed(H3ImageJob(options, options.Original), arguments)
 	measured.Prompt(kept, seeds, batch.Prompts(List(Text) + options.Prompted, seeds), started)
+Fit(kept H3ImageResident) H3ImageResident native
+	tiny.Fit(H3ImageResident.None).models.Length is 0
+	tiny.Fit(H3ImageResident.Sampled).models.Length is 1
+	options = image.options
+	if kept.models.Length is 0 or options.Problem is not "" or image.Missing is not ""
+		return kept
+	batch = PromptBatch(imageKey)
+	measured = H3ImageJob(options, options.Original)
+	prompts = batch.Prompts(List(Text) + options.Prompted, batch.Seeds(options.Seed, options.count))
+	isNew = H3Artifacts.Sample.Missing(measured.Cache(prompts)).Length > 0
+	isNew and kept.IsSeparate(options) then kept.Unsampled else kept
 Prompt(kept H3ImageResident, seeds Numbers, prompts Texts, started Number) H3ImageResident slow
 	options = image.options
 	paths = image.Cache(prompts)
@@ -28,7 +39,8 @@ Encode(kept H3ImageResident, prompts Texts, paths Texts) H3ImageResident slow
 	if missing.Length is 0
 		logger.Log("Using cached prompt conditioning")
 		return kept
-	if kept.isKept is false
+	if kept.IsSeparate(image.options)
+		Process.Collect
 		return image.Contexts(prompts, paths, arguments) is not Error then kept else Error("TextEncoderFailed")
 	Directory.Create(H3Artifacts.Sample.Root + "/artifacts")
 	Directory.Create(H3Artifacts.Sample.Root + H3ImageJob.Folder)

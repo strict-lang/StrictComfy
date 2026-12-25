@@ -44,21 +44,34 @@ Check(given Texts, plain Texts, parsed H3ImageOptions) Number slow
 	forwarded >= 0 then forwarded else served.Complete(H3ImageResident).code
 Served Number slow
 	server = backend.Opened
-	server is Error then Backend.Failed else Listen(server)
-Listen(server Number) Number slow
-	built = CommandWords.Built
+	if server is Error
+		return Backend.Failed
+	Listen(server, CommandWords.Built)
+	backend.resident.Close(server)
+	Backend.Clean
+Listen(server Number, built Number) slow
 	mutable kept = H3ImageResident(true)
 	mutable last = Process.Elapsed
 	for as long as kept.code is not Backend.Stopped and backend.IsWanted(Process.Elapsed - last, built)
 		socket = backend.resident.Accept(server, built, Resident.WakeSeconds)
-		kept = socket is not Error then Reply(socket, kept) else kept
+		request = socket is not Error then backend.resident.ReadRequest(socket) else ""
+		kept = socket is not Error then Fit(request, kept) else kept
+		kept = socket is not Error then Reply(socket, request, kept) else kept
 		last = socket is not Error then Process.Elapsed else last
 		kept = backend.IsUnpressed(socket is not Error) then kept else H3ImageResident(kept, code = Backend.Stopped)
-	backend.resident.Close(server)
-	Backend.Clean
-Reply(socket Number, kept H3ImageResident) H3ImageResident slow
+Fit(request Text, kept H3ImageResident) H3ImageResident slow
+	Sample.Fit("broken", H3ImageResident).models.Length is 0
 	resident = backend.resident
-	request = resident.ReadRequest(socket)
+	arguments = resident.Arguments(request)
+	if resident.IsCurrent(request) is false or arguments is (Resident.Stopping)
+		return kept
+	home = Directory.Current
+	Directory.Change(resident.Folder(request))
+	fitted = H3ImageServed(H3ImageJob(H3ImageOptions.Parsed(arguments)), arguments).Fit(kept)
+	backend.Restore(resident.Folder(request) is not home, home)
+	fitted is Error then kept else fitted
+Reply(socket Number, request Text, kept H3ImageResident) H3ImageResident slow
+	resident = backend.resident
 	isStopping = resident.Arguments(request) is (Resident.Stopping)
 	isRunning = resident.IsCurrent(request) and isStopping is false
 	skipped = H3ImageResident(kept, code = isStopping then Backend.Stopped else -1)

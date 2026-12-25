@@ -37,3 +37,15 @@ Same card. Other programs used 10 to 70 % of the processor, so loading times var
 | MossImage | resident, new prompt, total | not measured | `1.30 s` |
 | H3Image | `1024x1024`, warm image, sampling | `0.58 s` | `0.58 s` |
 | H3Video | `480x832`, `fast`, 124 frames, no image, sampling, program of `4692d4db` and today's one after the other | `10.7 - 11.1 s` | `10.8 s` |
+
+### H3 Video memory, 25 December 2026 (Strict `4c2c072f`)
+
+`480x832`, `fast`, 124 frames, start image, 128 GB RAM, RTX 4090. RAM is what the program and its text encoder process really hold, without the driver's mirror of the card's memory. The card held at most 22.3 GB.
+
+| Case | RAM before | RAM now | Time now |
+| --- | --- | --- | --- |
+| New prompt, cold start | up to `57 GB` | `27.7 GB` | not measured, the machine stood still for 44 s |
+| Known prompt, cold start | `27.7 GB` | `27.8 GB` | `29.9 s` total, `12.7 s` sampling |
+| New prompt with H3 loaded, 35 GB free | ended by a watcher script at `37.5 GB`, still loading | `28.7 GB` | `42.1 s` total, `12.7 s` sampling |
+
+In the last case H3 and the text encoder are loaded one after the other. With more free RAM both stay loaded, together about 45 GB (estimate).

@@ -21,6 +21,8 @@ constant Local = "--local"
 constant Serving = "serve"
 constant keepsModels = " backend, it keeps the models loaded for the next runs (--local runs without it)"
 constant EncoderGrowth = 1.6
+constant LoadedGrowth = 1.12
+constant KeptFree = 21474836480
 constant Gibibyte = 1073741824
 constant Mebibyte = 1048576
 constant Nowhere = "artifacts/h3test/obj/MissingCoordinator"
@@ -57,7 +59,7 @@ Dispatch(arguments Texts) Number slow
 		code = code is -1 and (index is 0 or Port is not 0) then Attempt(arguments) else code
 	code is -1 and Port is not 0 then Cleared else code
 Attempt(arguments Texts) Number slow
-	isRunning = File(resident.root + Resident.Stamp).Exists
+	isRunning = Poll(Process.Elapsed - checkSeconds).First is not gone and File(resident.root + Resident.Stamp).Exists
 	if isRunning is false and IsCrowded(0, GpuMemory.HostAvailable, GpuMemory.HostTotal)
 		return unserved
 	forwarding = Forwarding(resident.root)
@@ -85,6 +87,8 @@ Wait(seconds Number) Number slow
 	polled(0)
 Poll(checked Number) Numbers slow
 	Sample.Poll(0) is (0, 0)
+	Directory.Create("obj/stampgone/obj") is not Error and File(goneFile).Write("0") is not Error
+	vanishing.Poll(-checkSeconds).First is gone and File(goneFile).Exists is false
 	port = Port
 	isDue = port < 0 and Process.Elapsed - checked >= checkSeconds
 	nextCheck = isDue then Process.Elapsed else checked

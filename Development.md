@@ -75,7 +75,7 @@ StrictGen.exe
 
 ### Backends and memory
 
-MossImage, H3Video and H3Image start a backend in the background the first time. It keeps the text encoder, the model and the decoders loaded, so the next run skips loading them, and it keeps prompts it has already encoded. The backend holds its RAM and VRAM between runs and ends after 15 minutes without a run or when RAM runs low; on a machine with too little RAM to keep everything, runs load the models themselves. `--local` runs without the backend, `MossImage.exe stop`, `H3Video.exe stop` and `H3Image.exe stop` end it.
+MossImage, H3Video and H3Image start a backend in the background the first time. It keeps the text encoder, the model and the decoders loaded, so the next run skips loading them, and it keeps prompts it has already encoded. The backend holds its RAM and VRAM between runs and ends after 15 minutes without a run or when RAM runs low; on a machine with too little RAM to keep everything, runs load the models themselves. H3Video and H3Image keep the text encoder next to the H3 model only if 20 GB of RAM stay free with both loaded (`Backend.KeptFree`). Otherwise a new prompt frees H3, encodes in a process of its own and loads H3 again. `--local` runs without the backend, `MossImage.exe stop`, `H3Video.exe stop` and `H3Image.exe stop` end it.
 
 Before loading models, each program checks that the RAM and VRAM it needs are free (at most half the RAM and three quarters of the VRAM of the machine). If the machine has them but other programs hold them, the run stops right away and lists those programs, our own backends with the command that frees them. `--force` (or `STRICT_FORCE=1`) runs anyway, which is very slow or fails while the others hold the memory.
 

@@ -4,19 +4,21 @@ Root Text
 	H3Artifacts(H3Options.Parsed(List(Text))).Folder
 Served Number slow
 	server = backend.Opened
-	server is Error then Backend.Failed else Listen(server)
-Listen(server Number) Number slow
-	built = CommandWords.Built
+	if server is Error
+		return Backend.Failed
+	Listen(server, CommandWords.Built)
+	backend.resident.Close(server)
+	Backend.Clean
+Listen(server Number, built Number) slow
 	mutable kept = H3Resident
 	mutable last = Process.Elapsed
 	for as long as kept.code is not Backend.Stopped and backend.IsWanted(Process.Elapsed - last, built)
 		socket = backend.resident.Accept(server, built, Resident.WakeSeconds)
 		request = socket is not Error then backend.resident.ReadRequest(socket) else ""
-		kept = socket is not Error then Reply(socket, request, Trim(socket, request, kept)) else kept
+		kept = socket is not Error then Trim(socket, request, kept) else kept
+		kept = socket is not Error then Reply(socket, request, kept) else kept
 		last = socket is not Error then Process.Elapsed else last
 		kept = backend.IsUnpressed(socket is not Error) then kept else H3Resident(kept, code = Backend.Stopped)
-	backend.resident.Close(server)
-	Backend.Clean
 Trim(socket Number, request Text, kept H3Resident) H3Resident slow
 	resident = backend.resident
 	arguments = resident.Arguments(request)
@@ -36,7 +38,7 @@ Fail(problem Text, kept H3Resident) H3Resident
 	H3Resident(kept, code = 2)
 Prepare(arguments Texts, kept H3Resident) H3Resident slow
 	batch = H3Batch(H3Options.Parsed(arguments)).Expanded(arguments)
-	full = backend.IsCrowded(0, GpuMemory.HostAvailable, GpuMemory.HostTotal)
+	full = backend.IsCrowded(Backend.KeptFree, GpuMemory.HostAvailable, 0)
 	kept.Trimmed(batch.options.Checkpoint, H3Turbo(batch.options).Loras, full).Crowded(batch)
 Reply(socket Number, request Text, kept H3Resident) H3Resident slow
 	resident = backend.resident
