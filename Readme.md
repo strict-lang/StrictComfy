@@ -12,7 +12,20 @@ Find all three nodes under `sampling/strict` in ComfyUI.
 - Windows or Linux, 64 bit
 - An NVIDIA GPU, RTX 20 series or newer, with a current driver
 - ComfyUI with the models of its Moss and MiniMax H3 templates
-- Memory for H3: fastest with 32 GB of VRAM, fast with 24 GB of VRAM plus 30 GB of RAM. With less VRAM it still runs, clearly slower, and may need more RAM (40-50 GB) to swap; a 10 GB RTX 3080 works. int4 or GGUF models run on really low VRAM cards, but much slower and at lower quality. Moss needs much less.
+- Memory for H3: fastest with 32 GB of VRAM, fast with 24 GB of VRAM plus 30 GB of RAM. With less VRAM it still runs, clearly slower, and may need more RAM (40-50 GB) to swap; a 10 GB RTX 3080 works. int4 or GGUF models run on really low VRAM cards, but much slower and at lower quality. See the measured memory below.
+
+### Measured memory
+
+What each program really held on an RTX 4090 with 128 GB of RAM (Strict `4c2c072f`, December 2026). The card's own memory comes on top. Windows and other programs need their share too.
+
+| Program | Run | RAM | VRAM |
+|---|---|---|---|
+| MossImage | `704x1280`, `--local` | 9 GB | 11 GB |
+| MossImage | `704x1280`, backend that stays loaded | 23 GB | 20 GB |
+| H3Image | `1024x1024`, new prompts | 25 GB | 22 GB |
+| H3Video | `480x832`, 124 frames, new prompts | 29 GB | 22 GB |
+
+With about 75 GB of free RAM or more, H3Image and H3Video keep the text encoder loaded too and hold about 45 GB or more. New prompts then start faster. They always aim to leave 20 GB free. Smaller cards were not measured, they swap more to RAM.
 
 ## Install
 

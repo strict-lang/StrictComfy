@@ -81,8 +81,8 @@ Missing(files H3Files) Number slow
 	sampler = samplers.Length is 1 then 0 else File(files.Checkpoint).Length * Backend.LoadedGrowth
 	encoder + sampler + (decodings.Length is 1 then 0 else File(files.Decoder).Length + File(files.Sound).Length)
 EncoderRoom(files H3Files) Number slow
-	none.EncoderRoom(whole.options.files) is File(whole.options.files.Encoder).Length * Backend.LoadedGrowth
-	File(files.Encoder).Length * Backend.LoadedGrowth
+	none.EncoderRoom(whole.options.files) is File(whole.options.files.Encoder).Length * Backend.EncoderKept
+	File(files.Encoder).Length * Backend.EncoderKept
 Crowded(batch H3Batch) H3Resident slow
 	sampled.Crowded(whole).isCrowded is false or GpuMemory.HostAvailable < 2 * Backend.KeptFree
 	options = batch.options

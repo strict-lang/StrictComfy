@@ -17,7 +17,7 @@ constant None = H3ImageResident
 constant kept = H3ImageResident(true)
 constant Sampled = kept.Sampling(tiny)
 constant Encoded = kept.Encoding(tinyFiles)
-constant crowded = Backend.IsCrowded(File(tiny.Checkpoint).Length + Backend.KeptFree, GpuMemory.HostAvailable, 0)
+constant crowded = Backend.IsCrowded(File(tiny.Checkpoint).Length * Backend.LoadedGrowth + Backend.KeptFree, GpuMemory.HostAvailable, 0)
 constant fromDiskIntoMemory = " from disk into memory"
 Sampling(options H3ImageOptions) H3ImageResident slow
 	Sampled.models.Length is 1 and Sampled.refiners.Length is 1
@@ -89,7 +89,7 @@ Trimmed(options H3ImageOptions) H3ImageResident native
 	H3ImageResident(Encoded, isKept = false).Trimmed(tiny).encoders.Length is 0
 	Fit(options)
 	needed = models.Length is 1 then 0 else File(options.Checkpoint).Length
-	isCrowded = Backend.IsCrowded(needed + Backend.KeptFree, GpuMemory.HostAvailable, 0)
+	isCrowded = Backend.IsCrowded(needed * Backend.LoadedGrowth + Backend.KeptFree, GpuMemory.HostAvailable, 0)
 	if encoders.Length is 0 or isKept and isCrowded is false
 		return value
 	logger.Log(isKept then "Freeing the text encoder, little memory is left, it loads again for a new prompt" else freeing)
@@ -103,8 +103,9 @@ IsSeparate(options H3ImageOptions) Boolean slow
 	None.IsSeparate(tiny)
 	Encoded.IsSeparate(tiny) is false
 	encoder = encoders.Length is 1 then 0 else File(options.Files.Encoder).Length
-	needed = encoder + (models.Length is 1 then 0 else File(options.Checkpoint).Length)
-	isFull = Backend.IsCrowded(needed * Backend.LoadedGrowth + Backend.KeptFree, GpuMemory.HostAvailable, 0)
+	sampler = models.Length is 1 then 0 else File(options.Checkpoint).Length
+	needed = encoder * Backend.EncoderKept + sampler * Backend.LoadedGrowth + Backend.KeptFree
+	isFull = Backend.IsCrowded(needed, GpuMemory.HostAvailable, 0)
 	isKept is false or encoder > 0 and isFull
 Fit(options H3ImageOptions) native
 	Encoded.Fit(tiny) is not Error

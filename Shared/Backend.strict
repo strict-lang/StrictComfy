@@ -22,6 +22,7 @@ constant Serving = "serve"
 constant keepsModels = " backend, it keeps the models loaded for the next runs (--local runs without it)"
 constant EncoderGrowth = 1.6
 constant LoadedGrowth = 1.12
+constant EncoderKept = 1.9
 constant KeptFree = 21474836480
 constant Gibibyte = 1073741824
 constant Mebibyte = 1048576

@@ -48,4 +48,8 @@ Same card. Other programs used 10 to 70 % of the processor, so loading times var
 | Known prompt, cold start | `27.7 GB` | `27.8 GB` | `29.9 s` total, `12.7 s` sampling |
 | New prompt with H3 loaded, 35 GB free | ended by a watcher script at `37.5 GB`, still loading | `28.7 GB` | `42.1 s` total, `12.7 s` sampling |
 
-In the last case H3 and the text encoder are loaded one after the other. With more free RAM both stay loaded, together about 45 GB (estimate).
+In the last case H3 and the text encoder are loaded one after the other. With about 75 GB of free RAM or more both stay loaded.
+
+H3 Image, `1024x1024`, two pictures per run, 64 GB free at the start: `25.4 GB` for new prompts. With both models kept it was `44.8 GB` when a watcher script ended it. A new prompt takes `36.4 s` from a cold start and `32.3 s` with H3 loaded, a known prompt `2.35 s`.
+
+H3 Video with a start image, known prompt, `--local`, program of `4692d4db` and today's in turn, two videos each: sampling `12.4 - 12.9 s` before, `12.7 - 13.1 s` now.
