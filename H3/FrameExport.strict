@@ -45,8 +45,9 @@ Scale(bytes Numbers) Numbers
 		value / Byte.Max
 Bytes(frames Numbers) Bytes
 	FrameExport.Bytes((0, 0.5, 1))(1) is Byte(128)
+	FrameExport.Bytes((-0.5, -0.01, 0, 1, 1.01, 2)) is (0, 0, 0, 255, 255, 255)
 	for frames
-		(value * Byte.Max + 0.5).Floor
+		(value.Clamp(0, 1) * Byte.Max + 0.5).Floor
 Arguments(size Numbers, output Text) Text
 	FrameExport.Arguments((4, 6), "a b.mp4").StartsWith("-y -loglevel error -f rawvideo -pix_fmt rgb24 -s 6x4")
 	FrameExport.Arguments((4, 6), "a b.mp4").EndsWith(" -i \"a b.mp4.wav\"" + Encoding + "\"a b.mp4\"")
