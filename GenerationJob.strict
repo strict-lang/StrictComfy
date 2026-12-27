@@ -34,7 +34,8 @@ Remote(at Number, endpoint Text, id Number) GenerationJob
 	GenerationJob(value, current = at, remote = endpoint, remoteId = id)
 Logged Texts slow
 	GenerationJob.Logged.Length is 0
-	rows = current >= 0 and log is not "" and File(log).Exists then File(log).ReadLines else List(Text)
+	GenerationJob(GenerationJob.Local(1), log = "artifacts/NoJob.log").Logged.Length is 0
+	rows = current >= 0 and log is not "" then HostMetrics.Lines(log) else List(Text)
 	rows.Length > 0 and rows.Last.Trim is "" then rows.Slice(0, rows.Length - 1) else rows
 Timed(rows Texts) GenerationJob
 	GenerationJob.Local(1).Timed(("a", "b")).times.Length is 2

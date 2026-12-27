@@ -3,7 +3,12 @@ constant unread = 0
 constant windows = "Windows"
 Rows Texts slow
 	HostMetrics.Rows.Length >= 0
-	File(measured).Exists then File(measured).ReadLines else List(Text)
+	Lines(measured)
+Lines(path Text) Texts slow
+	HostMetrics.Lines("artifacts/NoMetrics.txt").Length is 0
+	HostMetrics.Lines("HostMetrics.strict").Length > 1
+	read = File(path).ReadLines
+	read is Error then List(Text) else read
 Name Text slow
 	HostMetrics.Name is not Error
 	rows = Rows

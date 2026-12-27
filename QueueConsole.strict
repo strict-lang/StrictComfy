@@ -88,7 +88,7 @@ Backend(mode Text) Text slow
 	at = backends.Index(program)
 	folder = Path(Process.Current.executable.Replace("\\", "/")).PathOnly.text
 	file = folder + "/artifacts/" + (at >= 0 then backends(at + 1) else "none") + "/obj/server.log"
-	said = Said(File(file).Exists then File(file).ReadLines else List(Text))
+	said = Said(HostMetrics.Lines(file))
 	said is "" then "" else ", the " + program + " backend says: " + said
 Said(rows Texts) Text
 	Sample.Said(("Step 1", "  ", "")) is "Step 1"

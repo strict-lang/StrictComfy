@@ -85,10 +85,10 @@ Reply(client Number, kind Text, body Text) slow
 	payload = Encode(body)
 	Send(client, Encode(okHeader + kind + lengthHeader + payload.Length + open) + payload)
 SendFile(client Number, path Text) slow
-	if path is "" or File(path).Exists is false
+	payload = path is "" then Error("FileNotFound: " + path) else File(path).ReadBytes
+	if payload is Error
 		Reply(client, "text/plain", "missing")
 		return
-	payload = File(path).ReadBytes
 	changing = path.IndexOf("StrictGenStep") >= 0 or path.StartsWith(DashboardHttp.Inputs)
 	cache = changing then "no-store" else "public, max-age=86400"
 	length = lengthHeader + payload.Length + "\r\nConnection: close\r\nCache-Control: " + cache + headerEnd

@@ -1,0 +1,10 @@
+has root Text
+constant folder = "obj/stampheld"
+constant Held = ServerStamp(folder)
+IsHeld(port Number) Boolean slow
+	Directory.Create("obj/stampheld/obj") is not Error and File(folder + Resident.Stamp).Write("4242\n0") is not Error
+	ServerStamp.Held.IsHeld(4242) and ServerStamp.Held.IsHeld(4243) is false
+	File(folder + Resident.Stamp).Delete is not Error and ServerStamp.Held.IsHeld(4242) is false
+	stamp = File(root + Resident.Stamp)
+	read = stamp.ReadLines
+	read is Error then stamp.Exists else read.First is port to Text

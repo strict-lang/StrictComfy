@@ -41,7 +41,7 @@ Listen(server Number) Number slow
 	built = CommandWords.Built
 	mutable kept = ImageResident(true)
 	mutable last = Process.Elapsed
-	for as long as kept.code is not Backend.Stopped and backend.IsWanted(Process.Elapsed - last, built)
+	for as long as kept.code is not Backend.Stopped and backend.IsWanted(Process.Elapsed - last, built, server)
 		socket = backend.resident.Accept(server, built, Resident.WakeSeconds)
 		kept = socket is not Error then Reply(socket, kept) else kept
 		last = socket is not Error then Process.Elapsed else last

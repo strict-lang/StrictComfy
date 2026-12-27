@@ -39,10 +39,10 @@ Run(arguments Texts) Number slow
 	port = Port(arguments)
 	if "stop" is in arguments
 		return IsStopped(port) then 0 else 1
-	if port < 1 or port > highest
-		logger.Log(portLabel + port + " is not a port number, start with --port and a number from 1 to 65535")
-		return 1
-	Serve(port) is Error then 1 else 0
+	served = port < 1 or port > highest then Error("InvalidPort: " + port + ", use 1 to 65535") else Serve(port)
+	if served is Error
+		logger.Log("StrictGen ends here, " + served)
+	served is Error then 1 else 0
 IsStopped(port Number) Boolean slow
 	logger.Log("Stopping StrictGen on port " + port + " and the MossImage, H3Video and H3Image backends")
 	answer = RemoteGeneration.Post("127.0.0.1", port, quitRoute, "")
@@ -166,8 +166,8 @@ Store(name Text, bytes Numbers) Text slow
 	path
 Page Text slow
 	StrictGen.Page.IndexOf("<html") >= 0
-	found = Located
-	found is "" then fallback else Text.Combine(File(found).ReadLines, "\n")
+	page = Text.Combine(HostMetrics.Lines(Located), "\n")
+	page is "" then fallback else page
 Located Text slow
 	StrictGen.Located.EndsWith("StrictGen.shell.html")
 	beside = Path(Process.Current.executable.Replace("\\", "/")).PathOnly.text

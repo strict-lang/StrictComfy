@@ -12,7 +12,7 @@ Served Number slow
 Listen(server Number, built Number) slow
 	mutable kept = H3Resident
 	mutable last = Process.Elapsed
-	for as long as kept.code is not Backend.Stopped and backend.IsWanted(Process.Elapsed - last, built)
+	for as long as kept.code is not Backend.Stopped and backend.IsWanted(Process.Elapsed - last, built, server)
 		socket = backend.resident.Accept(server, built, Resident.WakeSeconds)
 		request = socket is not Error then backend.resident.ReadRequest(socket) else ""
 		kept = socket is not Error then Trim(socket, request, kept) else kept

@@ -14,6 +14,7 @@ has job = GenerationJob
 has finished = 0
 has halted = false
 constant Empty = GenerationQueue
+constant unread = GenerationQueue(Empty, job = GenerationJob(GenerationJob.Local(0), log = "GenerationQueue.strict"))
 constant one = Empty.Added("image", ("--width", "32"), "fox", "body", "local")
 constant running = GenerationQueue(one, job = GenerationJob.Local(0))
 constant Two = one.Added("video", ("--length", "24"), "owl")
@@ -93,7 +94,7 @@ Polled GenerationQueue slow
 	if job.remote is not ""
 		return Remote
 	rows = job.Logged
-	if job.done is "" or File(job.done).Exists is false
+	if job.done is "" or File(job.done).Exists is false or IsUnread(rows)
 		return GenerationQueue(value, job = job.Timed(rows))
 	paths = job.Existing(job.Find(rows))
 	timed = Text.Combine(job.Timed(rows).Stamp(rows), "\n")
@@ -101,6 +102,10 @@ Polled GenerationQueue slow
 		File(value).Delete
 	reason = QueueConsole.Failure(rows)
 	Finished(paths, paths.Length is 0 then reason else lines(job.current), job.Prompts(rows), timed)
+IsUnread(rows Texts) Boolean slow
+	unread.IsUnread(List(Text)) and unread.IsUnread(List(Text) + "a") is false
+	Empty.IsUnread(List(Text)) is false
+	rows.Length is 0 and File(job.log).Exists and File(job.log).Length > 0
 Remote GenerationQueue slow
 	answer = RemoteGeneration.Ask(job.remote, job.remoteId)
 	kind = answer.Split("\t").First
