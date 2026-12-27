@@ -1,0 +1,10 @@
+has reason Text
+constant noRoom = ("Error: GpuMemoryFull", "Error: GpuBusy")
+IsEmptied Boolean slow
+	FullCard("Error: GpuMemoryFull: a GPU loop needs 54 MB").IsEmptied and FullCard("Error: GpuBusy: 9 MB").IsEmptied
+	FullCard("Error: FileNotFound: a").IsEmptied is false and FullCard("GpuBusy").IsEmptied is false
+	isFull = reason.StartsWith(noRoom(0)) or reason.StartsWith(noRoom(1))
+	if isFull
+		logger.Log(reason.Lines.First + "\nThe graphics card is full, it is emptied and the run starts once again")
+		GpuMemory.Evict
+	isFull

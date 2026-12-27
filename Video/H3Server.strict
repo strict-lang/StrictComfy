@@ -78,7 +78,10 @@ Run(socket Number, request Text, kept H3Resident) H3Resident slow
 	isMoved = folder is not home
 	Socket.Output(socket)
 	arguments = backend.resident.Arguments(request)
-	served = H3Served(H3Batch(H3Options.Parsed(arguments)).Expanded(arguments)).Complete(kept)
+	running = H3Served(H3Batch(H3Options.Parsed(arguments)).Expanded(arguments))
+	first = running.Complete(kept)
+	isFull = first is Error then FullCard(first to Text).IsEmptied else false
+	served = isFull then running.Complete(H3Resident) else first
 	if served is Error
 		logger.Log(served to Text + "\nThe run failed, the next one loads the models again")
 	unpressed = backend.IsUnpressed(true)

@@ -88,7 +88,10 @@ Run(socket Number, request Text, kept H3ImageResident) H3ImageResident slow
 	isMoved = folder is not home
 	Socket.Output(socket)
 	arguments = backend.resident.Arguments(request)
-	served = H3ImageServed(H3ImageJob(H3ImageOptions.Parsed(arguments)), arguments).Complete(kept)
+	running = H3ImageServed(H3ImageJob(H3ImageOptions.Parsed(arguments)), arguments)
+	first = running.Complete(kept)
+	isFull = first is Error then FullCard(first to Text).IsEmptied else false
+	served = isFull then running.Complete(H3ImageResident(true)) else first
 	if served is Error
 		logger.Log(served to Text + "\nThe run failed, the next one loads the models again")
 	unpressed = backend.IsUnpressed(true)

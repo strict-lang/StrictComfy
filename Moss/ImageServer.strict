@@ -69,7 +69,9 @@ Run(socket Number, request Text, kept ImageResident) ImageResident slow
 	arguments = backend.resident.Arguments(request)
 	expanded = ImageBatch(ImageOptions.Parsed(arguments)).Expanded(arguments)
 	problem = expanded is Error then (expanded to Text).Lines.First.Replace(errorKey, "") else ""
-	served = problem is not "" then Fail(problem, kept) else ImageServed(expanded).Complete(kept)
+	first = problem is not "" then Fail(problem, kept) else ImageServed(expanded).Complete(kept)
+	isFull = first is Error then FullCard(first to Text).IsEmptied else false
+	served = isFull then ImageServed(expanded).Complete(ImageResident(true)) else first
 	if served is Error
 		logger.Log(served to Text + "\nThe run failed, the next one loads the models again")
 	unpressed = backend.IsUnpressed(true)
