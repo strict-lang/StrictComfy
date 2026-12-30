@@ -49,13 +49,13 @@ Posted(route Text, body Text) GenerationQueue slow
 		json = Json(body)
 		pin = json.get("placed") to Text is "true" then localKey else json.get("remote") to Text
 		if job.current < 0
-			File(GenerationJob.LastLog).Delete
+			ignore(File(GenerationJob.LastLog).Delete)
 		added = Added(json.get("mode") to Text, JobForm.Arguments(body), JobSummary.Summary(body), body, pin)
 		return GenerationQueue(added, notice = "Run started", aim = pin is localKey then localKey else added.aim)
 	logged = job.current >= 0 then Text.Combine(job.Timed(job.Logged).Stamp(job.Logged), "\n") else ""
 	kept = job.current >= 0 then results.Logged(job.current, logged) else results
-	File(GenerationJob.StepPreview).Delete
-	File(GenerationJob.JobDone).Delete
+	ignore(File(GenerationJob.StepPreview).Delete)
+	ignore(File(GenerationJob.JobDone).Delete)
 	cleared = GenerationQueue(value, results = kept).Cleared
 	GenerationQueue(cleared, notice = route is "/quit" then Quitting else stoppedText)
 Advanced GenerationQueue slow
@@ -94,7 +94,7 @@ Polled GenerationQueue slow
 	paths = job.Existing(job.Find(rows))
 	timed = Text.Combine(job.Timed(rows).Stamp(rows), "\n")
 	for (job.done, job.preview)
-		File(value).Delete
+		ignore(File(value).Delete)
 	reason = QueueConsole.Failure(rows)
 	Finished(paths, paths.Length is 0 then reason else lines(job.current), job.Prompts(rows), timed)
 IsUnread(rows Texts) Boolean slow

@@ -135,7 +135,7 @@ Save(decoding H3Decoding, latent Numbers, output Text, isLast Boolean) slow
 	ClipExtension.Keep(path, latent, shapes, options.Clip, H3Artifacts(options).Folder)
 	if Join(decoded, (shapes(1) * 16, shapes(2) * 16), path) is Error
 		if File(path).Length is 0
-			File(path).Delete
+			ignore(File(path).Delete)
 		return Error("VideoNotWritten")
 	if options.files.Upscale
 		RtxVideo(options).Upscale(path, isLast)

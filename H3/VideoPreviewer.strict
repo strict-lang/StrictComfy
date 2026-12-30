@@ -39,7 +39,7 @@ Save(pixels Numbers, width Number) native
 	part = path + ".part"
 	ImageCodec.SaveJpeg(part, pixels, width, jpegQuality)
 	ignore(File(part).Rename(path))
-	File(part).Delete
+	ignore(File(part).Delete)
 Pick(count Number) Numbers
 	tinyFixture.Pick(2) is (0, 1)
 	tinyFixture.Pick(64).Length is Frames and tinyFixture.Pick(31).Last is 27

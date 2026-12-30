@@ -57,7 +57,7 @@ End slow
 	if File(Stamp).Exists is false
 		return
 	if RemoteGeneration.Post(loopback, port, "/quit", "") is ""
-		File(Stamp).Delete
+		ignore(File(Stamp).Delete)
 Upscale(path Text, isLast Boolean) slow
 	if IsAvailable is false
 		logger.Log(Missing)
@@ -74,7 +74,7 @@ Queue(path Text, isRunning Boolean) Text slow
 	answer = Poll("/upscale", path, "", isRunning then pollSeconds else startSeconds)
 	if answer is not "" or isRunning is false
 		return answer
-	File(Stamp).Delete
+	ignore(File(Stamp).Delete)
 	Queue(path, false)
 Poll(route Text, path Text, pending Text, seconds Number) Text slow
 	tiny.Poll("/result", "a.mp4", "", 0) is ""

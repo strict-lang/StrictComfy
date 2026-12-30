@@ -23,8 +23,8 @@ Save(frames Numbers, waveform Numbers, size Numbers, output Text) slow
 	File(output + ".rgb").Write(Bytes(frames))
 	File(output + ".wav").Write(Wave(waveform))
 	result = Process.RunTool("ffmpeg", Arguments(size, output))
-	File(output + ".rgb").Delete
-	File(output + ".wav").Delete
+	ignore(File(output + ".rgb").Delete)
+	ignore(File(output + ".wav").Delete)
 	if result.exitCode is not 0
 		return Error("FfmpegFailed: " + result.error)
 	logger.Log("Wrote " + output)

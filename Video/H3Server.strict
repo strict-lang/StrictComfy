@@ -58,8 +58,8 @@ Claimed Text slow
 	folder = root + "/obj"
 	if Directory.Exists(folder) is false
 		Directory.Create(folder)
-	if File(backend.resident.Freed).Exists
-		File(backend.resident.Freed).Delete
+	if File(backend.resident.Freed).Delete is Error
+		return Error("FileNotDeleted: " + backend.resident.Freed)
 	File(backend.resident.Freed + ".9").Write("9")
 	Resident.Request(backend.resident.root, List(Text) + "test", "other", "9")
 IsProved Boolean slow

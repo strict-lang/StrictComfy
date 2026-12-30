@@ -89,8 +89,8 @@ Delete(path Text) Text slow
 	if File(path).Exists is false
 		return "missing"
 	for Directory.Files(DashboardHttp.Outputs, Path(path).FileName.text.Split(".").First + ".*")
-		File(DashboardHttp.Outputs + "/" + Path(value).FileName.text).Delete
-	"deleted"
+		ignore(File(DashboardHttp.Outputs + "/" + Path(value).FileName.text).Delete)
+	File(path).Exists then "held" else "deleted"
 FindFiles(kind Text) Texts slow
 	tiny.FindFiles("moss").Length is 0
 	tiny.FindFiles("lora-moss").Length is 0

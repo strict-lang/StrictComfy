@@ -12,7 +12,7 @@ TailRgb(path Text, context Number, width Number, height Number) Numbers slow
 		return Error("FfmpegFailed: " + path)
 	frame = width * height * 3
 	raw = Scale(File(rgb).ReadBytes)
-	File(rgb).Delete
+	ignore(File(rgb).Delete)
 	count = raw.Length / frame
 	last = count > context then raw.Slice((count - context) * frame, context * frame) else raw
 	last.Length < context * frame then Error("ShortVideo: " + context) else last
@@ -22,7 +22,7 @@ TailPcm(path Text, seconds Number) Numbers slow
 	if Process.RunTool(ffmpeg, ClipJoin.ExtractAudio(path, pcm, seconds)).HasFailed
 		return Layer.Zeros(2 * (seconds * FrameExport.SampleRate).Round)
 	waveform = Pcm(File(pcm).ReadBytes)
-	File(pcm).Delete
+	ignore(File(pcm).Delete)
 	waveform
 Append(source Text, video Numbers, waveform Numbers, size Numbers, context Number, output Text) None slow
 	Sample.Append("a.mp4", (1, 2, 3), (1, 2), (1, 1), 22, "b.mp4") is Error("ShortVideo")
@@ -41,7 +41,7 @@ Merge(source Text, video Numbers, audio Numbers, size Numbers, output Text) None
 		return saved
 	join = ClipJoin
 	merged = Process.RunTool(ffmpeg, join.Concat(source, tail, output, size, join.HasAudio(source)))
-	File(tail).Delete
+	ignore(File(tail).Delete)
 	if merged.HasFailed
 		logger.Log("ffmpeg could not join " + source + " and the new frames: " + merged.error.Trim)
 		return Error("FfmpegFailed")
@@ -82,7 +82,7 @@ Render(before Text, path Text, after Text, folder Text, suffix Text) Text slow
 	output = folder + "/" + Path(path).FileName.RemoveExtension.text + suffix
 	Directory.Create(DashboardHttp.Inputs)
 	Directory.Create(folder)
-	File(output).Delete
+	ignore(File(output).Delete)
 	args = "-y -loglevel error " + before + " -i \"" + path + "\" " + after + " \"" + output + "\""
 	Process.RunTool(ffmpeg, args).HasFailed or File(output).Exists is false then path else output
 Probe(path Text) Text slow

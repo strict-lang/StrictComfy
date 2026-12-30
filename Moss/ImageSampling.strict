@@ -94,7 +94,7 @@ ReportProgress(seen StepTimes, step Number, latent Numbers, output Numbers, sigm
 	part = preview + ".part"
 	ImageCodec.SaveJpeg(part, pixels, previewer.Shrunk(2 * width) * 8, ImageBatch.JpegQuality)
 	ignore(File(part).Rename(preview))
-	File(part).Delete
+	ignore(File(part).Delete)
 	done = Process.Elapsed
 	StepTimes(seen, times = seen.times + done, Paused = seen.Paused + done - now)
 IsPreviewing(step Number, took = shown) Boolean
