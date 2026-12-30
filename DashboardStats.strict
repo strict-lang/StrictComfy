@@ -51,10 +51,10 @@ Status(queue GenerationQueue, net PeerDiscovery) Text slow
 	head + machine + ",\"gpuTemp\":" + HostMetrics.Number(3) + Make(queue) + ",\"peers\":" + Peers(net) + "}"
 Make(queue GenerationQueue) Text slow
 	Sample.Make(GenerationQueue.Empty).StartsWith(",\"results\":[],\"captions\":[],\"recent\":[],\"running\":\"\"")
-	made = ",\"results\":" + Codes(queue.results) + ",\"captions\":" + Codes(queue.captions)
+	made = ",\"results\":" + Codes(queue.results.files) + ",\"captions\":" + Codes(queue.results.captions)
 	running = queue.job.current < 0 then "" else queue.lines(queue.job.current)
 	recent = ",\"recent\":" + Codes(Recent(queue)) + ",\"running\":" + running.Code
-	lists = ",\"queued\":" + Codes(Lines(queue, queue.pending)) + ",\"done\":" + Codes(queue.captions)
+	lists = ",\"queued\":" + Codes(Lines(queue, queue.pending)) + ",\"done\":" + Codes(queue.results.captions)
 	activity = ",\"notice\":" + queue.notice.Code + ",\"runs\":" + Runs(queue)
 	made + recent + lists + activity + ",\"examples\":" + Codes(Examples)
 Runs(queue GenerationQueue) Text slow
@@ -69,9 +69,9 @@ Describe(queue GenerationQueue, id Number) Text slow
 	Sample.Describe(queued, 0).StartsWith("{\"id\":1,\"title\":\"fox\"")
 	current = id is queue.job.current
 	waiting = id is in queue.pending
-	kept = queue.logs.Length > id and queue.logs(id) is not "" then queue.logs(id).Split("\n") else List(outer.Text)
+	kept = queue.results.Rows(id)
 	shown = current then queue.job.Stamp(queue.job.Logged) else (waiting then List(outer.Text) else kept)
-	outcome = queue.outcomes.Length > id then queue.outcomes(id) else ""
+	outcome = queue.results.Outcome(id)
 	ended = outcome.StartsWith(errorKey) then errorKey else "done"
 	state = current then "running" else (waiting then "queued" else ended)
 	head = "{\"id\":" + (id + 1) + ",\"title\":" + queue.lines(id).Code + ",\"state\":" + state.Code
@@ -82,7 +82,7 @@ Join(lines Texts) Text
 Position(queue GenerationQueue) Text
 	Sample.Position(GenerationQueue.Empty) is "queue 0 done 0"
 	Sample.Position(GenerationQueue.Empty.Added("image", ("--width", "32"), "Image fox")) is "queue 1 done 0"
-	"queue " + queue.pending.Length + " done " + queue.finished
+	"queue " + queue.pending.Length + " done " + queue.results.finished
 Waiting(queue GenerationQueue) Texts
 	Sample.Waiting(GenerationQueue.Empty).Length is 0
 	Sample.Waiting(GenerationQueue.Empty.Added("image", ("--width", "32"), "Image fox")) is ("Image fox")
@@ -90,7 +90,7 @@ Waiting(queue GenerationQueue) Texts
 	Lines(queue, queue.job.current < 0 then queue.pending else List(Number) + queue.job.current + queue.pending)
 Recent(queue GenerationQueue) Texts
 	Sample.Recent(GenerationQueue.Empty).Length is 0
-	queue.results.Reverse
+	queue.results.files.Reverse
 Lines(queue GenerationQueue, ids Numbers) Texts
 	Sample.Lines(queued, List(Number) + 0) is List(Text) + "fox" and Sample.Lines(queued, List(Number)).Length is 0
 	for ids

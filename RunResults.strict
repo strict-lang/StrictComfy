@@ -1,0 +1,47 @@
+has files Texts
+has captions Texts
+has outcomes Texts
+has logs Texts
+has count = 0
+has finished = 0
+constant Empty = RunResults
+constant two = Empty.Added.Added
+constant told = RunResults(two, outcomes = ("error\tbad", ""), logs = ("0\ta\n1.5\tb", ""))
+constant errorReply = "error\t"
+Added RunResults
+	Empty.Added.outcomes is List(Text) + "" and Empty.Added.logs is List(Text) + ""
+	two.count is 2 and two.finished is 0
+	RunResults(value, outcomes = outcomes + "", logs = logs + "", count = count + 1)
+Logged(at Number, text Text) RunResults
+	two.Logged(1, "0\ta").logs is ("", "0\ta")
+	RunResults(value, logs = Note(logs, at, text))
+Failed(at Number, reason Text) RunResults
+	two.Failed(0, "Stopped").outcomes is ("error\tStopped", "") and two.Failed(0, "Stopped").finished is 1
+	RunResults(value, outcomes = Note(outcomes, at, errorReply + reason), finished = finished + 1)
+Saved(at Number, paths Texts, caption Text, prompts Texts) RunResults
+	two.Saved(1, ("a.png", "b.png"), "c", List(Text) + "p").outcomes is ("", "file\tb.png")
+	two.Saved(1, ("a.png", "b.png"), "c", List(Text) + "p").files is ("a.png", "b.png")
+	two.Saved(1, ("a.png", "b.png"), "c", List(Text) + "p").captions is ("p", "c")
+	two.Saved(1, ("a.png", "b.png"), "c", List(Text) + "p").finished is 1
+	shown = RunResults(value, files = files + paths, captions = Captions(paths, caption, prompts))
+	RunResults(shown, outcomes = Note(outcomes, at, "file\t" + paths.Last), finished = finished + 1)
+Captions(paths Texts, caption Text, prompts Texts) Texts
+	Empty.Captions(("a.png", "b.png"), "c", List(Text) + "p") is ("p", "c")
+	RunResults(Empty, captions = List(Text) + "old").Captions(List(Text) + "a", "c", List(Text)) is ("old", "c")
+	mutable kept = captions
+	for paths
+		kept = kept + (index < prompts.Length then prompts(index) else caption)
+	kept
+Note(entries Texts, at Number, text Text) Texts
+	two.Note(List(Text) + "a", 1, "b") is ("a", "b")
+	two.Note(List(Text), 0, "b") is ("b", "")
+	for Range(0, count)
+		at is index then text else (entries.Length > index then entries(index) else "")
+Outcome(id Number) Text
+	told.Outcome(0) is "error\tbad"
+	told.Outcome(1) is "" and told.Outcome(2) is ""
+	outcomes.Length > id then outcomes(id) else ""
+Rows(id Number) Texts
+	told.Rows(0) is ("0\ta", "1.5\tb")
+	told.Rows(1).Length is 0 and told.Rows(2).Length is 0
+	logs.Length > id and logs(id) is not "" then logs(id).Split("\n") else List(Text)

@@ -4,8 +4,8 @@ constant backends = ("MossImage", "moss", "H3Video", "h3", "H3Image", "h3image")
 constant added = GenerationQueue.Empty.Added("image", ("--width", "32"), "Moss Image fox")
 constant running = GenerationQueue(added, job = GenerationJob.Remote(0, "", -1))
 constant away = GenerationQueue(added, job = GenerationJob.Remote(1, "pc", 4))
-constant filed = GenerationQueue(added, logs = List(Text) + "0\ta\n1.5\tb", outcomes = List(Text) + "file\tout.jpg")
-constant failed = GenerationQueue(added, outcomes = List(Text) + "error\tbad")
+constant filed = GenerationQueue(added, results = RunResults(logs = ("0\ta\n1.5\tb", ""), outcomes = ("file\tout.jpg", "")))
+constant failed = GenerationQueue(added, results = RunResults(outcomes = List(Text) + "error\tbad"))
 constant runLabel = "Run "
 Told(before GenerationQueue, after GenerationQueue) GenerationQueue slow
 	Sample.Told(GenerationQueue.Empty, added).modes.Length is 1
@@ -59,9 +59,9 @@ End(queue GenerationQueue, id Number, first Number)
 	logger.Capture(false).IndexOf("Run 1 01.5s: b") >= 0 and logger.Capture(true) is ""
 	Sample.End(failed, 0, 0) is not Error and Sample.End(added, 3, 0) is not Error
 	logger.Capture(false).IndexOf("Run 1 ended: bad") >= 0
-	rows = queue.logs.Length > id and queue.logs(id) is not "" then queue.logs(id).Split("\n") else List(Text)
+	rows = queue.results.Rows(id)
 	Show(id, rows, first, rows.Length)
-	outcome = queue.outcomes.Length > id then queue.outcomes(id).Split("\t") else List(Text) + "done"
+	outcome = queue.results.outcomes.Length > id then queue.results.Outcome(id).Split("\t") else List(Text) + "done"
 	if outcome.Last.StartsWith(GenerationQueue.Collecting)
 		return
 	logger.Log(runLabel + (id + 1) + " " + (outcome.First is "file" then "done: " else "ended: ") + outcome.Last)
