@@ -17,10 +17,9 @@ constant decoderNamesHelp = "a name in models/vae or models/vae_approx or a path
 constant encoderKindsHelp = "Qwen3.5 9B text encoder file (int8 Convrot or a .gguf like Qwen3.5-9B-Q4_K_M.gguf), a name in models/text_encoders or a path, "
 constant encoderNamesHelp = "empty for qwen3.5_9b_int8_convrot.safetensors; its tokenizer folder qwen35_tokenizer is used from next to it, else from ComfyUI"
 constant modelHelp = (modelKindsHelp + modelNamesHelp, decoderKindsHelp + decoderNamesHelp, encoderKindsHelp + encoderNamesHelp)
-constant folderHelp = List(Text) + "ComfyUI models folder for files given by name, empty for D: or C:/ComfyUI_windows_portable/ComfyUI/models"
 constant workflowHelp = List(Text) + "ComfyUI image workflow (.json saved in ComfyUI, a path or a name in user/default/workflows) whose model, LoRAs, prompt, size, seed and steps this run uses, options after it change them"
 constant warmHelp = List(Text) + "only load the text encoder, Moss and the decoder into the backend, the next image starts at once"
-constant Help = modelHelp + folderHelp + workflowHelp + warmHelp
+constant Help = modelHelp + ModelFiles.FolderHelp + workflowHelp + warmHelp
 constant Encoding = ModelPaths.Parsed(("--model", "tinymodels/tinymoss.safetensors", "--text_encoder", "tinymodels/tinymoss.safetensors", "--models", "."))
 constant Local = ModelPaths.Parsed(("--model", "tinymodels/tinymoss.safetensors", "--vae", "tinymodels/tinyvae.safetensors", "--models", "."))
 constant tinyMoss = "tinymodels/tinymoss.safetensors"
@@ -57,7 +56,7 @@ Decoder Text slow
 	Local.Decoder is "tinymodels/tinyvae.safetensors"
 	ModelPaths.Parsed(("--models", ".")).Decoder is Error("FileNotFound:flux2-vae.safetensors")
 	if vae is not ""
-		return Locate(vae, File(Folder + "/vae_approx/" + vae).Exists then "vae_approx" else vaeKey)
+		return Locate(vae, File(Found + "/vae_approx/" + vae).Exists then "vae_approx" else vaeKey)
 	full = Locate("flux2-vae.safetensors", vaeKey)
 	full is Error and File(Tiny).Exists then Tiny else full
 Tiny Text slow
@@ -83,7 +82,7 @@ Tokenizer Text slow
 Workflow Text slow
 	ModelPaths.Parsed(("--workflow", "tinymossworkflow.json")).Workflow is "tinymossworkflow.json"
 	ModelPaths.Parsed(("--models", ".", "--workflow", "a.json")).Workflow is "./../user/default/workflows/a.json"
-	ModelFiles(Folder).Workflow(workflow)
+	ModelFiles(Found).Workflow(workflow)
 Room(needed Number) slow
 	Encoding.Room(0) is not Error
 	if GpuMemory.Available >= needed

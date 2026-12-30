@@ -1,8 +1,9 @@
 has models Text
 constant cached = " into the file cache in the background"
 constant unparsed = "tinymodels/tinylora.safetensors:0.50"
-constant windowsModels = ("D:/ComfyUI_windows_portable/ComfyUI/models", "C:/ComfyUI_windows_portable/ComfyUI/models")
-constant wslModels = ("/mnt/d/ComfyUI_windows_portable/ComfyUI/models", "/mnt/c/ComfyUI_windows_portable/ComfyUI/models")
+constant drives = ("E:", "D:", "C:", "/mnt/e", "/mnt/d", "/mnt/c")
+constant portable = "/ComfyUI_windows_portable/ComfyUI/models"
+constant FolderHelp = "ComfyUI models folder for files given by name, empty for the first " + portable + " on " + Text.Combine(drives, ", ")
 constant vaeKey = "vae"
 constant gbSuffix = " GB)"
 Found Text slow
@@ -10,11 +11,15 @@ Found Text slow
 	if models is not ""
 		return models
 	home = Process.Variable("HOME")
-	extras = home is "" then List(Text) else (home + "/ComfyUI/models", home + "/comfy/ComfyUI/models")
-	for windowsModels + wslModels + extras
+	for Installed + (home is "" then List(Text) else (home + "/ComfyUI/models", home + "/comfy/ComfyUI/models"))
 		if Directory.Exists(value)
 			return value
 	""
+Installed Texts
+	ModelFiles.Installed.First is "E:/ComfyUI_windows_portable/ComfyUI/models"
+	ModelFiles.Installed.Last is "/mnt/c/ComfyUI_windows_portable/ComfyUI/models"
+	for drives
+		value + portable
 Folder Text slow
 	ModelFiles(".").Folder is "."
 	Found is "" then Error("ModelsFolderNotFound") else Found
@@ -47,7 +52,7 @@ Has(name Text, folder Text) Boolean slow
 Decoder(vae Text, fallback Text) Text slow
 	ModelFiles(".").Decoder("", "tinymodels/tinyh3vae.safetensors") is "tinymodels/tinyh3vae.safetensors"
 	ModelFiles(".").Decoder("missing.safetensors", "a") is Error("FileNotFound:missing.safetensors")
-	folder = File(Folder + "/vae_approx/" + vae).Exists then "vae_approx" else vaeKey
+	folder = File(Found + "/vae_approx/" + vae).Exists then "vae_approx" else vaeKey
 	Locate(vae is "" then fallback else vae, folder)
 VaeEncoder(vae Text, fallback Text) Text slow
 	ModelFiles(".").VaeEncoder("tinymodels/tinyh3vae.safetensors", "a") is "tinymodels/tinyh3vae.safetensors"
