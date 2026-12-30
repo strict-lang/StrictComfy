@@ -40,7 +40,7 @@ Same card. Other programs used 10 to 70 % of the processor, so loading times var
 
 ### New installation, 30 December 2026 (Strict `6c0eb8b1`, driver 621.47)
 
-Same card and memory, Windows installed anew, no overclock any more (before `+98 MHz` core and `+198 MHz` memory). Other programs were running beside it. Best and worst of the warm runs.
+Same card and memory, Windows installed anew, no overclock any more (before `+98 MHz` core and `+198 MHz` memory). Other programs were running beside it, except for the two H3Video rows: measured on the quiet computer, 3 warm runs of each program in turn. Best and worst of the warm runs.
 
 | Program | Case | 24 or 25 December | Now |
 | --- | --- | --- | --- |
@@ -48,8 +48,10 @@ Same card and memory, Windows installed anew, no overclock any more (before `+98
 | MossImage | resident, new prompt, total | `1.30 s` | `2.02 s` |
 | H3Image | `1024x1024`, second image of a run, sampling | `0.58 s` | `0.57 - 0.70 s` |
 | H3Image | new prompt with H3 loaded, total | `32.3 s` | `31.1 s` |
-| H3Video | `480x832`, `fast`, 124 frames, no image, sampling | `10.8 s` | `12.4 - 12.6 s` |
-| H3Video | the same with the program of 30 November | not measured | `11.6 - 12.4 s`, one disturbed run `21.4 s` |
+| H3Video | `480x832`, `fast`, 124 frames, no image, sampling | `10.8 s` | `12.38 - 12.65 s` |
+| H3Video | the same with the program of 30 November | not measured | `12.64 - 12.81 s` |
+
+The first H3Video run after loading is faster than the warm ones, the cause is not known: `11.78 - 11.97 s`, program of 30 November `11.60 - 11.65 s`. The program of 30 November is older than the `10.8 s` of 24 December and just as slow now, so a change in the program is unlikely to be the cause of the difference.
 
 ### H3 Video memory, 25 December 2026 (Strict `4c2c072f`)
 
