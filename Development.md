@@ -47,6 +47,28 @@ Turbo LoRA: the node and H3Video choose it the same way. `best`, `fast` and `fas
 
 Other inputs: `skip` (blocks that every other evaluated step reuses, default `5:45`, wider spans are faster and change the result more), `sampler_name` and `scheduler` (default `euler` and `simple`), and an optional `model` input (Load Diffusion Model, with LoraLoaderModelOnly if you like) that replaces the preset's checkpoint.
 
+## Model sources
+
+The exact files the programs and `benchmarks.md` use, read on 30 December 2026. Size and SHA-256 are the ones of the source page, the files were checked against them. No file needs a licence to be accepted for the download.
+
+| File in `models` | Source | Bytes | SHA-256 |
+|---|---|---|---|
+| `vae_approx/taef2.safetensors` | [madebyollin/taef2](https://huggingface.co/madebyollin/taef2) | 10723524 | `701d31c0ecbef3b609fe236e2e3a65ffb17f3a94237acdd771e8ea3194df557a` |
+| `vae_approx/taeh3.safetensors` | [madebyollin/taehv](https://github.com/madebyollin/taehv) (`safetensors`) | 22709752 | `4fd022bfcab08772fe0536b17ea1a3bbb5625be11e397868d1c5d891863d4c13` |
+| `vae/flux2-vae.safetensors` | [Comfy-Org/MOSS-Image](https://huggingface.co/Comfy-Org/MOSS-Image) | 336211292 | `868fe7b343cc8f3a19dbcfcafbc3d5f888802be3f89bd81b65b3621a066ce8f3` |
+| `vae/minimax_h3_audio_vae_fp32.safetensors` | [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3) | 605254808 | `8e505d95dd1561d47abd43d4238fd40d9bb1ae9e147ed0a4cba778d76ae4db48` |
+| `vae/minimax_h3_image_vae_fp16.safetensors` | [Comfy-Org/MiniMax-H3-Image](https://huggingface.co/Comfy-Org/MiniMax-H3-Image) | 1168505312 | `d80e9c2e5cfc9844869961ff5a58c9a9e52182df6bfb30b26018dd7f348721af` |
+| `vae/minimax_h3_video_vae_int8_convrot.safetensors` | [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3) | 2811065184 | `52a2c8c73583c86e4f41cdcce3a6ad0ea562987bc0bf3d60a0cef5f5c8e60c0e` |
+| `diffusion_models/moss-image-sft-dit-int8-convrot.safetensors` | [Abiray/MOSS-Image-SFT-INT8-convrot](https://huggingface.co/Abiray/MOSS-Image-SFT-INT8-convrot) | 5413723736 | `2191eebd9d7172f51df4427282773915dc6b1cc0193a563c96855f87d9ecaaae` |
+| `text_encoders/qwen3.5_9b_int8_convrot.safetensors` | [Comfy-Org/MOSS-Image](https://huggingface.co/Comfy-Org/MOSS-Image) | 9748121532 | `32e3787472f708fa5f83624acbf5ef23f7fc89c439e05065ea57cfe5a97f025a` |
+| `text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors` | [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3) | 15687142551 | `35a88d51044231fe332301d7a62aa81e3f2cba62febeb446e2c1e3e0ef76f2c6` |
+| `diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors` | [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3) | 20970379616 | `e889202c41dafb67b10d67b97f0d8541508036a6090af23425a5c2615d03c47a` |
+| `diffusion_models/minimax_h3_image_pruned_int8_convrot.safetensors` | [Comfy-Org/MiniMax-H3-Image](https://huggingface.co/Comfy-Org/MiniMax-H3-Image) | 20979314802 | `83eb140f1ff95c068f8a6886e6d3f3d0d4ab2e07bb2fe6d2ef992a51146ee622` |
+
+`moss_image_sft_int8_convrot.safetensors` of Comfy-Org/MOSS-Image is another file than `moss-image-sft-dit-int8-convrot.safetensors`, with a slightly different size. `minimax_h3_video_vae_int8_convrot.safetensors` of Kijai and the smaller `taeh3.safetensors` (9.8 MB) are other files with the same name.
+
+Tested with ComfyUI portable `v0.50.0` for NVIDIA ([release](https://github.com/Comfy-Org/ComfyUI/releases/tag/v0.50.0)), SHA-256 of the archive `ee186ed7678eba4ce4afde6c1d4c0ff8eff708043fa7bf926c2bdb28e7b59f1d`.
+
 ## Command line
 
 The programs in `Release/Windows` (on Linux `Release/Linux`, without `.exe`) run without ComfyUI. They read the prompt from `prompt.txt` in the current folder and the models from your ComfyUI `models` folder (`--models` names another one). `--help` lists every option of each.
