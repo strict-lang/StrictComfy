@@ -8,10 +8,12 @@ has layers List(ImageBlock)
 has finalNorm Numbers
 has final Batch
 has headModulation Batch
+has part = 0
 constant Tiny = Moss.Loaded("tinymodels/tinymoss.safetensors", "")
 constant Model = Safetensors("tinymodels/tinymoss.safetensors")
 constant Context = Model.Values("reference.context")
 constant forward = Moss.Tiny.Output(Model.Values("reference.x"), 0.75, Moss.Tiny.TextEmbedded(Context, 3), ImageBlock.Rotation)
+constant parted = Moss(Tiny, part = 1).Output(Model.Values("reference.x"), 0.75, Tiny.TextEmbedded(Context, 3), ImageBlock.Rotation)
 constant Denses = ("video_embedder", "text_embedder.proj", "time_embedding.0", "time_embedding.2", "shared_block_modulation", "final_linear_video", "video_head_modulation")
 constant tinyLora = "tinymodels/tinylora.safetensors"
 constant layers0ProjOComfyQuant = "layers.0.proj.o.comfy_quant"
@@ -114,6 +116,7 @@ Output(latent Numbers, sigma Number, text Numbers, rotation Numbers) Numbers nat
 	forward(0).IsNearlyEqual(-1.9609, 0.05)
 	forward(5).IsNearlyEqual(-0.5156, 0.05)
 	forward(255).IsNearlyEqual(-0.1289, 0.05)
+	parted is forward
 	vector = TimeEmbedded(sigma)
 	Head(Features(latent, text, rotation, vector), vector)
 Rotation(latent Numbers, text Numbers, width Number) Float32s native
@@ -143,4 +146,6 @@ Run(hidden Numbers, modulation Numbers, rotation Numbers, latent Numbers, first 
 		layer = layers(first + index)
 		cropping = first + index is layers.Length - 1
 		state = cropping then layer.Crop(state, modulation, rotation, kept) else layer.Output(state, modulation, rotation)
+		if part > 0 and (index + 1) % part is 0
+			GpuMemory.Evict
 	state

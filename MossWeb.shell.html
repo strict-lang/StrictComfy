@@ -48,21 +48,38 @@
 	#stats:not(:empty)::before { content: " - "; }
 	footer { text-align: center; font-size: 13px; color: #6b7785; padding: 8px 24px 12px; background: #0b0f14; position: relative; z-index: 1; }
 	footer a { color: inherit; }
+	@media (max-width: 720px), (max-height: 560px) {
+		html, body { height: auto; overflow: auto; }
+		main { padding: 10px; gap: 12px; }
+		section { gap: 10px; }
+		h1 { font-size: 20px; }
+		label, #status, #sizenote, #gallery, #loras, footer { font-size: 14px; }
+		label a, .links a { font-size: 14px; display: inline-block; padding: 8px 0; }
+		label > span { flex-wrap: wrap; gap: 0 8px; }
+		textarea, input, select { font-size: 16px; padding: 8px; min-height: 44px; box-sizing: border-box; }
+		textarea { min-height: 110px; height: 130px; }
+		#varied { min-width: 24px; min-height: 24px; }
+		button { min-height: 48px; }
+		.small { font-size: 16px; min-width: 48px; min-height: 44px; }
+		#sizenote { order: 1; }
+		#log { order: 2; flex: none; max-height: 180px; font-size: 12px; overflow-wrap: anywhere; }
+		#start, #progress, #status { order: -1; }
+		h1, label.first { order: -2; }
+		.strip { scrollbar-gutter: auto; }
+		#gallery { right: -78px; }
+		footer { padding: 8px 10px 12px; }
+	}
 	@media (max-width: 720px) {
-		html, body { height: auto; overflow: auto; font-size: 12px; }
-		main { flex-direction: column; gap: 8px; padding: 8px; }
-		section { width: 100%; gap: 6px; }
-		section:last-of-type { order: -1; align-items: center; padding-bottom: 28px; }
-		h1 { font-size: 16px; }
-		label, #status, #sizenote, #gallery, footer { font-size: 11px; }
-		label > span { flex-wrap: wrap; gap: 2px 8px; }
-		textarea, input, select { padding: 4px 6px; }
-		textarea { min-height: 140px; height: 168px; }
-		.row { gap: 6px; }
-		button { font-size: 14px; padding: 7px; }
-		.small { font-size: 11px; padding: 2px 8px; }
-		#log { flex: none; max-height: 120px; font-size: 10px; }
-		footer { padding: 6px 8px 8px; }
+		main { flex-direction: column; }
+		section { width: 100%; }
+		section:last-of-type { order: -1; align-items: center; padding-bottom: 54px; }
+		.strip button.thumb { width: 64px; }
+		.strip button.thumb img { width: 60px; }
+	}
+	@media (max-height: 560px) and (min-width: 721px) {
+		section:last-of-type { position: sticky; top: 10px; align-self: flex-start; }
+		.strip button.thumb { width: 64px; }
+		.strip button.thumb img { width: 60px; }
 	}
 </style>
 </head>
@@ -70,7 +87,7 @@
 <main>
 	<section>
 		<h1>Moss in the browser</h1>
-		<label><span style="display: flex; justify-content: space-between">Prompt<span><a href="#" id="random">random</a> - <a href="#" id="load">load ComfyUI workflow</a><input type="file" id="workflow" accept=".json" hidden> - <a href="https://mossimage.org/prompts/" target="_blank" rel="noopener">official Moss image prompts</a></span></span><textarea id="prompt"></textarea></label>
+		<label class="first"><span style="display: flex; justify-content: space-between">Prompt<span><a href="#" id="random">random</a> - <a href="#" id="load">load ComfyUI workflow</a><input type="file" id="workflow" accept=".json" hidden> - <a href="https://mossimage.org/prompts/" target="_blank" rel="noopener">official Moss image prompts</a></span></span><textarea id="prompt"></textarea></label>
 		<label style="flex-direction: row; align-items: center"><input id="varied" type="checkbox">new prompt variation for every seed (encodes the prompt again)</label>
 		<div class="row">
 			<label>Size<select id="size">
@@ -100,7 +117,7 @@
 		<button id="start" disabled>Loading...</button>
 		<div id="progress"><div id="bar"></div></div>
 		<div id="status">Downloading the page</div>
-		<pre id="log">Runs on your GPU with WebGPU. The int4 models download once (Moss 3 GB, text encoder 4.3 GB) and stay in this browser. A tab has about 4 GB to work with, so this is below the desktop int8 quality and slower. Chrome, Edge or Firefox on desktop, Chrome on Android, with 4 GB of GPU memory or more. LoRAs and ComfyUI workflows work. Images stay on this device. The footer asks stats/ for visits.
+		<pre id="log">Runs on your GPU with WebGPU. The int4 models download once (Moss 3 GB, text encoder 4.3 GB) and stay in this browser. A tab has about 4 GB to work with, so this is below the desktop int8 quality and slower. Chrome, Edge or Firefox on desktop, Chrome on Android, with 4 GB of GPU memory or more, phones with 8 GB of memory (they read the model again in every step, about half a minute each). LoRAs and ComfyUI workflows work. Images stay on this device. The footer asks stats/ for visits.
 </pre>
 	</section>
 	<section style="width: auto">
@@ -130,7 +147,8 @@
 	};
 	const pageTitle = "Moss in the browser";
 	let jobs = [], jobAt = 0, encodes = 0;
-	const isMobile = /Android|iPhone|iPad|Mobi/.test(navigator.userAgent);
+	// an iPad calls itself a Macintosh, only its touch screen tells
+	const isMobile = /Android|iPhone|iPad|Mobi/.test(navigator.userAgent) || /Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
 	if (isMobile) size.value = "160 288";
 	const counts = (() => { try { return JSON.parse(localStorage.getItem("mossweb-counts")) || {}; } catch { return {}; } })();
 	counts.visits = (counts.visits || 0) + 1;
@@ -176,7 +194,9 @@
 		const arc = /Arc\s+[A-Z]?\d+/i.exec(name || "");
 		return arc ? "Intel " + arc[0] : "";
 	};
-	const gpu = gpuName(), roomy = isMobile ? 0 : gpuLevel(gpu), gpuLabel = gpuText(gpu);
+	// phones and tablets with 8 GB or less (or that do not tell) hold only a few blocks of Moss at a time: the whole model
+	// next to the results of a step took 3.6 GB and Android ended the tab. Reading it again costs a few seconds per step
+	const gpu = gpuName(), roomy = isMobile ? (navigator.deviceMemory > 8 ? 0 : "parts") : gpuLevel(gpu), gpuLabel = gpuText(gpu);
 	const randomSeed = () => seed.value = Math.floor(Math.random() * 4294967296);
 	if (parameters.get("seed")) seed.value = parameters.get("seed"); else randomSeed();
 	const steps = () => ({ fastest: 4, fastest2steps: 2 })[began.quality] || 8;
@@ -253,6 +273,7 @@
 		jobs = [];
 		jobAt = 0;
 		began.isRunning = false;
+		working(false);
 		show(message, true);
 		start.textContent = "Failed";
 		enabled(false);
@@ -491,6 +512,7 @@
 			return;
 		}
 		began.isRunning = false;
+		working(false);
 		bar.style.width = "100%";
 		show("Done, sampled in " + (Number(began.sampled) || 0).toFixed(1) + " s (seed " + began.seed + ")");
 		start.textContent = "Generate locally";
@@ -510,8 +532,9 @@
 	const fitted = () => {
 		const [width, height] = framed.split(" ").map(Number), main = document.querySelector("main");
 		const side = element("outputSide"), stripSpace = side.offsetWidth + 10;
-		const scale = matchMedia("(max-width: 720px)").matches ? (main.clientWidth - (height > width ? 48 : 16) - stripSpace) / width :
-			Math.min((main.clientWidth - 48 - document.querySelector("section").offsetWidth - 24 - stripSpace) / width, (main.clientHeight - 32 - 40) / height);
+		const isLow = innerHeight <= 560, tall = isLow ? innerHeight - 76 : main.clientHeight - 32 - 40;
+		const scale = matchMedia("(max-width: 720px)").matches ? Math.min((main.clientWidth - 20 - stripSpace) / width, innerHeight * 0.47 / height) :
+			Math.min((main.clientWidth - 48 - document.querySelector("section").offsetWidth - 24 - stripSpace) / width, tall / height);
 		frame.style.width = width * scale + "px";
 		frame.style.height = height * scale + "px";
 		side.style.height = frame.style.height;
@@ -545,7 +568,7 @@
 		let unit = baseStep;
 		if (measured)
 			unit = measured.seconds / (measured.factor * growth(measured.tokens) * crowdedBy(measured.tokens));
-		const step = unit * growth(tokens) * crowded, vae = decoder.value, decode = decodeSeconds(vae, tokens);
+		const step = unit * growth(tokens) * crowded + (roomy === "parts" && !measured ? 12 : 0), vae = decoder.value, decode = decodeSeconds(vae, tokens);
 		const mobileNote = isMobile && tokens > 1800 ? ", above 480p a phone gets much slower and can run out of memory, mostly in the last step: a smaller size stays quick, and reloading the page or closing other apps helps" : "";
 		const vaeNote = vae === "flux2-vae" && tokens > 2500 ? ", flux2-vae has finer details but needs a lot of browser memory at this size (taef2 is much faster)" : "";
 		const caution = tokens > budget ? ", more than a browser tab handles on this GPU, it might run out of memory: use a smaller size or the desktop version"
@@ -577,6 +600,52 @@
 		if (event.code === "ArrowLeft") browsed(gallery.index - 1);
 		if (event.code === "ArrowRight") browsed(gallery.index + 1);
 	};
+	// what this device has too little of, known before the models are downloaded
+	const modelBytes = 7.6e9;
+	const lacking = async () => {
+		if (navigator.deviceMemory < 4)
+			return "This device has too little memory for Moss (" + navigator.deviceMemory + " GB, it needs 6 GB or more): use a computer or a newer phone";
+		const room = roomy === "parts" && navigator.storage?.estimate ? await navigator.storage.estimate().catch(() => null) : null;
+		if (room && room.quota && room.quota < modelBytes)
+			return "This browser can only keep " + (room.quota / 1e9).toFixed(1) + " GB here and the models need " + modelBytes / 1e9 + " GB: free some storage, or open the page outside of a private tab";
+		return "";
+	};
+	const added = source => new Promise((done, lost) => {
+		const script = document.createElement("script");
+		script.src = source;
+		script.onload = done;
+		script.onerror = () => lost(new Error(source + " did not load"));
+		document.head.append(script);
+	});
+	// before the first download every shader calculates known numbers, a wrong one is replaced by a simpler version or the
+	// page says it can not work here. The result is kept until the browser, the chip or the page changes
+	const checked = async () => {
+		const adapter = await navigator.gpu.requestAdapter(), info = adapter.info || {};
+		const key = [document.lastModified, navigator.userAgent, info.vendor, info.architecture, info.device, info.description, info.subgroupMinSize, info.subgroupMaxSize].join(" ");
+		let result = null;
+		try { result = JSON.parse(localStorage.getItem("mossweb-check")); } catch { result = null; }
+		await added("Content/MossWebCheck.js");
+		if (!result || result.key !== key || parameters.has("check")) {
+			start.textContent = "Checking the graphics chip";
+			await added("Content/MossWebCheckData.js");
+			const packed = await fetch("data:application/gzip;base64," + mossCheckData);
+			const data = await new Response(packed.body.pipeThrough(new DecompressionStream("gzip"))).json();
+			result = await mossCheck.run(data, (at, count) => {
+				show("Checking once that this graphics chip calculates right: " + Math.round(100 * at / count) + " %");
+				bar.style.width = (100 * at / count) + "%";
+			});
+			bar.style.width = "0";
+			result.key = key;
+			try { if (!result.failed.length) localStorage.setItem("mossweb-check", JSON.stringify(result)); } catch { }
+		} else if (result.changes.length)
+			await mossCheck.again(result.changes);
+		printed(mossCheck.line(result));
+		return result.failed.length ? "The graphics chip or its driver calculates parts of Moss wrong in this browser, a picture would be garbage: try another browser or a computer" : "";
+	};
+	// set while a picture is made: a browser that ran out of memory reloads the page and tells nothing
+	const working = isWorking => { try { isWorking ? localStorage.setItem("mossweb-working", "1") : localStorage.removeItem("mossweb-working"); } catch { } };
+	const isBroken = (() => { try { return localStorage.getItem("mossweb-working") === "1"; } catch { return false; } })();
+	working(false);
 	var Module = {
 		noInitialRun: true,
 		strictFiles: {
@@ -601,9 +670,14 @@
 			const adapter = await navigator.gpu.requestAdapter().catch(() => null);
 			if (!adapter)
 				return failed("WebGPU found no GPU adapter on this device (no GPU or WebGPU disabled)");
+			const short = await lacking();
+			if (short) return failed(short);
+			const wrong = await checked().catch(error => void printed("Graphics check could not be done: " + String(error.message || error).slice(0, 200)));
+			if (wrong) return failed(wrong);
 			enabled(true);
 			start.textContent = "Generate locally";
-			show("Ready: streams in the Moss model (3 GB) and text encoder (4.5 GB) once");
+			show(isBroken && isMobile ? "The browser ended the last picture, mostly for lack of memory: close other apps and take a small size" :
+				"Ready: streams in the Moss model (3 GB) and text encoder (4.5 GB) once");
 			if (parameters.has("start")) start.click();
 		},
 		onAbort: what => failed("Error: " + what),
@@ -624,6 +698,7 @@
 		if (!queued) {
 			began.time = performance.now();
 			began.isRunning = true;
+			working(true);
 			began.sampled = 0;
 			began.step = 0;
 			began.seed = job.seed;
