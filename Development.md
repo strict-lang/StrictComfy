@@ -138,6 +138,7 @@ The programs stay in the main folder: `strict build` puts `Release/` beside the 
 - Phones and tablets with 8 GB of memory or less get `parts`: the text encoder runs block by block and Moss 7 blocks at a time, the weights of each part are freed after it. The results are the same numbers, each step reads Moss again (an Infinix with a Mali-G57 takes 30 s per step at 160 x 288).
 - Before the first download `Content/MossWebCheck.js` calculates known numbers with every shader, once per browser and graphics chip (`?check` repeats it). A wrong shader is replaced by a version without subgroups, without 16 bit floats or with workgroup memory of single numbers; if none is right, the page says so and downloads nothing. Its line in the log of the page can be copied into a report.
 - If the page calls a good graphics card wrong after an update of Strict, the inputs of a shader changed: run `node MossWebCheckData.mjs` (its first lines say how) and build again.
+- `MossWebPublish.ps1` puts the build of `strict build MossWeb.strict web` on the website: each version in a folder named by its content, packed with Brotli, the page last. With `-Target` another folder gets the same, serve that one to try the page: `Release/Web` has no pictures, because `WebContent.txt` keeps the runtime from loading all of `Content` before it starts. The list shows the small `-small.jpg` of each example.
 
 ## Caching
 

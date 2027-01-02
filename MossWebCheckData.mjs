@@ -1,5 +1,5 @@
 // Makes Content/MossWebCheckData.js, needed again when Strict changes what its WebGPU shaders read (then the page says
-// on every computer that the graphics chip calculates wrong). Serve a build of MossWeb, start a Chrome with a good
+// on every computer that the graphics chip calculates wrong). Serve a folder made by MossWebPublish.ps1 -Target, start a Chrome with a good
 // graphics card and --remote-debugging-port, then: node MossWebCheckData.mjs <port> <address of MossWeb.html>
 // It makes one 480 x 848 picture, keeps the largest call of every shader (its lists only by kind and size) and
 // calculates the results again with the plain 32 bit shaders and generated numbers.
