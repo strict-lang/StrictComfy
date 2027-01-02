@@ -14,7 +14,7 @@ constant none = H3Resident
 constant Files = H3Files.Parsed(("--text_encoder", "../Strict/NeuralNetworks/tinyqwen3vl.safetensors"))
 constant Encoded = H3Resident.none.Encoding(H3Resident.Files)
 constant Sized = H3Options.Parsed(("--model", "tinymodels/tinyh3.safetensors", "--vae", "tinymodels/tinyh3vae.safetensors", "--audio_vae", "tinymodels/tinyh3audio.safetensors"))
-constant whole = H3Batch(H3Options(Sized, files = H3Files(Sized.files, textEncoder = Files.textEncoder)))
+constant whole = H3Batch(H3Options(Sized, files = H3Files(Sized.files, textEncoder = Files.textEncoder)), prompt = "a red fox")
 constant sampled = H3Resident.none.Sampling("tinymodels/tinyh3.safetensors", "")
 constant decoders = ("tinymodels/tinyh3vae.safetensors", "tinymodels/tinyh3audio.safetensors")
 Encoding(files H3Files) H3Resident slow
